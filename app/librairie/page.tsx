@@ -5,6 +5,8 @@ import { sectionMetadata } from "@/components/layout/page-placeholder";
 import { StatCard } from "@/components/livres/stat-card";
 import { LivresAReapprovisionner, RepartitionTypes } from "@/components/livres/statistiques-librairie";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
+import { BoutonVenteGroupe } from "@/components/livres/vente-groupe/bouton-vente-groupe";
+import { enregistrerPdfVenteGroupe, vendreParGroupe } from "./paiements/actions";
 import {
   listerLivresLibrairie,
   statistiquesLibrairie,
@@ -34,10 +36,17 @@ export default async function LibrairiePage() {
     <section className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="m-0 max-w-2xl text-sm leading-6 text-page-muted">{t("dashboard.intro")}</p>
-        <Link href="/librairie/livres" className="btn btn-primary inline-flex shrink-0 items-center gap-2 self-start sm:self-auto">
-          <BookCopy className="size-4" aria-hidden="true" />
-          {t("dashboard.openBooks")}
-        </Link>
+        <div className="flex flex-wrap gap-2 self-start sm:self-auto">
+          <BoutonVenteGroupe
+            livres={livres.map((l) => ({ id: l.id, nom: l.nom, prixVente: l.prixVente, stock: l.stock }))}
+            vendre={vendreParGroupe}
+            enregistrerPdf={enregistrerPdfVenteGroupe}
+          />
+          <Link href="/librairie/livres" className="btn btn-primary inline-flex shrink-0 items-center gap-2">
+            <BookCopy className="size-4" aria-hidden="true" />
+            {t("dashboard.openBooks")}
+          </Link>
+        </div>
       </div>
 
       {/* Même format compact que les statistiques de « Mes livres » */}

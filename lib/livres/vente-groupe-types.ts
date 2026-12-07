@@ -1,0 +1,83 @@
+/*
+ * Vente par groupe (Ma librairie) : types partagés client / serveur.
+ * Une vente par groupe = plusieurs livres vendus au même client, en UNE vente
+ * (fonction SQL enregistrer_vente_groupe_librairie, qui réutilise la vente existante).
+ */
+
+export const NOM_CLIENT_MAX = 120;
+export const TELEPHONE_MAX = 30;
+/** Taille maximale d'un PDF (bucket « ventes-groupe » : 10 Mo). */
+export const PDF_TAILLE_MAX = 10 * 1024 * 1024;
+
+/** Livre proposé dans le sélecteur (livres de Ma librairie, hors exemplaires réservés). */
+export type LivreVendable = { id: number; nom: string; prixVente: number; stock: number };
+
+export type LigneSaisie = { livreId: number; quantite: string; prix: string };
+export type SaisieVenteGroupe = { nomClient: string; telephone: string; lignes: LigneSaisie[] };
+
+export type CleErreurVenteGroupe =
+  | "clientRequired"
+  | "clientTooLong"
+  | "phoneInvalid"
+  | "noBooks"
+  | "duplicateBook"
+  | "quantityInvalid"
+  | "priceInvalid"
+  | "bookNotFound"
+  | "stockInsufficient"
+  | "generic";
+
+export type LigneVendue = { livreId: number; nom: string; quantite: number; prixUnitaire: number; total: number };
+
+export type VenteGroupeEnregistree = {
+  id: number;
+  reference: string;
+  /** Date ISO de la vente */
+  date: string;
+  nomClient: string;
+  telephone: string | null;
+  lignes: LigneVendue[];
+  total: number;
+};
+
+export type ResultatVenteGroupe =
+  | { statut: "succes"; vente: VenteGroupeEnregistree }
+  | {
+      statut: "erreur";
+      erreur: CleErreurVenteGroupe;
+      /** Ligne concernée (quantité, prix, stock, livre introuvable) */
+      livreId?: number;
+      /** Stock réel au moment du refus (stock insuffisant) */
+      stockActuel?: number;
+    };
+
+export type CleErreurPdf = "pdfInvalid" | "pdfTooLarge" | "pdfAlreadySaved" | "notFound" | "generic";
+export type ResultatPdf = { statut: "succes" } | { statut: "erreur"; erreur: CleErreurPdf };
+
+/** Document de l'historique des paiements : seul le nom du client est affiché. */
+export type DocumentVenteGroupe = { id: number; nomClient: string };
+
+/** Montant arrondi au centime (évite 0.1 + 0.2). */
+export const arrondir = (n: number) => Math.round(n * 100) / 100;
+
+/** Quantité saisie : entier de 1 à `max`, sinon NaN. */
+export function lireQuantite(texte: string): number {
+  const t = String(texte ?? "").trim();
+  return /^\d{1,7}$/.test(t) && Number(t) >= 1 ? Number(t) : NaN;
+}
+
+/** Prix saisi (virgule acceptée, 2 décimales au plus), sinon NaN. */
+export function lirePrix(texte: string): number {
+  const t = String(texte ?? "").replace(",", ".").trim();
+  const n = /^\d{1,10}(\.\d{1,2})?$/.test(t) ? Number(t) : NaN;
+  return Number.isFinite(n) ? n : NaN;
+}
+
+/** Téléphone facultatif : chiffres, espaces, +, -, (, ), point. */
+export const telephoneValide = (t: string) => t === "" || (/^[+\d\s().-]+$/.test(t) && /\d/.test(t) && t.length <= TELEPHONE_MAX);
+
+/** Nom de fichier affiché / téléchargé : « Nom du client.pdf » (caractères interdits remplacés). */
+export function nomFichierPdf(nomClient: string): string {
+  const propre = nomClient.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim() || "document";
+  return `${propre}.pdf`;
+}

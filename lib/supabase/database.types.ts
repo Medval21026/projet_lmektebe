@@ -772,6 +772,48 @@ export type Database = {
         }
         Relationships: []
       }
+      ventes_groupe_librairie: {
+        Row: {
+          date_creation: string
+          id: number
+          nom_client: string
+          pdf_chemin: string | null
+          pdf_date: string | null
+          reference: string
+          telephone_client: string | null
+          vente_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          date_creation?: string
+          id?: never
+          nom_client: string
+          pdf_chemin?: string | null
+          pdf_date?: string | null
+          reference: string
+          telephone_client?: string | null
+          vente_id: number
+        }
+        Update: {
+          date_creation?: string
+          id?: never
+          nom_client?: string
+          pdf_chemin?: string | null
+          pdf_date?: string | null
+          reference?: string
+          telephone_client?: string | null
+          vente_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ventes_groupe_librairie_vente_id_fkey"
+            columns: ["vente_id"]
+            isOneToOne: true
+            referencedRelation: "ventes_librairie"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ventes_librairie: {
         Row: {
           date_vente: string
@@ -915,6 +957,15 @@ export type Database = {
       enregistrer_vente_entrepot: {
         Args: { p_date_vente?: string; p_lignes: Json }
         Returns: number
+      }
+      enregistrer_vente_groupe_librairie: {
+        Args: { p_lignes: Json; p_nom_client: string; p_telephone: string }
+        Returns: {
+          date_vente: string
+          id: number
+          reference: string
+          vente_id: number
+        }[]
       }
       enregistrer_vente_librairie: {
         Args: { p_date_vente?: string; p_lignes: Json }

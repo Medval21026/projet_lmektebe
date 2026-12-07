@@ -10,7 +10,8 @@
     "otherLibraries": "Ma library",
     "movements": "Mouvements",
     "myBooks": "Livres",
-    "clientOrders": "Achats pour clients"
+    "clientOrders": "Achats pour clients",
+    "payments": "Historique des paiements"
   },
   "header": {
     "openMenu": "Ouvrir le menu",
@@ -26,7 +27,8 @@
     "otherLibraries": "Livres confiés par d'autres bibliothèques : dépôts, ventes, commissions et règlements.",
     "movements": "Historique des entrées, sorties et ajustements de stock des trois espaces.",
     "myBooks": "Les livres, classés par type.",
-    "clientOrders": "Demandes des clients, achats effectués et ventes correspondantes."
+    "clientOrders": "Demandes des clients, achats effectués et ventes correspondantes.",
+    "payments": "Les PDF des ventes par groupe, au nom de chaque client."
   },
   "common": {
     "comingSoon": "Contenu à venir",
@@ -394,5 +396,83 @@
       "cannotDelete": "Suppression impossible : la demande n’est ni annulée ni terminée, ou des exemplaires sont encore réservés (libérez le reste d’abord).",
       "alreadyInCommerce": "Ce livre existe déjà dans « Les livres de commerce »."
     }
+  },
+  "groupSale": {
+    "button": "Vendu par groupe",
+    "title": "Vente par groupe",
+    "client": "Nom du client",
+    "clientPlaceholder": "Ex. Ahmed Mohamed",
+    "phone": "Téléphone (facultatif)",
+    "phonePlaceholder": "+222 22 33 44 55",
+    "addBook": "Ajouter un livre",
+    "searchPlaceholder": "Rechercher un livre par son nom…",
+    "toggleList": "Afficher la liste des livres",
+    "showAll": "Afficher tous les livres ({n})",
+    "noMatch": "Aucun livre ne correspond.",
+    "allAdded": "Tous les livres sont déjà dans la vente.",
+    "outOfStock": "Rupture",
+    "inStock": "{n} en stock",
+    "books": "Livres de la vente",
+    "empty": "Aucun livre pour l’instant : recherchez un livre ci-dessus pour l’ajouter.",
+    "colBook": "Livre",
+    "colQuantity": "Quantité",
+    "colUnitPrice": "Prix unitaire",
+    "colTotal": "Total",
+    "colRemove": "Retirer",
+    "initialPrice": "Prix initial : {price}",
+    "remove": "Retirer « {name} » de la vente",
+    "grandTotal": "Total général",
+    "summary": "{books, plural, one {# livre} other {# livres}} · {copies, plural, one {# exemplaire} other {# exemplaires}}",
+    "submit": "Valider la vente",
+    "submitting": "Enregistrement…",
+    "success": "Vente {ref} enregistrée",
+    "successDetail": "{client} · {count, plural, one {# livre} other {# livres}} · {total}. Le stock a été mis à jour.",
+    "pdfGenerating": "Génération du PDF…",
+    "pdfSaving": "Enregistrement du PDF…",
+    "pdfSaved": "PDF enregistré dans l’historique des paiements.",
+    "open": "Ouvrir",
+    "download": "Télécharger",
+    "print": "Imprimer",
+    "retry": "Réessayer",
+    "done": "Terminer",
+    "errors": {
+      "clientRequired": "Le nom du client est obligatoire.",
+      "clientTooLong": "Nom du client trop long (120 caractères au plus).",
+      "phoneInvalid": "Numéro de téléphone invalide.",
+      "noBooks": "Ajoutez au moins un livre à la vente.",
+      "duplicateBook": "Ce livre est déjà dans la vente.",
+      "quantityInvalid": "Quantité invalide (nombre entier, au moins 1).",
+      "priceInvalid": "Prix invalide (ex. 250 ou 250,50).",
+      "bookNotFound": "Ce livre n’est plus disponible dans Ma librairie. Retirez-le de la vente.",
+      "stockInsufficient": "Stock insuffisant : {n} disponible(s).",
+      "generic": "Une erreur est survenue : rien n’a été enregistré. Réessayez.",
+      "pdfGeneration": "La vente est enregistrée, mais le PDF n’a pas pu être créé. Réessayez.",
+      "pdfInvalid": "La vente est enregistrée, mais le PDF est invalide. Réessayez.",
+      "pdfTooLarge": "La vente est enregistrée, mais le PDF dépasse 10 Mo.",
+      "pdfAlreadySaved": "Le PDF de cette vente est déjà enregistré.",
+      "notFound": "Vente introuvable."
+    },
+    "pdf": {
+      "title": "Vente par groupe",
+      "reference": "Référence",
+      "date": "Date",
+      "client": "Client",
+      "phone": "Téléphone",
+      "number": "N°",
+      "book": "Livre",
+      "quantity": "Qté",
+      "unitPrice": "Prix unitaire",
+      "total": "Total",
+      "grandTotal": "Total général",
+      "thanks": "DAR AL-TAYSIR — Merci pour votre confiance.",
+      "page": "Page {n} / {total}"
+    }
+  },
+  "payments": {
+    "empty": "Aucun document pour l’instant. Les PDF des ventes par groupe apparaîtront ici.",
+    "listLabel": "Documents PDF des ventes par groupe",
+    "open": "Ouvrir « {name} »",
+    "download": "Télécharger « {name} »",
+    "print": "Imprimer « {name} »"
   }
 }
