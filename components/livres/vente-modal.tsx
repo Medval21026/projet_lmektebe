@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
@@ -14,6 +14,10 @@ type VenteModalProps = {
   vendre: (id: number, quantite: string, prix: string) => Promise<ResultatVente>;
   onHide: () => void;
   onSuccess: (resultat: Extract<ResultatVente, { statut: "succes" }>) => void;
+  /** Quantité proposée à l'ouverture (bornée par le stock) ; défaut : 1 */
+  quantiteInitiale?: number;
+  /** Ligne d'information sous le livre (ex. client d'un achat pour client) */
+  contexte?: ReactNode;
 };
 
 const enCentimes = (n: number) => Math.round(n * 100);
@@ -23,11 +27,11 @@ const enCentimes = (n: number) => Math.round(n * 100);
  * unitaire modifiable — inférieur (remise, signalée) ou supérieur au prix du livre.
  * Le total se met à jour en direct. Le serveur revérifie le stock avant d'enregistrer.
  */
-export function VenteModal({ livre, vendre, onHide, onSuccess }: VenteModalProps) {
+export function VenteModal({ livre, vendre, onHide, onSuccess, quantiteInitiale = 1, contexte }: VenteModalProps) {
   const t = useTranslations();
   const format = useFormatter();
   const [stock, setStock] = useState(livre.stock);
-  const [quantite, setQuantite] = useState(livre.stock > 0 ? "1" : "0");
+  const [quantite, setQuantite] = useState(livre.stock > 0 ? String(Math.max(1, Math.min(quantiteInitiale, livre.stock))) : "0");
   const [prix, setPrix] = useState(livre.prixVente.toFixed(2));
   const [erreur, setErreur] = useState<{ cle: CleErreur; n?: number } | null>(null);
   const [enCours, startTransition] = useTransition();
@@ -90,6 +94,7 @@ export function VenteModal({ livre, vendre, onHide, onSuccess }: VenteModalProps
                 <span aria-hidden="true"> · </span>
                 {t("librairie.sale.basePrice", { price: montant(livre.prixVente) })}
               </p>
+              {contexte && <p className="m-0 text-page-muted" data-vente-contexte>{contexte}</p>}
             </div>
           </div>
 

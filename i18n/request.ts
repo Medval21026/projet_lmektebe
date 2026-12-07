@@ -17,5 +17,6 @@ export default getRequestConfig(async () => {
     ? cookieLocale
     : localeFromAcceptLanguage((await headers()).get("accept-language"));
 
-  return { locale, messages: messages[locale] };
+  // Fuseau de l'activité (Mauritanie) : dates identiques côté serveur et navigateur
+  return { locale, messages: messages[locale], timeZone: "Africa/Nouakchott" };
 });

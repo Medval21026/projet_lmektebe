@@ -1,6 +1,7 @@
 import {
   ArrowLeftRight,
   BookCopy,
+  ClipboardList,
   LayoutDashboard,
   Library,
   Store,
@@ -9,7 +10,7 @@ import {
 } from "lucide-react";
 
 /** Clé de rubrique : sert pour les traductions (nav.* et pages.*). */
-export type SectionKey = "dashboard" | "warehouse" | "bookstore" | "myBooks" | "otherLibraries" | "movements";
+export type SectionKey = "dashboard" | "warehouse" | "bookstore" | "myBooks" | "clientOrders" | "otherLibraries" | "movements";
 
 export type NavigationItem = {
   key: SectionKey;
@@ -19,7 +20,7 @@ export type NavigationItem = {
   children?: NavigationItem[];
 };
 
-/** Rubriques de l'application. « Ma librairie » a une sous-rubrique « Mes livres ». */
+/** Rubriques de l'application. « Ma librairie » a deux sous-rubriques : ses livres et les achats pour clients. */
 export const navigation: NavigationItem[] = [
   { key: "dashboard", href: "/", icon: LayoutDashboard },
   { key: "warehouse", href: "/entrepot", icon: Warehouse },
@@ -27,7 +28,10 @@ export const navigation: NavigationItem[] = [
     key: "bookstore",
     href: "/librairie",
     icon: Store,
-    children: [{ key: "myBooks", href: "/librairie/livres", icon: BookCopy }],
+    children: [
+      { key: "myBooks", href: "/librairie/livres", icon: BookCopy },
+      { key: "clientOrders", href: "/librairie/demandes-clients", icon: ClipboardList },
+    ],
   },
   { key: "otherLibraries", href: "/bibliotheques-autres", icon: Library },
   { key: "movements", href: "/mouvements", icon: ArrowLeftRight },

@@ -15,6 +15,7 @@ export async function listerLivresLibrairie(filtre: FiltreLivres = {}): Promise<
   let requete = supabaseServer()
     .from("livres_librairie")
     .select("id, nom, type, edition, propriete, prix_vente, image_url, stock:stocks_librairie(quantite)")
+    .eq("reserve_client", false) // exemplaires réservés aux clients : hors « Mes livres » / « Livres de commerce »
     .order("created_at", { ascending: false });
   if (filtre.type !== undefined) requete = requete.eq("type", filtre.type);
   if (filtre.propriete !== undefined) requete = requete.eq("propriete", filtre.propriete);
@@ -47,7 +48,11 @@ export async function ventesParLivreLibrairie(): Promise<Map<number, VentesLivre
   return ventes;
 }
 
-/** Chiffres de tout l'espace, à partir des livres déjà chargés. */
+/**
+ * Chiffres de tout l'espace, à partir des livres déjà chargés (stock normal).
+ * Ventes et chiffre d'affaires : TOUTES les ventes réelles de l'espace, y compris
+ * les ventes aux clients (achats pour clients), chacune comptée une fois.
+ */
 export async function statistiquesLibrairie(livres: Livre[], ventes: Map<number, VentesLivre>): Promise<StatistiquesEspace> {
   const db = supabaseServer();
   const [achats, ventesEnregistrees] = await Promise.all([
@@ -56,6 +61,14 @@ export async function statistiquesLibrairie(livres: Livre[], ventes: Map<number,
   ]);
   if (achats.error) throw achats.error;
   if (ventesEnregistrees.error) throw ventesEnregistrees.error;
-  return { ...calculerStatistiques(livres, ventes), nombreAchats: achats.count ?? 0, nombreVentes: ventesEnregistrees.count ?? 0 };
+  let exemplairesVendus = 0, chiffreAffaires = 0;
+  for (const v of ventes.values()) { exemplairesVendus += v.exemplaires; chiffreAffaires += v.montant; }
+  return {
+    ...calculerStatistiques(livres, ventes),
+    exemplairesVendus,
+    chiffreAffaires: Math.round(chiffreAffaires * 100) / 100,
+    nombreAchats: achats.count ?? 0,
+    nombreVentes: ventesEnregistrees.count ?? 0,
+  };
 }
 

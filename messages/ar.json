@@ -9,7 +9,8 @@
     "bookstore": "مكتبتي",
     "otherLibraries": "مكتبات الغير",
     "movements": "الحركات",
-    "myBooks": "العناوين"
+    "myBooks": "العناوين",
+    "clientOrders": "الشراء حسب طلب الزبون"
   },
   "header": {
     "openMenu": "فتح القائمة",
@@ -24,7 +25,8 @@
     "bookstore": "كتب مكتبتي ومشترياتها ومبيعاتها ومخزونها.",
     "otherLibraries": "الكتب التي أودعتها مكتبات أخرى: الإيداعات والمبيعات والعمولات والتسديدات.",
     "movements": "سجل حركات الدخول والخروج وتعديلات المخزون في الفضاءات الثلاثة.",
-    "myBooks": "كتبي، مصنفة حسب النوع."
+    "myBooks": "كتبي، مصنفة حسب النوع.",
+    "clientOrders": "طلبات الزبائن والمشتريات المنجزة والمبيعات المقابلة لها."
   },
   "common": {
     "comingSoon": "المحتوى قيد الإعداد",
@@ -201,6 +203,149 @@
     "ownership": {
       "personnel": "كتبي",
       "achete": "كتب التجارة"
+    }
+  },
+  "clientOrders": {
+    "title": "الشراء حسب طلب الزبون",
+    "intro": "طلبات الزبائن لكتب غير موجودة في مكتبتي: الشراء ثم البيع للزبون.",
+    "newRequest": "طلب جديد",
+    "listLabel": "طلبات الزبائن",
+    "statusFilterLabel": "تصفية حسب الحالة",
+    "all": "الكل",
+    "status": {
+      "en_attente": "قيد الانتظار",
+      "achete": "تم الشراء",
+      "partiellement_livre": "سُلِّم جزئيًا",
+      "termine": "مكتمل",
+      "annule": "ملغى"
+    },
+    "searchLabel": "البحث باسم الكتاب أو رقم الهاتف",
+    "searchPlaceholder": "كتاب أو رقم هاتف…",
+    "searchClear": "مسح البحث",
+    "empty": "لا توجد طلبات حاليًا.",
+    "emptyFiltered": "لا توجد طلبات بهذه الحالة.",
+    "noResults": "لا يوجد طلب يطابق «{q}».",
+    "row": {
+      "noPhone": "بدون رقم هاتف",
+      "phone": "الهاتف",
+      "delivered": "المسلَّم: {sold} / {requested}",
+      "requestedOn": "طُلب في {date}",
+      "agreedPrice": "السعر المتفق عليه: {price}",
+      "inStock": "محجوزة في المخزون: {n}"
+    },
+    "actions": {
+      "buy": "تسجيل الشراء",
+      "sell": "البيع للزبون",
+      "cancel": "إلغاء",
+      "details": "التفاصيل",
+      "detailsLabel": "تفاصيل طلب «{name}»",
+      "cancelLabel": "إلغاء طلب «{name}»"
+    },
+    "form": {
+      "title": "طلب جديد من زبون",
+      "phone": "هاتف الزبون",
+      "phonePlaceholder": "مثال: 22 33 44 55",
+      "optional": "اختياري",
+      "bookName": "اسم الكتاب",
+      "quantity": "الكمية المطلوبة",
+      "decrease": "إنقاص",
+      "increase": "زيادة",
+      "agreedPrice": "السعر المتفق عليه (للوحدة)",
+      "hint": "يبقى الطلب «قيد الانتظار» حتى شراء الكتاب.",
+      "save": "تسجيل الطلب",
+      "saving": "جارٍ التسجيل…"
+    },
+    "purchase": {
+      "title": "تسجيل الشراء",
+      "requested": "المطلوب: {n}",
+      "quantity": "الكمية المشتراة",
+      "price": "سعر الشراء (للوحدة)",
+      "type": "نوع الكتاب",
+      "typePlaceholder": "اختر…",
+      "salePrice": "سعر البيع للزبون (للوحدة)",
+      "salePriceHint": "إن تُرك فارغًا: السعر المتفق عليه، وإلا سعر الشراء.",
+      "seller": "البائع أو المكتبة",
+      "sellerPlaceholder": "مثال: مكتبة الكتاب",
+      "cost": "تكلفة الشراء",
+      "costDetail": "{q} × {price}",
+      "reserved": "محجوزة للزبون: {n}",
+      "extra": "إضافية: {n}",
+      "lessThanRequested": "أقل من الكمية المطلوبة: سيبقى الطلب مسلَّمًا جزئيًا.",
+      "supplementQuestion": "إضافة النسخ الإضافية ({n}) إلى «كتب التجارة»؟",
+      "supplementYes": "نعم، أضفها",
+      "supplementNo": "لا، احتفظ بها مع الطلب",
+      "supplementYesHint": "ستُعرض للبيع في «كتب التجارة».",
+      "supplementNoHint": "تبقى مرتبطة بهذا الشراء، خارج المخزون العادي.",
+      "confirm": "تأكيد الشراء",
+      "saving": "جارٍ التسجيل…"
+    },
+    "sale": {
+      "client": "الزبون: {phone}",
+      "clientUnknown": "زبون بدون رقم هاتف",
+      "remaining": "المتبقي للتسليم: {n}"
+    },
+    "cancel": {
+      "title": "إلغاء الطلب",
+      "message": "إلغاء طلب «{name}»؟",
+      "messageBought": "ستنتقل النسخ المشتراة ({n}) إلى «كتب التجارة».",
+      "keep": "الإبقاء",
+      "confirm": "إلغاء الطلب",
+      "cancelling": "جارٍ الإلغاء…"
+    },
+    "details": {
+      "title": "تفاصيل الطلب",
+      "request": "الطلب",
+      "purchase": "الشراء",
+      "sales": "المبيعات للزبون",
+      "phone": "الهاتف",
+      "requested": "الكمية المطلوبة",
+      "agreedPrice": "السعر المتفق عليه",
+      "requestDate": "تاريخ الطلب",
+      "status": "الحالة",
+      "notSet": "—",
+      "notBought": "لم يتم الشراء بعد.",
+      "bought": "الكمية المشتراة",
+      "reserved": "محجوزة للزبون",
+      "extra": "إضافية",
+      "extraAdded": "{n} — أُضيفت إلى كتب التجارة",
+      "extraKept": "{n} — مُحتفظ بها مع الطلب",
+      "purchasePrice": "سعر الشراء (للوحدة)",
+      "purchaseTotal": "التكلفة الإجمالية",
+      "seller": "البائع",
+      "purchaseDate": "تاريخ الشراء",
+      "sold": "النسخ المسلَّمة",
+      "remaining": "المتبقي للتسليم",
+      "revenue": "قيمة المبيعات",
+      "profit": "الربح المحقق",
+      "lastSale": "آخر بيع",
+      "noSales": "لا مبيعات حتى الآن.",
+      "cancelledOn": "أُلغي في {date}"
+    },
+    "toast": {
+      "created": "تم تسجيل طلب «{name}».",
+      "bought": "تم تسجيل شراء «{name}».",
+      "boughtExtraAdded": "أُضيفت النسخ الإضافية ({n}) إلى كتب التجارة.",
+      "boughtExtraKept": "النسخ الإضافية ({n}) محفوظة مع الطلب.",
+      "sold": "تم تسجيل البيع للزبون.",
+      "soldDetail": "{q} × «{name}» — {total}",
+      "cancelled": "تم إلغاء طلب «{name}».",
+      "cancelledFreed": "نُقلت النسخ ({n}) إلى كتب التجارة."
+    },
+    "errors": {
+      "bookNameRequired": "اسم الكتاب مطلوب (200 حرف على الأكثر).",
+      "phoneInvalid": "رقم غير صالح: أرقام ومسافات و+ و- وأقواس فقط (30 حرفًا على الأكثر).",
+      "quantityInvalid": "أدخل كمية صحيحة لا تقل عن 1.",
+      "agreedPriceInvalid": "أدخل سعرًا صالحًا (0 أو أكثر، منزلتان عشريتان على الأكثر).",
+      "purchaseQuantityInvalid": "أدخل كمية مشتراة لا تقل عن 1.",
+      "purchasePriceInvalid": "سعر الشراء مطلوب (0 أو أكثر).",
+      "salePriceInvalid": "أدخل سعر بيع صالحًا (0 أو أكثر).",
+      "typeInvalid": "اختر نوع الكتاب.",
+      "sellerInvalid": "يجب ألا يتجاوز اسم البائع 200 حرف.",
+      "supplementChoiceRequired": "اختر ما يجب فعله بالنسخ الإضافية.",
+      "stateChanged": "تغيّر الطلب في الأثناء (تم شراؤه أو إلغاؤه). أعد تحميل الصفحة.",
+      "alreadyDelivered": "بيعت نسخ للزبون بالفعل: لا يمكن إلغاء الطلب.",
+      "notFound": "هذا الطلب لم يعد موجودًا.",
+      "generic": "حدث خطأ. حاول مرة أخرى."
     }
   }
 }

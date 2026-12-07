@@ -9,7 +9,8 @@
     "bookstore": "Ma librairie",
     "otherLibraries": "Bibliothèques des autres",
     "movements": "Mouvements",
-    "myBooks": "Les titres"
+    "myBooks": "Les titres",
+    "clientOrders": "Achats pour clients"
   },
   "header": {
     "openMenu": "Ouvrir le menu",
@@ -24,7 +25,8 @@
     "bookstore": "Livres, achats, ventes et stock propres à ma librairie.",
     "otherLibraries": "Livres confiés par d'autres bibliothèques : dépôts, ventes, commissions et règlements.",
     "movements": "Historique des entrées, sorties et ajustements de stock des trois espaces.",
-    "myBooks": "Mes livres, classés par type."
+    "myBooks": "Mes livres, classés par type.",
+    "clientOrders": "Demandes des clients, achats effectués et ventes correspondantes."
   },
   "common": {
     "comingSoon": "Contenu à venir",
@@ -201,6 +203,149 @@
     "ownership": {
       "personnel": "Mes livres",
       "achete": "Les livres de commerce"
+    }
+  },
+  "clientOrders": {
+    "title": "Achats pour clients",
+    "intro": "Demandes des clients pour des livres absents de ma librairie : achat, puis vente au client.",
+    "newRequest": "Nouvelle demande",
+    "listLabel": "Demandes des clients",
+    "statusFilterLabel": "Filtrer par état",
+    "all": "Toutes",
+    "status": {
+      "en_attente": "En attente",
+      "achete": "Acheté",
+      "partiellement_livre": "Partiellement livré",
+      "termine": "Terminé",
+      "annule": "Annulé"
+    },
+    "searchLabel": "Rechercher par nom du livre ou téléphone",
+    "searchPlaceholder": "Livre ou téléphone…",
+    "searchClear": "Effacer la recherche",
+    "empty": "Aucune demande pour le moment.",
+    "emptyFiltered": "Aucune demande dans cet état.",
+    "noResults": "Aucune demande ne correspond à « {q} ».",
+    "row": {
+      "noPhone": "Sans téléphone",
+      "phone": "Téléphone",
+      "delivered": "Livrés : {sold} / {requested}",
+      "requestedOn": "Demandée le {date}",
+      "agreedPrice": "Prix convenu : {price}",
+      "inStock": "Réservés en stock : {n}"
+    },
+    "actions": {
+      "buy": "Enregistrer l’achat",
+      "sell": "Vendre au client",
+      "cancel": "Annuler",
+      "details": "Détails",
+      "detailsLabel": "Détails de la demande « {name} »",
+      "cancelLabel": "Annuler la demande « {name} »"
+    },
+    "form": {
+      "title": "Nouvelle demande d’un client",
+      "phone": "Téléphone du client",
+      "phonePlaceholder": "ex. : 22 33 44 55",
+      "optional": "facultatif",
+      "bookName": "Nom du livre",
+      "quantity": "Quantité demandée",
+      "decrease": "Diminuer",
+      "increase": "Augmenter",
+      "agreedPrice": "Prix convenu (unitaire)",
+      "hint": "La demande reste « En attente » jusqu’à l’achat du livre.",
+      "save": "Enregistrer la demande",
+      "saving": "Enregistrement…"
+    },
+    "purchase": {
+      "title": "Enregistrer l’achat",
+      "requested": "Demandé : {n}",
+      "quantity": "Quantité achetée",
+      "price": "Prix d’achat (unitaire)",
+      "type": "Type de livre",
+      "typePlaceholder": "Choisir…",
+      "salePrice": "Prix de vente au client (unitaire)",
+      "salePriceHint": "Vide : le prix convenu, sinon le prix d’achat.",
+      "seller": "Vendeur ou librairie",
+      "sellerPlaceholder": "ex. : Librairie Al-Kitab",
+      "cost": "Coût de l’achat",
+      "costDetail": "{q} × {price}",
+      "reserved": "Réservés au client : {n}",
+      "extra": "Supplémentaires : {n}",
+      "lessThanRequested": "Moins que la quantité demandée : la demande restera partiellement livrée.",
+      "supplementQuestion": "Ajouter les {n} exemplaires supplémentaires à « Les livres de commerce » ?",
+      "supplementYes": "Oui, les ajouter",
+      "supplementNo": "Non, les garder avec la demande",
+      "supplementYesHint": "Ils seront en vente dans « Les livres de commerce ».",
+      "supplementNoHint": "Ils restent liés à cet achat, hors stock normal.",
+      "confirm": "Confirmer l’achat",
+      "saving": "Enregistrement…"
+    },
+    "sale": {
+      "client": "Client : {phone}",
+      "clientUnknown": "Client sans téléphone",
+      "remaining": "Reste à livrer : {n}"
+    },
+    "cancel": {
+      "title": "Annuler la demande",
+      "message": "Annuler la demande de « {name} » ?",
+      "messageBought": "Les {n} exemplaires déjà achetés iront dans « Les livres de commerce ».",
+      "keep": "Garder",
+      "confirm": "Annuler la demande",
+      "cancelling": "Annulation…"
+    },
+    "details": {
+      "title": "Détails de la demande",
+      "request": "Demande",
+      "purchase": "Achat",
+      "sales": "Ventes au client",
+      "phone": "Téléphone",
+      "requested": "Quantité demandée",
+      "agreedPrice": "Prix convenu",
+      "requestDate": "Date de la demande",
+      "status": "État",
+      "notSet": "—",
+      "notBought": "Pas encore acheté.",
+      "bought": "Quantité achetée",
+      "reserved": "Réservés au client",
+      "extra": "Supplémentaires",
+      "extraAdded": "{n} — ajoutés aux livres de commerce",
+      "extraKept": "{n} — gardés avec la demande",
+      "purchasePrice": "Prix d’achat (unitaire)",
+      "purchaseTotal": "Coût total",
+      "seller": "Vendeur",
+      "purchaseDate": "Date d’achat",
+      "sold": "Exemplaires livrés",
+      "remaining": "Reste à livrer",
+      "revenue": "Montant des ventes",
+      "profit": "Bénéfice réalisé",
+      "lastSale": "Dernière vente",
+      "noSales": "Aucune vente pour le moment.",
+      "cancelledOn": "Annulée le {date}"
+    },
+    "toast": {
+      "created": "Demande « {name} » enregistrée.",
+      "bought": "Achat de « {name} » enregistré.",
+      "boughtExtraAdded": "{n} exemplaires supplémentaires ajoutés aux livres de commerce.",
+      "boughtExtraKept": "{n} exemplaires supplémentaires gardés avec la demande.",
+      "sold": "Vente au client enregistrée.",
+      "soldDetail": "{q} × « {name} » — {total}",
+      "cancelled": "Demande « {name} » annulée.",
+      "cancelledFreed": "{n} exemplaires déplacés vers les livres de commerce."
+    },
+    "errors": {
+      "bookNameRequired": "Le nom du livre est obligatoire (200 caractères au plus).",
+      "phoneInvalid": "Numéro invalide : chiffres, espaces, +, - et parenthèses uniquement (30 caractères au plus).",
+      "quantityInvalid": "Saisissez une quantité entière d’au moins 1.",
+      "agreedPriceInvalid": "Saisissez un prix valide (0 ou plus, 2 décimales au plus).",
+      "purchaseQuantityInvalid": "Saisissez une quantité achetée d’au moins 1.",
+      "purchasePriceInvalid": "Le prix d’achat est obligatoire (0 ou plus).",
+      "salePriceInvalid": "Saisissez un prix de vente valide (0 ou plus).",
+      "typeInvalid": "Choisissez le type du livre.",
+      "sellerInvalid": "Le nom du vendeur ne doit pas dépasser 200 caractères.",
+      "supplementChoiceRequired": "Choisissez quoi faire des exemplaires supplémentaires.",
+      "stateChanged": "La demande a changé entre-temps (déjà achetée ou annulée). Rechargez la page.",
+      "alreadyDelivered": "Des exemplaires ont déjà été vendus au client : la demande ne peut plus être annulée.",
+      "notFound": "Cette demande n’existe plus.",
+      "generic": "Une erreur est survenue. Réessayez."
     }
   }
 }

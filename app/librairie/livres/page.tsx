@@ -6,7 +6,7 @@ import { ErreurChargement } from "@/components/livres/erreur-chargement";
 import { LivresManager } from "@/components/livres/livres-manager";
 import { StatCard } from "@/components/livres/stat-card";
 import { cheminLivres } from "@/components/livres/chemins";
-import { RechercheLivres } from "@/components/livres/recherche-livres";
+import { ChampRecherche } from "@/components/livres/champ-recherche";
 import { listerLivresLibrairie, ventesParLivreLibrairie } from "@/lib/livres/librairie";
 import { calculerStatistiques } from "@/lib/livres/statistiques";
 import { nomCorrespond, normaliserRecherche, RECHERCHE_LONGUEUR_MAX } from "@/lib/livres/recherche";
@@ -151,7 +151,14 @@ export default async function MesLivresPage({ searchParams }: Props) {
             })}
           </ul>
         </nav>
-        <RechercheLivres valeurInitiale={recherche} type={type} propriete={propriete} />
+        <ChampRecherche
+          valeurInitiale={recherche}
+          chemin="/librairie/livres"
+          parametres={{ ...(propriete === "achete" ? { propriete } : {}), ...(type ? { type } : {}) }}
+          libelle={t("books.searchLabel")}
+          placeholder={t("books.searchPlaceholder")}
+          libelleEffacer={t("books.searchClear")}
+        />
       </div>
     </LivresManager>
   );
