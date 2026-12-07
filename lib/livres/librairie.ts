@@ -14,7 +14,7 @@ type FiltreLivres = { categorieId?: number; type?: TypeLivre };
 export async function listerLivresLibrairie(filtre: FiltreLivres = {}): Promise<Livre[]> {
   let requete = supabaseServer()
     .from("livres_librairie")
-    .select("id, nom, type, prix_vente, image_url, categorie:categories_librairie!inner(id, nom_ar, nom_fr), stock:stocks_librairie(quantite)")
+    .select("id, nom, type, edition, prix_vente, image_url, categorie:categories_librairie!inner(id, nom_ar, nom_fr), stock:stocks_librairie(quantite)")
     .order("created_at", { ascending: false });
   if (filtre.categorieId !== undefined) requete = requete.eq("categorie_id", filtre.categorieId);
   if (filtre.type !== undefined) requete = requete.eq("type", filtre.type);
@@ -25,6 +25,7 @@ export async function listerLivresLibrairie(filtre: FiltreLivres = {}): Promise<
     id: l.id,
     nom: l.nom,
     type: l.type,
+    edition: l.edition,
     prixVente: Number(l.prix_vente),
     imageUrl: urlPubliqueImage(l.image_url),
     categorie: { id: l.categorie.id, nomAr: l.categorie.nom_ar, nomFr: l.categorie.nom_fr },

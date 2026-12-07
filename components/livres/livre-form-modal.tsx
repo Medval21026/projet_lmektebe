@@ -6,6 +6,7 @@ import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
 import { ImageUp } from "lucide-react";
 import {
+  EDITION_LONGUEUR_MAX,
   ETAT_INITIAL,
   IMAGE_TAILLE_MAX,
   IMAGE_TYPES_ACCEPTES,
@@ -117,6 +118,17 @@ export function LivreFormModal({ show, livre, categorieParDefaut, categories, ac
             {erreurChamp("categorie")
               ? <div id={champ("categorie-aide")} className="mt-1 text-sm text-[#c2413a]">{erreurChamp("categorie")}</div>
               : <div id={champ("categorie-aide")} className="form-text">{t("librairie.form.categoryHint")}</div>}
+          </div>
+
+          <div>
+            <label htmlFor={champ("edition")} className="form-label">
+              {t("librairie.form.edition")} <span className="text-page-muted">({t("librairie.form.optional")})</span>
+            </label>
+            {/* dir="auto" : le texte saisi (arabe ou français) garde son propre sens d'écriture */}
+            <input id={champ("edition")} name="edition" maxLength={EDITION_LONGUEUR_MAX} defaultValue={livre?.edition ?? ""} dir="auto"
+              autoComplete="off" placeholder={t("librairie.form.editionPlaceholder")}
+              className={`form-control ${erreurs.edition ? "is-invalid" : ""}`} />
+            {erreurChamp("edition") && <div className="invalid-feedback">{erreurChamp("edition")}</div>}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { BookOpen, Layers, PackagePlus, Pencil, ShoppingCart, Tag, Trash2 } from "lucide-react";
+import { BookOpen, BookMarked, Layers, PackagePlus, Pencil, ShoppingCart, Tag, Trash2 } from "lucide-react";
 import { nomCategorie } from "@/lib/livres/categories";
 import { SEUIL_STOCK_FAIBLE, type Livre } from "@/lib/livres/types";
 
@@ -50,6 +50,13 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
             </button>
           </div>
           <p className="m-0 mt-0.5 truncate text-sm text-page-muted">{nomCategorie(livre.categorie, locale)}</p>
+          {livre.edition && (
+            <p className="m-0 mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-page-muted" title={livre.edition} data-edition>
+              <BookMarked className="size-3.5 shrink-0" aria-hidden="true" />
+              <span className="sr-only">{t("librairie.card.edition")} :</span>
+              <bdi className="truncate">{livre.edition}</bdi>
+            </p>
+          )}
           <span className="mt-1.5 self-start rounded-full bg-[#e8f5ee] px-2 py-0.5 text-[11px] font-medium text-[#1d6b43]">
             {t(`common.bookTypes.${livre.type}`)}
           </span>

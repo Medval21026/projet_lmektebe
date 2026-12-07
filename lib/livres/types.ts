@@ -12,6 +12,8 @@ export type Livre = {
   nom: string;
   categorie: Categorie;
   type: TypeLivre;
+  /** Édition (الطبعة), texte libre facultatif */
+  edition: string | null;
   prixVente: number;
   imageUrl: string | null;
   stock: number;
@@ -45,6 +47,7 @@ export type CleErreur =
   | "categoryRequired"
   | "categoryNamesRequired"
   | "typeInvalid"
+  | "editionTooLong"
   | "priceInvalid"
   | "imageType"
   | "imageSize"
@@ -57,7 +60,10 @@ export type CleErreur =
   | "notFound"
   | "generic";
 
-export type ChampFormulaire = "nom" | "categorie" | "type" | "prixVente" | "image";
+export type ChampFormulaire = "nom" | "categorie" | "type" | "edition" | "prixVente" | "image";
+
+/** Longueur maximale de l'édition (même limite que la contrainte SQL). */
+export const EDITION_LONGUEUR_MAX = 200;
 
 /** Résultat d'une Server Action de formulaire. */
 export type EtatAction =

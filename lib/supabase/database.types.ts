@@ -453,6 +453,7 @@ export type Database = {
           bibliotheque_id: number
           categorie_id: number
           created_at: string
+          edition: string | null
           id: number
           image_url: string | null
           nom: string
@@ -464,6 +465,7 @@ export type Database = {
           bibliotheque_id: number
           categorie_id: number
           created_at?: string
+          edition?: string | null
           id?: never
           image_url?: string | null
           nom: string
@@ -474,6 +476,7 @@ export type Database = {
           bibliotheque_id?: number
           categorie_id?: number
           created_at?: string
+          edition?: string | null
           id?: never
           image_url?: string | null
           nom?: string
@@ -508,6 +511,7 @@ export type Database = {
         Row: {
           categorie_id: number
           created_at: string
+          edition: string | null
           id: number
           image_url: string | null
           nom: string
@@ -518,6 +522,7 @@ export type Database = {
         Insert: {
           categorie_id: number
           created_at?: string
+          edition?: string | null
           id?: never
           image_url?: string | null
           nom: string
@@ -527,6 +532,7 @@ export type Database = {
         Update: {
           categorie_id?: number
           created_at?: string
+          edition?: string | null
           id?: never
           image_url?: string | null
           nom?: string
@@ -547,6 +553,7 @@ export type Database = {
         Row: {
           categorie_id: number
           created_at: string
+          edition: string | null
           id: number
           image_url: string | null
           nom: string
@@ -557,6 +564,7 @@ export type Database = {
         Insert: {
           categorie_id: number
           created_at?: string
+          edition?: string | null
           id?: never
           image_url?: string | null
           nom: string
@@ -566,6 +574,7 @@ export type Database = {
         Update: {
           categorie_id?: number
           created_at?: string
+          edition?: string | null
           id?: never
           image_url?: string | null
           nom?: string
