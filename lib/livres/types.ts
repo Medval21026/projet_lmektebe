@@ -49,6 +49,10 @@ export type CleErreur =
   | "imageType"
   | "imageSize"
   | "quantityInvalid"
+  | "saleQuantityInvalid"
+  | "salePriceInvalid"
+  | "salePriceTooLow"
+  | "stockInsufficient"
   | "stockChanged"
   | "bookInUse"
   | "notFound"
@@ -68,6 +72,11 @@ export const ETAT_INITIAL: EtatAction = { statut: "inactif" };
 export type ResultatQuantite =
   | { statut: "succes"; nom: string; quantite: number; modifiee: boolean }
   | { statut: "erreur"; erreur: CleErreur; quantiteActuelle?: number };
+
+/** Résultat d'une vente d'un livre (une ligne, prix unitaire ≥ prix de vente du livre). */
+export type ResultatVente =
+  | { statut: "succes"; nom: string; quantite: number; prixUnitaire: number; total: number; stockRestant: number }
+  | { statut: "erreur"; erreur: CleErreur; stockActuel?: number; prixMinimum?: number };
 
 /** Quantité maximale saisissable pour un livre (évite les fautes de frappe énormes). */
 export const QUANTITE_MAX = 1_000_000;

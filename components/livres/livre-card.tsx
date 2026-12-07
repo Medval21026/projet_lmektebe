@@ -1,9 +1,9 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { BookOpen, PackagePlus, Pencil, Trash2 } from "lucide-react";
+import { BookOpen, Layers, PackagePlus, Pencil, ShoppingCart, Tag, Trash2 } from "lucide-react";
 import { nomCategorie } from "@/lib/livres/categories";
-import type { Livre } from "@/lib/livres/types";
+import { SEUIL_STOCK_FAIBLE, type Livre } from "@/lib/livres/types";
 
 type LivreCardProps = {
   livre: Livre;
@@ -11,63 +11,101 @@ type LivreCardProps = {
   onDelete: (livre: Livre) => void;
   /** Gestion individuelle de la quantité (hors modale d'ajout) */
   onAdjust: (livre: Livre) => void;
+  onSell: (livre: Livre) => void;
 };
 
-/** Carte Bootstrap d'un livre : image en fond, modifier en haut, supprimer en pied. */
-export function LivreCard({ livre, onEdit, onDelete, onAdjust }: LivreCardProps) {
+/**
+ * Carte compacte d'un livre : couverture bien visible, quantité et prix avec icônes,
+ * disponibilité, et actions Vendre / Quantité / Supprimer (modifier en haut).
+ */
+export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCardProps) {
   const t = useTranslations();
   const format = useFormatter();
   const locale = useLocale();
+  const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
+
+  const etat = livre.stock === 0 ? "rupture" : livre.stock <= SEUIL_STOCK_FAIBLE ? "faible" : "disponible";
+  const badge = {
+    disponible: { classe: "bg-[#22804f] text-white", texte: t("librairie.card.available") },
+    faible: { classe: "bg-[#f4b740] text-[#3d2a00]", texte: t("librairie.card.lowStock") },
+    rupture: { classe: "bg-[#c2413a] text-white", texte: t("librairie.card.outOfStock") },
+  }[etat];
 
   return (
-    <article className="card h-full overflow-hidden transition-shadow duration-150 hover:shadow-md" data-livre-id={livre.id}>
-      {/* Image de couverture en arrière-plan */}
-      <div
-        className="relative h-44 bg-[#eef1f5] bg-cover bg-center"
-        style={livre.imageUrl ? { backgroundImage: `url("${livre.imageUrl}")` } : undefined}
-        role={livre.imageUrl ? "img" : undefined}
-        aria-label={livre.imageUrl ? livre.nom : undefined}
-      >
-        {!livre.imageUrl && (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-page-subtle">
-            <BookOpen className="size-8" aria-hidden="true" />
-            <span className="text-xs">{t("librairie.card.noImage")}</span>
+    <article className="card h-full overflow-hidden transition-shadow duration-150 hover:shadow-md" data-livre-id={livre.id} data-etat={etat}>
+      <div className="card-body flex gap-4 p-4">
+        {/* Informations */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex items-start gap-2">
+            <h3 className="card-title m-0 line-clamp-2 flex-1 text-base font-semibold leading-snug text-page-fg">{livre.nom}</h3>
+            <button
+              type="button"
+              onClick={() => onEdit(livre)}
+              className="btn btn-light btn-sm -me-1 -mt-1 flex size-8 shrink-0 items-center justify-center rounded-full p-0"
+              aria-label={t("librairie.card.edit", { name: livre.nom })}
+              title={t("librairie.card.edit", { name: livre.nom })}
+              data-action="modifier"
+            >
+              <Pencil className="size-3.5" aria-hidden="true" />
+            </button>
           </div>
-        )}
-        <button
-          type="button"
-          onClick={() => onEdit(livre)}
-          className="btn btn-light btn-sm absolute end-2 top-2 flex size-9 items-center justify-center rounded-full p-0 shadow-sm"
-          aria-label={t("librairie.card.edit", { name: livre.nom })}
-          title={t("librairie.card.edit", { name: livre.nom })}
-        >
-          <Pencil className="size-4" aria-hidden="true" />
-        </button>
-      </div>
-
-      <div className="card-body flex flex-col gap-2 p-4">
-        <h3 className="card-title m-0 line-clamp-2 text-base font-semibold text-page-fg">{livre.nom}</h3>
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-full bg-[#eef1f5] px-2.5 py-0.5 font-medium text-page-muted">{nomCategorie(livre.categorie, locale)}</span>
-          <span className="rounded-full bg-[#e8f5ee] px-2.5 py-0.5 font-medium text-[#1d6b43]">
+          <p className="m-0 mt-0.5 truncate text-sm text-page-muted">{nomCategorie(livre.categorie, locale)}</p>
+          <span className="mt-1.5 self-start rounded-full bg-[#e8f5ee] px-2 py-0.5 text-[11px] font-medium text-[#1d6b43]">
             {t(`common.bookTypes.${livre.type}`)}
           </span>
+
+          <dl className="m-0 mt-auto space-y-1.5 pt-3 text-sm">
+            <div className="flex items-center gap-2">
+              <dt className="flex items-center text-[#2f6fd1]" title={t("librairie.card.stock")}>
+                <Layers className="size-4" aria-hidden="true" />
+                <span className="sr-only">{t("librairie.card.stock")}</span>
+              </dt>
+              <dd className="m-0 font-semibold text-page-fg" data-quantite={livre.stock}>
+                {t("librairie.books.copiesCount", { count: livre.stock, n: nombre(livre.stock) })}
+              </dd>
+            </div>
+            <div className="flex items-center gap-2">
+              <dt className="flex items-center text-[#2f6fd1]" title={t("librairie.card.price")}>
+                <Tag className="size-4" aria-hidden="true" />
+                <span className="sr-only">{t("librairie.card.price")}</span>
+              </dt>
+              <dd className="m-0 font-semibold text-page-fg" data-prix={livre.prixVente}>
+                {format.number(livre.prixVente, { style: "currency", currency: "MRU", minimumFractionDigits: 2, maximumFractionDigits: 2, numberingSystem: "latn" })}
+              </dd>
+            </div>
+          </dl>
         </div>
-        <dl className="mt-auto grid grid-cols-2 gap-2 pt-2 text-sm">
-          <div>
-            <dt className="text-xs text-page-muted">{t("librairie.card.price")}</dt>
-            <dd className="m-0 font-semibold text-page-fg">
-              {format.number(livre.prixVente, { style: "currency", currency: "MRU", maximumFractionDigits: 2, numberingSystem: "latn" })}
-            </dd>
+        {/* Couverture en fin de ligne (à gauche en arabe, à droite en français), grande, au format d'un livre */}
+        <div className="relative w-28 shrink-0 sm:w-32">
+          <div className="aspect-[3/4] overflow-hidden rounded-lg bg-[#eef1f5] shadow-sm ring-1 ring-black/5">
+            {livre.imageUrl ? (
+              <img src={livre.imageUrl} alt={livre.nom} loading="lazy" className="size-full object-cover" data-couverture />
+            ) : (
+              <div className="flex size-full flex-col items-center justify-center gap-1.5 text-page-subtle">
+                <BookOpen className="size-7" aria-hidden="true" />
+                <span className="px-1 text-center text-[11px]">{t("librairie.card.noImage")}</span>
+              </div>
+            )}
           </div>
-          <div>
-            <dt className="text-xs text-page-muted">{t("librairie.card.stock")}</dt>
-            <dd className="m-0 font-semibold text-page-fg" data-quantite={livre.stock}>{format.number(livre.stock, { numberingSystem: "latn" })}</dd>
-          </div>
-        </dl>
+          <span className={`absolute end-1.5 top-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold shadow-sm ${badge.classe}`} data-badge>
+            {badge.texte}
+          </span>
+        </div>
+
       </div>
 
-      <div className="card-footer flex items-center justify-between gap-2 bg-white px-4 py-3">
+      <div className="card-footer flex items-center gap-2 bg-white px-4 py-3">
+        <button
+          type="button"
+          onClick={() => onSell(livre)}
+          disabled={livre.stock === 0}
+          className="btn btn-primary btn-sm inline-flex items-center gap-1.5"
+          aria-label={t("librairie.card.sellLabel", { name: livre.nom })}
+          data-action="vendre"
+        >
+          <ShoppingCart className="size-4" aria-hidden="true" />
+          {t("librairie.card.sell")}
+        </button>
         <button
           type="button"
           onClick={() => onAdjust(livre)}
@@ -81,11 +119,12 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust }: LivreCardProps)
         <button
           type="button"
           onClick={() => onDelete(livre)}
-          className="btn btn-outline-danger btn-sm inline-flex items-center gap-1.5"
+          className="btn btn-outline-danger btn-sm ms-auto inline-flex size-8 items-center justify-center p-0"
           aria-label={t("librairie.card.delete", { name: livre.nom })}
+          title={t("librairie.card.delete", { name: livre.nom })}
+          data-action="supprimer"
         >
           <Trash2 className="size-4" aria-hidden="true" />
-          {t("librairie.card.deleteLabel")}
         </button>
       </div>
     </article>

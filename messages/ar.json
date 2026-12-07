@@ -101,8 +101,13 @@
       "delete": "حذف «{name}»",
       "deleteLabel": "حذف",
       "noImage": "بدون صورة",
-      "adjust": "تعديل الكمية",
-      "adjustLabel": "تعديل كمية «{name}»"
+      "adjust": "الكمية",
+      "adjustLabel": "تعديل كمية «{name}»",
+      "sell": "بيع",
+      "sellLabel": "بيع «{name}»",
+      "available": "متوفر",
+      "lowStock": "مخزون منخفض",
+      "outOfStock": "نفد"
     },
     "form": {
       "addTitle": "إضافة كتاب",
@@ -136,11 +141,30 @@
     "quantity": {
       "title": "تعديل الكمية",
       "current": "الكمية الحالية",
-      "new": "الكمية الجديدة",
-      "difference": "التعديل: {delta}",
+      "delta": "الكمية المراد إضافتها (أو سحبها)",
+      "decrease": "إنقاص 1",
+      "increase": "زيادة 1",
+      "newQuantity": "الكمية الجديدة: {n}",
+      "negative": "لا يمكن أن تصبح الكمية سالبة.",
+      "apply": "تطبيق التعديل",
       "hint": "يُسجَّل الفرق كتعديل في حركات المخزون (سجل نهائي).",
-      "save": "حفظ",
       "saving": "جارٍ الحفظ…"
+    },
+    "sale": {
+      "title": "بيع كتاب",
+      "inStock": "المتوفر: {n}",
+      "basePrice": "سعر البيع: {price}",
+      "quantity": "الكمية المراد بيعها",
+      "decrease": "إنقاص 1",
+      "increase": "زيادة 1",
+      "price": "السعر للنسخة (يمكن تعديله)",
+      "priceOk": "السعر مقبول (≥ {min})",
+      "priceTooLow": "لا يمكن أن يقل السعر عن {min}.",
+      "total": "المجموع",
+      "stockAfter": "المخزون بعد البيع: {n}",
+      "confirm": "تأكيد البيع",
+      "saving": "جارٍ البيع…",
+      "outOfStock": "هذا الكتاب نافد من المخزون."
     },
     "delete": {
       "title": "حذف الكتاب",
@@ -153,8 +177,11 @@
       "created": "تمت إضافة الكتاب «{name}».",
       "updated": "تم تعديل الكتاب «{name}».",
       "deleted": "تم حذف الكتاب «{name}».",
-      "quantity": "أصبحت كمية «{name}» {quantity}.",
-      "quantityUnchanged": "لم تتغير كمية «{name}»."
+      "quantity": "تم تعديل كمية «{name}» ({delta})",
+      "quantityUnchanged": "لم تتغير كمية «{name}».",
+      "quantityNow": "الكمية الآن: {quantity}",
+      "sold": "{count, plural, one {تم بيع نسخة واحدة من «{name}»} two {تم بيع نسختين من «{name}»} few {تم بيع {n} نسخ من «{name}»} many {تم بيع {n} نسخة من «{name}»} other {تم بيع {n} نسخة من «{name}»}}",
+      "soldDetail": "بسعر {price} للنسخة الواحدة · المجموع {total}"
     },
     "errors": {
       "nameRequired": "اسم الكتاب مطلوب.",
@@ -169,7 +196,11 @@
       "load": "تعذر تحميل الكتب. تحقق من الاتصال بقاعدة البيانات.",
       "categoryNamesRequired": "الاسمان العربي والفرنسي للتصنيف مطلوبان.",
       "quantityInvalid": "أدخل عددًا صحيحًا (0 أو أكثر).",
-      "stockChanged": "تغيّرت الكمية في الأثناء: تم تحديث القيمة الحالية، تحقق من إدخالك."
+      "stockChanged": "تغيّرت الكمية في الأثناء: تم تحديث القيمة الحالية، تحقق من إدخالك.",
+      "saleQuantityInvalid": "أدخل كمية صحيحة لا تقل عن 1.",
+      "salePriceInvalid": "أدخل سعرًا صالحًا.",
+      "salePriceTooLow": "لا يمكن أن يقل السعر عن سعر بيع الكتاب ({min}).",
+      "stockInsufficient": "المخزون غير كافٍ: تم تحديث الكمية المتوفرة ({n})."
     }
   }
 }

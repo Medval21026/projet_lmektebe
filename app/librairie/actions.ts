@@ -9,6 +9,7 @@ import {
   TYPES_LIVRE,
   type ChampFormulaire,
   type ResultatQuantite,
+  type ResultatVente,
   type CleErreur,
   type EtatAction,
   type TypeLivre,
@@ -228,6 +229,53 @@ export async function ajusterQuantiteLibrairie(id: number, quantiteAttendue: num
 
   rafraichirPages();
   return { statut: "succes", nom: livre.nom, quantite: nouvelle, modifiee: true };
+}
+
+/**
+ * Vend `quantite` exemplaires d'un livre au prix unitaire saisi.
+ * Règle : le prix ne peut jamais être inférieur au prix de vente du livre (lu en
+ * base au moment de la vente) ; un prix supérieur est accepté.
+ * La vente passe par la RPC transactionnelle enregistrer_vente_librairie : en-tête,
+ * ligne (prix figé) et mouvement de sortie, qui met à jour le stock (jamais négatif).
+ */
+export async function vendreLivreLibrairie(id: number, quantiteBrute: string, prixBrut: string): Promise<ResultatVente> {
+  const texteQuantite = String(quantiteBrute ?? "").trim();
+  const quantite = Number(texteQuantite);
+  if (!/^\d+$/.test(texteQuantite) || quantite < 1 || quantite > QUANTITE_MAX) return { statut: "erreur", erreur: "saleQuantityInvalid" };
+
+  const textePrix = String(prixBrut ?? "").replace(",", ".").trim();
+  const prix = Number(textePrix);
+  if (!/^\d+(\.\d{1,2})?$/.test(textePrix) || !Number.isFinite(prix) || prix > 9_999_999_999) return { statut: "erreur", erreur: "salePriceInvalid" };
+
+  const db = supabaseServer();
+  const { data: livre, error: lecture } = await db
+    .from("livres_librairie")
+    .select("nom, prix_vente, stock:stocks_librairie(quantite)")
+    .eq("id", id)
+    .maybeSingle();
+  if (lecture) { console.error("vendreLivreLibrairie :", lecture); return { statut: "erreur", erreur: "generic" }; }
+  if (!livre) return { statut: "erreur", erreur: "notFound" };
+
+  const prixMinimum = Number(livre.prix_vente);
+  if (Math.round(prix * 100) < Math.round(prixMinimum * 100)) return { statut: "erreur", erreur: "salePriceTooLow", prixMinimum };
+  const stock = livre.stock?.quantite ?? 0;
+  if (quantite > stock) return { statut: "erreur", erreur: "stockInsufficient", stockActuel: stock };
+
+  const { error } = await db.rpc("enregistrer_vente_librairie", {
+    p_lignes: [{ livre_id: id, quantite, prix_unitaire: prix }],
+  });
+  if (error) {
+    // 23514 : stock devenu insuffisant entre la lecture et la vente -> rien n'est enregistré
+    if (error.code === "23514") {
+      const { data } = await db.from("stocks_librairie").select("quantite").eq("livre_id", id).maybeSingle();
+      return { statut: "erreur", erreur: "stockInsufficient", stockActuel: data?.quantite };
+    }
+    console.error("vendreLivreLibrairie :", error);
+    return { statut: "erreur", erreur: "generic" };
+  }
+
+  rafraichirPages();
+  return { statut: "succes", nom: livre.nom, quantite, prixUnitaire: prix, total: Math.round(prix * quantite * 100) / 100, stockRestant: stock - quantite };
 }
 
 export async function supprimerLivreLibrairie(id: number): Promise<EtatAction> {

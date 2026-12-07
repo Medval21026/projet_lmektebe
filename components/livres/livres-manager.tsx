@@ -3,28 +3,27 @@
 import { useState, type ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import Toast from "react-bootstrap/Toast";
-import { BookOpen, CircleCheck, Plus } from "lucide-react";
+import { BookOpen, Check, Plus, X } from "lucide-react";
 import {
   ajusterQuantiteLibrairie,
   creerCategorieLibrairie,
   creerLivreLibrairie,
   modifierLivreLibrairie,
   supprimerLivreLibrairie,
+  vendreLivreLibrairie,
 } from "@/app/librairie/actions";
 import type { Categorie, Livre } from "@/lib/livres/types";
 import { ConfirmDeleteModal } from "./confirm-delete-modal";
 import { LivreCard } from "./livre-card";
 import { LivreFormModal } from "./livre-form-modal";
 import { QuantiteModal } from "./quantite-modal";
+import { VenteModal } from "./vente-modal";
 
 type Formulaire = { mode: "ajout" } | { mode: "modification"; livre: Livre };
 /** Message stocké par clé : traduit à l'affichage, donc suit un changement de langue. */
-type Notification = {
-  id: number;
-  cle: "created" | "updated" | "deleted" | "quantity" | "quantityUnchanged";
-  nom: string;
-  quantite?: number;
-};
+type CleToast = "created" | "updated" | "deleted" | "quantity" | "quantityUnchanged" | "quantityNow" | "sold" | "soldDetail";
+type Message = { cle: CleToast; valeurs: Record<string, string | number> };
+type Notification = { id: number; titre: Message; detail?: Message };
 
 type LivresManagerProps = {
   /** Titre (et retour) de la page, à côté du bouton « Ajouter un livre » */
@@ -51,11 +50,14 @@ export function LivresManager({ entete, children, categories, categorieParDefaut
   const [ouvertures, setOuvertures] = useState(0); // remonte la modale à chaque ouverture (état vierge)
   const [aSupprimer, setASupprimer] = useState<Livre | null>(null);
   const [aAjuster, setAAjuster] = useState<Livre | null>(null);
+  const [aVendre, setAVendre] = useState<Livre | null>(null);
   const [notification, setNotification] = useState<Notification | null>(null);
 
   const ouvrir = (f: Formulaire) => { setFormulaire(f); setOuvertures((n) => n + 1); };
-  const notifier = (cle: Notification["cle"], nom: string, quantite?: number) => setNotification({ id: Date.now(), cle, nom, quantite });
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
+  const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 2, maximumFractionDigits: 2, numberingSystem: "latn" });
+  const notifier = (titre: Message, detail?: Message) => setNotification({ id: Date.now(), titre, detail });
+  const simple = (cle: CleToast, nom: string) => notifier({ cle, valeurs: { name: nom } });
 
   return (
     <section className="space-y-6">
@@ -83,7 +85,8 @@ export function LivresManager({ entete, children, categories, categorieParDefaut
             <LivreCard key={livre.id} livre={livre}
               onEdit={(l) => ouvrir({ mode: "modification", livre: l })}
               onDelete={setASupprimer}
-              onAdjust={setAAjuster} />
+              onAdjust={setAAjuster}
+              onSell={setAVendre} />
           ))}
         </div>
       ))}
@@ -99,7 +102,7 @@ export function LivresManager({ entete, children, categories, categorieParDefaut
           action={formulaire.mode === "modification" ? modifierLivreLibrairie.bind(null, formulaire.livre.id) : creerLivreLibrairie}
           onHide={() => setFormulaire(null)}
           onSuccess={(nom) => {
-            notifier(formulaire.mode === "ajout" ? "created" : "updated", nom);
+            simple(formulaire.mode === "ajout" ? "created" : "updated", nom);
             setFormulaire(null);
           }}
         />
@@ -111,9 +114,29 @@ export function LivresManager({ entete, children, categories, categorieParDefaut
           livre={aAjuster}
           ajuster={ajusterQuantiteLibrairie}
           onHide={() => setAAjuster(null)}
-          onSuccess={(r) => {
+          onSuccess={(r, ecart) => {
             setAAjuster(null);
-            notifier(r.modifiee ? "quantity" : "quantityUnchanged", r.nom, r.quantite);
+            if (!r.modifiee) { simple("quantityUnchanged", r.nom); return; }
+            notifier(
+              { cle: "quantity", valeurs: { name: r.nom, delta: `${ecart > 0 ? "+" : "−"}${nombre(Math.abs(ecart))}` } },
+              { cle: "quantityNow", valeurs: { quantity: nombre(r.quantite) } },
+            );
+          }}
+        />
+      )}
+
+      {aVendre && (
+        <VenteModal
+          key={aVendre.id}
+          livre={aVendre}
+          vendre={vendreLivreLibrairie}
+          onHide={() => setAVendre(null)}
+          onSuccess={(r) => {
+            setAVendre(null);
+            notifier(
+              { cle: "sold", valeurs: { count: r.quantite, n: nombre(r.quantite), name: r.nom } },
+              { cle: "soldDetail", valeurs: { price: montant(r.prixUnitaire), total: montant(r.total) } },
+            );
           }}
         />
       )}
@@ -122,19 +145,29 @@ export function LivresManager({ entete, children, categories, categorieParDefaut
         livre={aSupprimer}
         supprimer={supprimerLivreLibrairie}
         onHide={() => setASupprimer(null)}
-        onDeleted={(nom) => { setASupprimer(null); notifier("deleted", nom); }}
+        onDeleted={(nom) => { setASupprimer(null); simple("deleted", nom); }}
       />
 
-      {/* Notification (toast Bootstrap) */}
-      <div className="pointer-events-none fixed bottom-4 end-4 z-[1100] w-[min(22rem,calc(100vw-2rem))]" aria-live="polite">
+      {/* Notification de succès (toast Bootstrap) */}
+      <div className="pointer-events-none fixed bottom-4 end-4 z-[1100] w-[min(24rem,calc(100vw-2rem))]" aria-live="polite">
         {notification && (
-          <Toast key={notification.id} show onClose={() => setNotification(null)} delay={4000} autohide
-            className="pointer-events-auto w-full">
-            <Toast.Header closeLabel={t("common.close")}>
-              <CircleCheck className="me-2 size-4 text-[#22804f]" aria-hidden="true" />
-              <strong className="me-auto">{t("librairie.toast.title")}</strong>
-            </Toast.Header>
-            <Toast.Body>{t(`librairie.toast.${notification.cle}`, { name: notification.nom, quantity: nombre(notification.quantite ?? 0) })}</Toast.Body>
+          <Toast key={notification.id} show onClose={() => setNotification(null)} delay={5000} autohide
+            className="pointer-events-auto w-full overflow-hidden border-[#bfe3cc] bg-[#f1faf4] shadow-lg">
+            <div className="flex items-start gap-3 p-3">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#22804f] text-white">
+                <Check className="size-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1 pt-0.5">
+                <p className="m-0 text-sm font-semibold text-page-fg">{t(`librairie.toast.${notification.titre.cle}`, notification.titre.valeurs)}</p>
+                {notification.detail && (
+                  <p className="m-0 mt-0.5 text-xs text-page-muted">{t(`librairie.toast.${notification.detail.cle}`, notification.detail.valeurs)}</p>
+                )}
+              </div>
+              <button type="button" onClick={() => setNotification(null)} aria-label={t("common.close")}
+                className="-me-1 -mt-1 rounded-md p-1 text-page-muted transition-colors hover:bg-black/5 hover:text-page-fg">
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            </div>
           </Toast>
         )}
       </div>

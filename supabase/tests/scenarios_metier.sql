@@ -247,6 +247,30 @@ begin
   raise notice 'OK  Q1 : ajuster la quantité (librairie) -> %, écart % historisé, négatif refusé, entrepôt inchangé', v_cible, v_delta;
 end $$;
 
+-- V1 : bouton « Vendre » de Ma librairie (même appel que vendreLivreLibrairie) :
+--      vente à un prix SUPÉRIEUR au prix du livre -> prix figé sur la ligne,
+--      stock diminué, chiffres du tableau de bord (exemplaires vendus, CA) à jour.
+do $$
+declare
+  v_l bigint := (select id from public.livres_librairie where nom = 'Riyad as-Salihin');
+  v_prix_livre numeric := (select prix_vente from public.livres_librairie where nom = 'Riyad as-Salihin');
+  v_stock integer := (select quantite from public.stocks_librairie where livre_id = v_l);
+  v_vendus bigint := (select coalesce(sum(quantite), 0) from public.details_ventes_librairie);
+  v_ca numeric := (select coalesce(sum(quantite * prix_unitaire), 0) from public.details_ventes_librairie);
+  v_vente bigint;
+begin
+  v_vente := public.enregistrer_vente_librairie(jsonb_build_array(
+    jsonb_build_object('livre_id', v_l, 'quantite', 2, 'prix_unitaire', v_prix_livre + 50)));
+  assert (select prix_unitaire from public.details_ventes_librairie where vente_id = v_vente) = v_prix_livre + 50, 'V1 prix saisi non conservé';
+  assert (select quantite from public.stocks_librairie where livre_id = v_l) = v_stock - 2, 'V1 stock non diminué';
+  assert (select sum(quantite) from public.details_ventes_librairie) = v_vendus + 2, 'V1 exemplaires vendus';
+  assert (select sum(quantite * prix_unitaire) from public.details_ventes_librairie) = v_ca + 2 * (v_prix_livre + 50), 'V1 chiffre d''affaires';
+  assert (select type_mouvement from public.mouvements_stock where livre_librairie_id = v_l order by id desc limit 1) = 'sortie', 'V1 mouvement de sortie';
+  -- retour au stock précédent pour la suite des tests
+  insert into public.mouvements_stock (systeme, livre_id, type_mouvement, quantite) values ('librairie', v_l, 'ajustement', 2);
+  raise notice 'OK  V1 : vente de 2 ex. à % (prix du livre %) -> prix figé, stock -2, ventes et CA à jour', v_prix_livre + 50, v_prix_livre;
+end $$;
+
 -- R2 : survente refusée, et la vente entière est annulée (atomicité)
 do $$
 declare

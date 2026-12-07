@@ -28,7 +28,7 @@ export function StatCard({ icon: Icon, value, label, hint, tone, compact }: Stat
           </span>
           <div className="min-w-0">
             <p className="m-0 text-xs font-medium leading-snug text-page-muted">{label}</p>
-            <p className="m-0 truncate text-2xl font-semibold leading-tight text-page-fg" data-stat-valeur>{value}</p>
+            <p className="m-0 break-words text-xl font-semibold leading-tight text-page-fg sm:text-2xl" data-stat-valeur>{value}</p>
             {hint && <p className="m-0 text-xs leading-snug text-page-subtle">{hint}</p>}
           </div>
         </div>
