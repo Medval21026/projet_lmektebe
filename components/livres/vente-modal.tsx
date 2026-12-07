@@ -117,7 +117,7 @@ export function VenteModal({ livre, vendre, onHide, onSuccess, quantiteInitiale 
                       onChange={(e) => { setPrix(e.target.value.replace(/[^\d.,]/g, "")); setErreur(null); }}
                       onFocus={(e) => e.target.select()}
                       aria-invalid={!prixValide || undefined} aria-describedby="vente-prix-etat" disabled={enCours}
-                      className={`form-control h-10 pe-12 font-semibold tabular-nums ${prixValide ? "" : "is-invalid"}`} />
+                      className={`form-control h-10 pe-12 bg-none! font-semibold tabular-nums ${prixValide ? "" : "is-invalid"}`} />
                     <span className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-xs text-page-muted">MRU</span>
                   </div>
                 </div>

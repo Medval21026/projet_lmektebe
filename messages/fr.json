@@ -245,7 +245,9 @@
       "edit": "Modifier",
       "editLabel": "Modifier la demande « {name} »",
       "delete": "Supprimer",
-      "deleteLabel": "Supprimer la demande « {name} »"
+      "deleteLabel": "Supprimer la demande « {name} »",
+      "addToCommerce": "Ajouter aux livres de commerce",
+      "addToCommerceLabel": "Ajouter « {name} » à « Les livres de commerce »"
     },
     "form": {
       "title": "Nouvelle demande d’un client",
@@ -364,7 +366,9 @@
       "released": "Reste de « {name} » libéré.",
       "releasedDetail": "{n} exemplaires ajoutés aux livres de commerce.",
       "updated": "Demande « {name} » modifiée.",
-      "deleted": "Demande « {name} » supprimée."
+      "deleted": "Demande « {name} » supprimée.",
+      "addedToCommerce": "« {name} » ajouté à « Les livres de commerce ».",
+      "addedToCommerceDetail": "Stock 0 : ajustez la quantité depuis « Les titres »."
     },
     "errors": {
       "bookNameRequired": "Le nom du livre est obligatoire (200 caractères au plus).",
@@ -382,7 +386,8 @@
       "notFound": "Cette demande n’existe plus.",
       "generic": "Une erreur est survenue. Réessayez.",
       "nothingToRelease": "Rien à libérer : aucune vente au client, ou plus aucun exemplaire réservé.",
-      "cannotDelete": "Suppression impossible : la demande n’est ni annulée ni terminée, ou des exemplaires sont encore réservés (libérez le reste d’abord)."
+      "cannotDelete": "Suppression impossible : la demande n’est ni annulée ni terminée, ou des exemplaires sont encore réservés (libérez le reste d’abord).",
+      "alreadyInCommerce": "Ce livre existe déjà dans « Les livres de commerce »."
     }
   }
 }

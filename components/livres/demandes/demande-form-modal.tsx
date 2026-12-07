@@ -102,7 +102,7 @@ export function DemandeFormModal({ enregistrer, demande, onHide, onSuccess }: De
                 <input id="demande-prix" name="prixConvenu" type="text" inputMode="decimal" autoComplete="off" value={saisie.prixConvenu}
                   onChange={(e) => changer("prixConvenu", e.target.value.replace(/[^\d.,]/g, ""))} disabled={enCours}
                   placeholder={t("form.optional")} aria-invalid={!!champs.prixConvenu || undefined}
-                  className={`form-control h-10 pe-12 tabular-nums ${champs.prixConvenu ? "is-invalid" : ""}`} />
+                  className={`form-control h-10 pe-12 bg-none! tabular-nums ${champs.prixConvenu ? "is-invalid" : ""}`} />
                 <span className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-xs text-page-muted">MRU</span>
               </div>
               {messageChamp("prixConvenu") && <div className="mt-1 text-sm text-[#c2413a]">{messageChamp("prixConvenu")}</div>}

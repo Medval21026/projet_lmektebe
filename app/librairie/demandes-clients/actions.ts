@@ -16,6 +16,7 @@ import {
   type ResultatDemande,
   type ResultatLiberation,
   type ResultatSuppression,
+  type ResultatAjoutCommerce,
 } from "@/lib/livres/demandes-types";
 import { QUANTITE_MAX, TYPES_LIVRE, type ResultatVente, type TypeLivre } from "@/lib/livres/types";
 
@@ -273,6 +274,37 @@ export async function supprimerDemandeClient(id: number): Promise<ResultatSuppre
     console.error("supprimerDemandeClient :", error);
     return { statut: "erreur", erreur: "generic" };
   }
+
+  rafraichirPages();
+  return { statut: "succes", nomLivre: demande.nom_livre };
+}
+
+/**
+ * Demande Terminée : ajoute le livre à « Les livres de commerce » (fiche à stock 0, même
+ * nom, type et prix de vente que le livre vendu au client), sauf s'il y existe déjà.
+ * Aucun mouvement de stock : la fiche reste modifiable et supprimable.
+ */
+export async function ajouterAuxLivresCommerce(id: number): Promise<ResultatAjoutCommerce> {
+  const db = supabaseServer();
+  const { data: demande, error: lecture } = await db
+    .from("suivi_demandes_clients_librairie")
+    .select("nom_livre, statut, livre_id")
+    .eq("id", id)
+    .maybeSingle();
+  if (lecture) { console.error("ajouterAuxLivresCommerce :", lecture); return { statut: "erreur", erreur: "generic" }; }
+  if (!demande || demande.livre_id === null || demande.nom_livre === null) return { statut: "erreur", erreur: "notFound" };
+  if (demande.statut !== "termine") return { statut: "erreur", erreur: "stateChanged" };
+
+  // Déjà dans « Les livres de commerce » (même nom, casse et espaces ignorés) : pas de doublon
+  const { data: existant, error: recherche } = await db.rpc("livre_commerce_existant_librairie", { p_nom: demande.nom_livre, p_exclure: demande.livre_id });
+  if (recherche) { console.error("ajouterAuxLivresCommerce :", recherche); return { statut: "erreur", erreur: "generic" }; }
+  if (existant !== null) return { statut: "erreur", erreur: "alreadyInCommerce" };
+
+  const { data: livre, error: lectureLivre } = await db.from("livres_librairie").select("type, prix_vente").eq("id", demande.livre_id).single();
+  if (lectureLivre) { console.error("ajouterAuxLivresCommerce :", lectureLivre); return { statut: "erreur", erreur: "generic" }; }
+
+  const { error } = await db.from("livres_librairie").insert({ nom: demande.nom_livre, type: livre.type, prix_vente: livre.prix_vente, propriete: "achete" });
+  if (error) { console.error("ajouterAuxLivresCommerce :", error); return { statut: "erreur", erreur: "generic" }; }
 
   rafraichirPages();
   return { statut: "succes", nomLivre: demande.nom_livre };

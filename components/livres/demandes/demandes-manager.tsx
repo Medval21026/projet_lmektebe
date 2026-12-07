@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import Toast from "react-bootstrap/Toast";
-import { Ban, Check, ClipboardList, Eye, PackageOpen, Pencil, Plus, ShoppingBag, ShoppingCart, X } from "lucide-react";
+import { Ban, BookPlus, Check, ClipboardList, Eye, PackageOpen, Pencil, Plus, ShoppingBag, ShoppingCart, X } from "lucide-react";
+import Spinner from "react-bootstrap/Spinner";
 import {
-  acheterDemandeClient, annulerDemandeClient, creerDemandeClient, libererResteDemandeClient, modifierDemandeClient, supprimerDemandeClient, vendreDemandeClient,
+  acheterDemandeClient, ajouterAuxLivresCommerce, annulerDemandeClient, creerDemandeClient, libererResteDemandeClient, modifierDemandeClient, supprimerDemandeClient, vendreDemandeClient,
 } from "@/app/librairie/demandes-clients/actions";
-import { peutLibererReste, peutModifier, peutSupprimer, type DemandeClient } from "@/lib/livres/demandes-types";
+import { peutAjouterCommerce, peutLibererReste, peutModifier, peutSupprimer, type CleErreurDemande, type DemandeClient } from "@/lib/livres/demandes-types";
 import { VenteModal } from "../vente-modal";
 import { AchatDemandeModal } from "./achat-demande-modal";
 import { AnnulerDemandeModal } from "./annuler-demande-modal";
@@ -18,7 +19,7 @@ import { SupprimerDemandeModal } from "./supprimer-demande-modal";
 import { StatutDemandeBadge, useFormats } from "./statut-demande";
 
 /** Message stocké par clé : traduit à l'affichage (suit un changement de langue). */
-type CleToast = "created" | "bought" | "boughtExtraAdded" | "boughtExtraKept" | "sold" | "soldDetail" | "cancelled" | "cancelledFreed" | "released" | "releasedDetail" | "updated" | "deleted";
+type CleToast = "created" | "bought" | "boughtExtraAdded" | "boughtExtraKept" | "sold" | "soldDetail" | "cancelled" | "cancelledFreed" | "released" | "releasedDetail" | "updated" | "deleted" | "addedToCommerce" | "addedToCommerceDetail";
 type Message = { cle: CleToast; valeurs: Record<string, string | number> };
 type Notification = { id: number; titre: Message; detail?: Message };
 type Ouverte =
@@ -41,6 +42,17 @@ export function DemandesManager({ entete, children, demandes, messageVide }: Dem
   const [ouverte, setOuverte] = useState<Ouverte | null>(null);
   const [notification, setNotification] = useState<Notification | null>(null);
   const fermer = () => setOuverte(null);
+  // Ajout direct aux « Livres de commerce » (sans modale) : demande en cours et erreur par ligne
+  const [ajoutEnCours, startAjout] = useTransition();
+  const [ajout, setAjout] = useState<{ id: number; erreur: CleErreurDemande | null } | null>(null);
+  const ajouterCommerce = (d: DemandeClient) => {
+    setAjout({ id: d.id, erreur: null });
+    startAjout(async () => {
+      const r = await ajouterAuxLivresCommerce(d.id);
+      if (r.statut === "succes") { setAjout(null); notifier({ cle: "addedToCommerce", valeurs: { name: r.nomLivre } }, { cle: "addedToCommerceDetail", valeurs: {} }); }
+      else setAjout({ id: d.id, erreur: r.erreur });
+    });
+  };
   const notifier = (titre: Message, detail?: Message) => setNotification({ id: Date.now(), titre, detail });
 
   return (
@@ -114,6 +126,13 @@ export function DemandesManager({ entete, children, demandes, messageVide }: Dem
                         <ShoppingCart className="size-4" aria-hidden="true" />{t("actions.sell")}
                       </button>
                     )}
+                    {peutAjouterCommerce(d) && (
+                      <button type="button" className="btn btn-outline-primary btn-sm inline-flex items-center gap-1.5" onClick={() => ajouterCommerce(d)}
+                        disabled={ajoutEnCours} aria-label={t("actions.addToCommerceLabel", { name: d.nomLivre })} data-action="ajouter-commerce">
+                        {ajoutEnCours && ajout?.id === d.id ? <Spinner animation="border" size="sm" aria-hidden="true" /> : <BookPlus className="size-4" aria-hidden="true" />}
+                        {t("actions.addToCommerce")}
+                      </button>
+                    )}
                     {peutLiberer && (
                       <button type="button" className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5" onClick={() => setOuverte({ type: "liberation", demande: d })}
                         aria-label={t("actions.releaseLabel", { name: d.nomLivre })} data-action="liberer">
@@ -144,6 +163,9 @@ export function DemandesManager({ entete, children, demandes, messageVide }: Dem
                     )}
                   </div>
                 </div>
+                {ajout?.id === d.id && ajout.erreur && (
+                  <p className="m-0 border-t border-red-100 bg-red-50 px-4 py-2 text-sm text-red-800" role="alert" data-erreur-ajout>{t(`errors.${ajout.erreur}`)}</p>
+                )}
               </li>
             );
           })}

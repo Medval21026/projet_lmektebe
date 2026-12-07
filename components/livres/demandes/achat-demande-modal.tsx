@@ -38,7 +38,8 @@ export function AchatDemandeModal({ demande, acheter, onHide, onSuccess }: Achat
   const [saisie, setSaisie] = useState<DonneesAchat>({
     quantite: String(demande.quantiteDemandee),
     prixAchat: "",
-    type: "",
+    // Type prérempli si le livre existe déjà dans « Les livres de commerce »
+    type: demande.livreCommerce?.type ?? "",
     prixVente: "",
     vendeur: "",
     ajouterSupplement: null,
@@ -65,7 +66,18 @@ export function AchatDemandeModal({ demande, acheter, onHide, onSuccess }: Achat
   const soumettre = (e: React.FormEvent) => {
     e.preventDefault();
     if (enCours) return;
-    if (choixManquant) { setChamps((c) => ({ ...c, supplement: "supplementChoiceRequired" })); return; }
+    // Bouton toujours cliquable : les champs manquants sont signalés sous chaque champ
+    const manquants: Partial<Record<ChampAchat, CleErreurDemande>> = {};
+    if (!quantiteValide) manquants.quantite = "purchaseQuantityInvalid";
+    if (!prixValide) manquants.prixAchat = "purchasePriceInvalid";
+    if (!saisie.type) manquants.type = "typeInvalid";
+    if (choixManquant) manquants.supplement = "supplementChoiceRequired";
+    if (Object.keys(manquants).length) {
+      setChamps((c) => ({ ...c, ...manquants }));
+      const premier = manquants.quantite ? "achat-quantite" : manquants.prixAchat ? "achat-prix" : manquants.type ? "achat-type" : "achat-supplement-true";
+      document.getElementById(premier)?.focus();
+      return;
+    }
     setErreur(null);
     startTransition(async () => {
       const r = await acheter(demande.id, { ...saisie, ajouterSupplement: supplement > 0 ? saisie.ajouterSupplement : false });
@@ -116,7 +128,7 @@ export function AchatDemandeModal({ demande, acheter, onHide, onSuccess }: Achat
                 <input id="achat-prix" type="text" inputMode="decimal" autoComplete="off" value={saisie.prixAchat} disabled={enCours}
                   onChange={(e) => changer("prixAchat", e.target.value.replace(/[^\d.,]/g, ""), "prixAchat")}
                   aria-invalid={!!champs.prixAchat || undefined}
-                  className={`form-control h-10 pe-12 font-semibold tabular-nums ${champs.prixAchat ? "is-invalid" : ""}`} />
+                  className={`form-control h-10 pe-12 bg-none! font-semibold tabular-nums ${champs.prixAchat ? "is-invalid" : ""}`} />
                 <span className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-xs text-page-muted">MRU</span>
               </div>
               {message("prixAchat") && <div className="mt-1 text-sm text-[#c2413a]">{message("prixAchat")}</div>}
@@ -140,7 +152,7 @@ export function AchatDemandeModal({ demande, acheter, onHide, onSuccess }: Achat
                   placeholder={demande.prixConvenu !== null ? demande.prixConvenu.toFixed(2) : undefined}
                   onChange={(e) => changer("prixVente", e.target.value.replace(/[^\d.,]/g, ""), "prixVente")}
                   aria-invalid={!!champs.prixVente || undefined} aria-describedby="achat-prix-vente-aide"
-                  className={`form-control h-10 pe-12 tabular-nums ${champs.prixVente ? "is-invalid" : ""}`} />
+                  className={`form-control h-10 pe-12 bg-none! tabular-nums ${champs.prixVente ? "is-invalid" : ""}`} />
                 <span className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-xs text-page-muted">MRU</span>
               </div>
               {message("prixVente")
@@ -216,7 +228,7 @@ export function AchatDemandeModal({ demande, acheter, onHide, onSuccess }: Achat
 
         <Modal.Footer className="px-4 py-2.5">
           <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onHide} disabled={enCours}>{tc("cancel")}</button>
-          <button type="submit" className="btn btn-primary btn-sm inline-flex items-center gap-1.5" disabled={enCours || !quantiteValide || !prixValide || !saisie.type}>
+          <button type="submit" className="btn btn-primary btn-sm inline-flex items-center gap-1.5" disabled={enCours}>
             {enCours ? <Spinner animation="border" size="sm" aria-hidden="true" /> : <Check className="size-4" aria-hidden="true" />}
             {enCours ? t("purchase.saving") : t("purchase.confirm")}
           </button>

@@ -42,7 +42,7 @@ export type DemandeClient = {
   /** Exemplaires passés dans « Les livres de commerce » (annulation ou clôture) */
   liberation: { quantite: number; livreId: number } | null;
   /** Livre de « Les livres de commerce » du même nom, qui recevra les exemplaires (sinon un livre est créé) */
-  livreCommerce: { id: number; nom: string; stock: number } | null;
+  livreCommerce: { id: number; nom: string; stock: number; type: TypeLivre } | null;
 };
 
 /** Même normalisation que public.normaliser_nom_livre (casse et espaces ignorés). */
@@ -58,6 +58,17 @@ export const peutModifier = (d: DemandeClient) => d.statut !== "annule" && d.sta
 /** Suppression : Annulée ou Terminée, sans exemplaire encore réservé (sinon « Libérer le reste » d'abord). */
 export const peutSupprimer = (d: DemandeClient) =>
   d.statut === "annule" || (d.statut === "termine" && !peutLibererReste(d));
+
+/**
+ * Demande Terminée (tout livré, plus rien en réserve) dont le livre n'existe pas encore
+ * dans « Les livres de commerce » : on peut l'y ajouter (fiche à stock 0).
+ */
+export const peutAjouterCommerce = (d: DemandeClient) =>
+  d.statut === "termine" && d.livre !== null && d.livreCommerce === null && d.liberation === null && !peutLibererReste(d);
+
+export type ResultatAjoutCommerce =
+  | { statut: "succes"; nomLivre: string }
+  | { statut: "erreur"; erreur: CleErreurDemande };
 
 export type ResultatSuppression =
   | { statut: "succes"; nomLivre: string }
@@ -83,6 +94,7 @@ export type CleErreurDemande =
   | "alreadyDelivered"
   | "nothingToRelease"
   | "cannotDelete"
+  | "alreadyInCommerce"
   | "notFound"
   | "generic";
 

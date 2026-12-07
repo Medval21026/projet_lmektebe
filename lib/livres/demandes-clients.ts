@@ -22,15 +22,15 @@ export async function listerDemandesClients(): Promise<DemandeClient[]> {
   // Livres de commerce par nom normalisé (le plus ancien, comme public.livre_commerce_existant_librairie)
   const { data: commerce, error: erreurCommerce } = await db
     .from("livres_librairie")
-    .select("id, nom, stock:stocks_librairie(quantite)")
+    .select("id, nom, type, stock:stocks_librairie(quantite)")
     .eq("propriete", "achete")
     .eq("reserve_client", false)
     .order("id");
   if (erreurCommerce) throw erreurCommerce;
-  const parNom = new Map<string, { id: number; nom: string; stock: number }>();
+  const parNom = new Map<string, { id: number; nom: string; stock: number; type: Livre["type"] }>();
   for (const l of commerce) {
     const cle = normaliserNomLivre(l.nom);
-    if (!parNom.has(cle)) parNom.set(cle, { id: l.id, nom: l.nom, stock: l.stock?.quantite ?? 0 });
+    if (!parNom.has(cle)) parNom.set(cle, { id: l.id, nom: l.nom, stock: l.stock?.quantite ?? 0, type: l.type });
   }
 
   if (ids.length) {
