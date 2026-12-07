@@ -25,8 +25,10 @@ type Message = { cle: CleToast; valeurs: Record<string, string | number> };
 type Notification = { id: number; titre: Message; detail?: Message };
 
 type LivresManagerProps = {
-  /** Titre (et retour) de la page, à côté du bouton « Ajouter un livre » */
-  entete: ReactNode;
+  /** Haut de la page (statistiques) */
+  statistiques?: ReactNode;
+  /** Onglets des sections, avec à côté le petit bouton « Ajouter un livre » */
+  onglets?: ReactNode;
   /** Contenu entre l'en-tête et les livres (statistiques, filtre par type…) */
   children?: ReactNode;
   /** Type présélectionné à l'ajout (filtre actif) */
@@ -43,7 +45,7 @@ type LivresManagerProps = {
  * Gestion des livres de « Ma librairie » : bouton d'ajout, cartes et modales
  * (ajout / modification, suppression, quantité) + notifications.
  */
-export function LivresManager({ entete, children, typeParDefaut, proprieteParDefaut, livres, messageVide }: LivresManagerProps) {
+export function LivresManager({ statistiques, onglets, children, typeParDefaut, proprieteParDefaut, livres, messageVide }: LivresManagerProps) {
   const t = useTranslations();
   const format = useFormatter();
   const [formulaire, setFormulaire] = useState<Formulaire | null>(null);
@@ -61,12 +63,14 @@ export function LivresManager({ entete, children, typeParDefaut, proprieteParDef
 
   return (
     <section className="space-y-6">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">{entete}</div>
-        <button type="button" className="btn btn-primary btn-sm inline-flex shrink-0 items-center gap-1.5"
-          onClick={() => ouvrir({ mode: "ajout" })}>
+      {statistiques}
+
+      <div className="flex items-center gap-2 border-b border-card-border">
+        {onglets}
+        <button type="button" className="btn btn-primary btn-sm mb-1 inline-flex size-8 shrink-0 items-center justify-center p-0"
+          onClick={() => ouvrir({ mode: "ajout" })} title={t("librairie.addBook")} data-ajouter-livre>
           <Plus className="size-4" aria-hidden="true" />
-          {t("librairie.addBook")}
+          <span className="sr-only">{t("librairie.addBook")}</span>
         </button>
       </div>
 

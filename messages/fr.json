@@ -60,8 +60,7 @@
       "revenue": "Chiffre d’affaires",
       "revenueHint": "total des ventes",
       "soldHintSince": "depuis le début",
-      "booksHintType": "de type {type}",
-      "booksHintSection": "dans « {section} »"
+      "booksHintSplit": "{mine} à moi · {bought} achetés"
     },
     "dashboard": {
       "intro": "Les chiffres importants de ma librairie.",

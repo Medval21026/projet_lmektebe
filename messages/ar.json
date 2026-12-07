@@ -60,8 +60,7 @@
       "revenue": "رقم المبيعات",
       "revenueHint": "مجموع المبيعات",
       "soldHintSince": "منذ البداية",
-      "booksHintType": "من نوع {type}",
-      "booksHintSection": "في «{section}»"
+      "booksHintSplit": "{mine} لي · {bought} مشتراة"
     },
     "dashboard": {
       "intro": "أهم أرقام المكتبة.",

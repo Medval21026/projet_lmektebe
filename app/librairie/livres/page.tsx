@@ -36,7 +36,7 @@ export const generateMetadata = () => sectionMetadata("myBooks");
 
 /**
  * « Mes livres » : deux sections par propriété (Mes livres / Les livres de commerce),
- * statistiques des livres affichés, filtre par type et livres de ma librairie.
+ * statistiques de toute la librairie (fixes, sans filtre), filtres par type et par stock, recherche.
  */
 export default async function MesLivresPage({ searchParams }: Props) {
   const parametres = await searchParams;
@@ -70,19 +70,16 @@ export default async function MesLivresPage({ searchParams }: Props) {
   const parType = type ? section.filter((l) => l.type === type) : section;
   const parStock = etatStock ? section.filter((l) => aEtatStock(l.stock, etatStock)) : section;
   const affiches = etatStock ? parType.filter((l) => aEtatStock(l.stock, etatStock)) : parType;
-  // Statistiques des livres affichés
-  const stats = calculerStatistiques(affiches, ventes);
+  // Statistiques de tous les livres de la librairie (mes livres + livres achetés) : aucun filtre ne les change
+  const stats = calculerStatistiques(livres, ventes);
+  const nombreParSection = (v: ProprieteLivre) => livres.filter((l) => dansSection(l, v)).length;
   const sections = PROPRIETES_LIVRE.map((v) => ({ valeur: v, libelle: t(`ownership.${v}`), nombre: trouves.filter((l) => dansSection(l, v)).length }));
   const filtres: { valeur: TypeLivre | null; libelle: string; nombre: number }[] = [
     { valeur: null, libelle: t("books.all"), nombre: parStock.length },
     ...TYPES_LIVRE.map((v) => ({ valeur: v, libelle: tTypes(v), nombre: parStock.filter((l) => l.type === v).length })),
   ];
   const filtresStock = ETATS_STOCK.map((v) => ({ valeur: v, libelle: t(`books.stockFilter.${v}`), nombre: parType.filter((l) => aEtatStock(l.stock, v)).length }));
-  const indiceLivres = [
-    t("stats.booksHintSection", { section: t(`ownership.${propriete}`) }),
-    type && t("stats.booksHintType", { type: tTypes(type) }),
-    etatStock && t(`books.stockFilter.${etatStock}`),
-  ].filter(Boolean).join(" · ");
+  const indiceLivres = t("stats.booksHintSplit", { mine: nombre(nombreParSection("personnel")), bought: nombre(nombreParSection("achete")) });
 
   return (
     <LivresManager
@@ -90,44 +87,48 @@ export default async function MesLivresPage({ searchParams }: Props) {
       proprieteParDefaut={propriete}
       livres={affiches}
       messageVide={recherche ? t("books.noResults", { q: recherche }) : etatStock ? t(`books.emptyStock.${etatStock}`) : type ? t("books.emptyFiltered") : t("books.emptyOwnership")}
-      entete={
-<h2 className="m-0 text-lg font-semibold text-page-fg">{t("books.title")}</h2>
+      statistiques={
+        <>
+          {/* Statistiques de toute la librairie : 4 tuiles, indépendantes des onglets, filtres et recherche */}
+          <section aria-label={t("books.statsLabel")} className="grid grid-cols-2 gap-4 lg:grid-cols-4" data-stats="livres">
+            <StatCard compact icon={BookOpen} tone="green" value={nombre(stats.nombreLivres)} label={t("stats.books")}
+              hint={indiceLivres} />
+            <StatCard compact icon={Layers} tone="green" value={nombre(stats.exemplaires)} label={t("stats.copies")}
+              hint={t("stats.copiesHint", { count: stats.enRupture, n: nombre(stats.enRupture) })} />
+            <StatCard compact icon={Coins} tone="slate" value={montant(stats.valeurStock)} label={t("stats.stockValue")} hint={t("stats.stockValueHint")} />
+            <StatCard compact icon={ShoppingBag} tone="amber" value={nombre(stats.exemplairesVendus)} label={t("stats.sold")} hint={t("stats.soldHintSince")} />
+          </section>
+        </>
+      }
+      onglets={
+        <>
+          {/* Sections par propriété : onglets (URL partageable ; le filtre par type est réinitialisé) */}
+          <nav aria-label={t("books.ownershipLabel")} className="min-w-0">
+            <ul className="-mb-px m-0 flex list-none gap-1 overflow-x-auto p-0">
+              {sections.map((s) => {
+                const actif = s.valeur === propriete;
+                return (
+                  <li key={s.valeur}>
+                    <Link
+                      href={cheminLivres(null, s.valeur, recherche)}
+                      scroll={false}
+                      aria-current={actif ? "page" : undefined}
+                      data-section={s.valeur}
+                      className={`inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium no-underline transition-colors ${
+                        actif ? "border-[#22804f] text-[#1d6b43]" : "border-transparent text-page-muted hover:border-[#c9d1da] hover:text-page-fg"
+                      }`}
+                    >
+                      {s.libelle}
+                      <span className={`rounded-full px-1.5 text-xs tabular-nums ${actif ? "bg-[#e8f5ee]" : "bg-[#eef1f5]"}`}>{nombre(s.nombre)}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </>
       }
     >
-      {/* Sections par propriété : onglets (URL partageable ; le filtre par type est réinitialisé) */}
-      <nav aria-label={t("books.ownershipLabel")} className="border-b border-card-border">
-        <ul className="-mb-px m-0 flex list-none gap-1 overflow-x-auto p-0">
-          {sections.map((s) => {
-            const actif = s.valeur === propriete;
-            return (
-              <li key={s.valeur}>
-                <Link
-                  href={cheminLivres(null, s.valeur, recherche)}
-                  scroll={false}
-                  aria-current={actif ? "page" : undefined}
-                  data-section={s.valeur}
-                  className={`inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium no-underline transition-colors ${
-                    actif ? "border-[#22804f] text-[#1d6b43]" : "border-transparent text-page-muted hover:border-[#c9d1da] hover:text-page-fg"
-                  }`}
-                >
-                  {s.libelle}
-                  <span className={`rounded-full px-1.5 text-xs tabular-nums ${actif ? "bg-[#e8f5ee]" : "bg-[#eef1f5]"}`}>{nombre(s.nombre)}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-
-      {/* Statistiques : bandeau du haut, 4 tuiles d'un quart de largeur */}
-      <section aria-label={t("books.statsLabel")} className="grid grid-cols-2 gap-4 lg:grid-cols-4" data-stats="livres">
-        <StatCard compact icon={BookOpen} tone="green" value={nombre(stats.nombreLivres)} label={t("stats.books")}
-          hint={indiceLivres} />
-        <StatCard compact icon={Layers} tone="green" value={nombre(stats.exemplaires)} label={t("stats.copies")}
-          hint={t("stats.copiesHint", { count: stats.enRupture, n: nombre(stats.enRupture) })} />
-        <StatCard compact icon={Coins} tone="slate" value={montant(stats.valeurStock)} label={t("stats.stockValue")} hint={t("stats.stockValueHint")} />
-        <StatCard compact icon={ShoppingBag} tone="amber" value={nombre(stats.exemplairesVendus)} label={t("stats.sold")} hint={t("stats.soldHintSince")} />
-      </section>
 
       {/* Une seule ligne : filtre par type, filtre par stock, recherche par nom (liens = URL partageable) */}
       <div className="flex flex-wrap items-center gap-3 xl:flex-nowrap">
