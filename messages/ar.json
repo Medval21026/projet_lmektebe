@@ -107,7 +107,6 @@
       "stock": "الكمية",
       "price": "سعر البيع",
       "type": "النوع",
-      "ownership": "الملكية",
       "edition": "الطبعة",
       "edit": "تعديل «{name}»",
       "delete": "حذف «{name}»",

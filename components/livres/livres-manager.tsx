@@ -55,7 +55,7 @@ export function LivresManager({ onglets, children, typeParDefaut, proprieteParDe
 
   const ouvrir = (f: Formulaire) => { setFormulaire(f); setOuvertures((n) => n + 1); };
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
-  const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 2, maximumFractionDigits: 2, numberingSystem: "latn" });
+  const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" });
   const notifier = (titre: Message, detail?: Message) => setNotification({ id: Date.now(), titre, detail });
   const simple = (cle: CleToast, nom: string) => notifier({ cle, valeurs: { name: nom } });
 
@@ -63,7 +63,7 @@ export function LivresManager({ onglets, children, typeParDefaut, proprieteParDe
     <section className="space-y-6">
       <div className="flex items-center gap-2 border-b border-card-border">
         {onglets}
-        <button type="button" className="btn btn-primary btn-sm mb-1 inline-flex size-8 shrink-0 items-center justify-center p-0"
+        <button type="button" className="btn btn-primary btn-sm mb-1 ms-auto inline-flex size-8 shrink-0 items-center justify-center p-0"
           onClick={() => ouvrir({ mode: "ajout" })} title={t("librairie.addBook")} data-ajouter-livre>
           <Plus className="size-4" aria-hidden="true" />
           <span className="sr-only">{t("librairie.addBook")}</span>

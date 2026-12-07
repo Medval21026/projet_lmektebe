@@ -2,7 +2,19 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { BookOpen, BookMarked, Layers, PackagePlus, Pencil, ShoppingCart, Tag, Trash2 } from "lucide-react";
-import { etatStockLivre, type Livre } from "@/lib/livres/types";
+import { TYPES_LIVRE, etatStockLivre, type Livre, type TypeLivre } from "@/lib/livres/types";
+
+/** Trois barres de hauteur croissante, pleines jusqu'à la taille du livre (petit = 1, moyen = 2, grand = 3). */
+function IconeTaille({ type }: { type: TypeLivre }) {
+  const niveau = TYPES_LIVRE.indexOf(type) + 1;
+  return (
+    <span className="flex h-[18px] items-end gap-[3px]" aria-hidden="true">
+      {[10, 14, 18].map((h, i) => (
+        <span key={h} className={`w-[5px] rounded-sm ${i < niveau ? "bg-[#22804f]" : "bg-[#d5dbe3]"}`} style={{ height: h }} />
+      ))}
+    </span>
+  );
+}
 
 type LivreCardProps = {
   livre: Livre;
@@ -30,7 +42,8 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
   }[etat];
 
   return (
-    <article className="card h-full overflow-hidden transition-shadow duration-150 hover:shadow-md" data-livre-id={livre.id} data-etat={etat}>
+    <article className="card h-full overflow-hidden transition-shadow duration-150 hover:shadow-md" data-livre-id={livre.id} data-etat={etat}
+      data-propriete={livre.propriete ?? "personnel"}>
       <div className="card-body flex gap-4 p-4">
         {/* Informations */}
         <div className="flex min-w-0 flex-1 flex-col">
@@ -54,22 +67,15 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
               <bdi className="min-w-0 break-words">{livre.edition}</bdi>
             </p>
           )}
-          <div className="mt-1.5 flex flex-wrap gap-1.5">
-            {/* Type de livre : seul classement (petit / moyen / grand) */}
-            <span className="rounded-full bg-[#e8f5ee] px-2 py-0.5 text-xs font-medium text-[#1d6b43]" data-type={livre.type}>
-              <span className="sr-only">{t("librairie.card.type")} : </span>
-              {t(`common.bookTypes.${livre.type}`)}
-            </span>
-            {/* Propriété (facultative) : Mes livres / Les livres de commerce */}
-            {livre.propriete && (
-              <span className="rounded-full bg-[#e8f0fb] px-2 py-0.5 text-xs font-medium text-[#1f4f99]" data-propriete={livre.propriete}>
-                <span className="sr-only">{t("librairie.card.ownership")} : </span>
-                {t(`librairie.ownership.${livre.propriete}`)}
-              </span>
-            )}
-          </div>
-
           <dl className="m-0 mt-auto space-y-1.5 pt-3 text-sm">
+            {/* Taille du livre en icône : 1, 2 ou 3 barres pleines (petit / moyen / grand), nom au survol */}
+            <div className="flex items-center gap-2">
+              <dt className="sr-only">{t("librairie.card.type")}</dt>
+              <dd className="m-0" data-type={livre.type} title={t(`common.bookTypes.${livre.type}`)}>
+                <IconeTaille type={livre.type} />
+                <span className="sr-only">{t(`common.bookTypes.${livre.type}`)}</span>
+              </dd>
+            </div>
             <div className="flex items-center gap-2">
               <dt className="flex items-center text-[#2f6fd1]" title={t("librairie.card.stock")}>
                 <Layers className="size-4" aria-hidden="true" />
@@ -85,7 +91,7 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
                 <span className="sr-only">{t("librairie.card.price")}</span>
               </dt>
               <dd className="m-0 font-semibold text-page-fg" data-prix={livre.prixVente}>
-                {format.number(livre.prixVente, { style: "currency", currency: "MRU", minimumFractionDigits: 2, maximumFractionDigits: 2, numberingSystem: "latn" })}
+                {format.number(livre.prixVente, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" })}
               </dd>
             </div>
           </dl>

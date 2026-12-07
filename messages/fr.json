@@ -107,7 +107,6 @@
       "stock": "Quantité",
       "price": "Prix de vente",
       "type": "Type",
-      "ownership": "Propriété",
       "edition": "Édition",
       "edit": "Modifier « {name} »",
       "delete": "Supprimer « {name} »",
