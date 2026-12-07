@@ -31,7 +31,7 @@ type LivresManagerProps = {
   children?: ReactNode;
   /** Type présélectionné à l'ajout (filtre actif) */
   typeParDefaut?: TypeLivre;
-  /** Propriété présélectionnée à l'ajout (section active : Mes livres / Livres achetés) */
+  /** Propriété présélectionnée à l'ajout (section active : Mes livres / Les livres de commerce) */
   proprieteParDefaut?: ProprieteLivre;
   /** Livres à afficher en cartes */
   livres?: Livre[];

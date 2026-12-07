@@ -3,7 +3,7 @@ import type { Database } from "@/lib/supabase/database.types";
 export type TypeLivre = Database["public"]["Enums"]["type_livre"];
 export const TYPES_LIVRE: readonly TypeLivre[] = ["petit", "moyen", "grand"];
 
-/** Propriété d'un livre de « Ma librairie » : Mes livres / Livres achetés (facultative). */
+/** Propriété d'un livre de « Ma librairie » : Mes livres / Les livres de commerce (facultative). */
 export type ProprieteLivre = "personnel" | "achete";
 export const PROPRIETES_LIVRE: readonly ProprieteLivre[] = ["personnel", "achete"];
 export const estPropriete = (v: unknown): v is ProprieteLivre => (PROPRIETES_LIVRE as readonly unknown[]).includes(v);

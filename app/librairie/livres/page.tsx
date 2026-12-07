@@ -25,7 +25,7 @@ function lirePropriete(brut: string | string[] | undefined): ProprieteLivre | nu
 export const generateMetadata = () => sectionMetadata("myBooks");
 
 /**
- * « Mes livres » : sections par propriété (Tous / Mes livres / Livres achetés),
+ * « Mes livres » : sections par propriété (Tous / Mes livres / Les livres de commerce),
  * statistiques des livres affichés, filtre par type et livres de ma librairie.
  */
 export default async function MesLivresPage({ searchParams }: Props) {

@@ -60,7 +60,7 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
               <span className="sr-only">{t("librairie.card.type")} : </span>
               {t(`common.bookTypes.${livre.type}`)}
             </span>
-            {/* Propriété (facultative) : Mes livres / Livres achetés */}
+            {/* Propriété (facultative) : Mes livres / Les livres de commerce */}
             {livre.propriete && (
               <span className="rounded-full bg-[#e8f0fb] px-2 py-0.5 text-xs font-medium text-[#1f4f99]" data-propriete={livre.propriete}>
                 <span className="sr-only">{t("librairie.card.ownership")} : </span>
