@@ -1,0 +1,168 @@
+"use client";
+
+import { startTransition, useActionState, useEffect, useId, useState } from "react";
+import { useTranslations } from "next-intl";
+import Modal from "react-bootstrap/Modal";
+import Spinner from "react-bootstrap/Spinner";
+import { ImageUp } from "lucide-react";
+import {
+  ETAT_INITIAL,
+  IMAGE_TAILLE_MAX,
+  IMAGE_TYPES_ACCEPTES,
+  TYPES_LIVRE,
+  type Categorie,
+  type CleErreur,
+  type EtatAction,
+  type Livre,
+} from "@/lib/livres/types";
+
+export type ActionFormulaire = (etat: EtatAction, form: FormData) => Promise<EtatAction>;
+
+type LivreFormModalProps = {
+  show: boolean;
+  /** Livre à modifier ; absent = ajout. */
+  livre?: Livre;
+  categories: Categorie[];
+  action: ActionFormulaire;
+  onHide: () => void;
+  onSuccess: (nom: string) => void;
+};
+
+/** Modale Bootstrap d'ajout / de modification d'un livre. */
+export function LivreFormModal({ show, livre, categories, action, onHide, onSuccess }: LivreFormModalProps) {
+  const t = useTranslations();
+  const [etat, soumettre, enCours] = useActionState(action, ETAT_INITIAL);
+  const [apercu, setApercu] = useState<string | null>(livre?.imageUrl ?? null);
+  const [erreurImage, setErreurImage] = useState<CleErreur | null>(null);
+  const [nomFichier, setNomFichier] = useState<string | null>(null);
+  const id = useId();
+
+  useEffect(() => {
+    if (etat.statut === "succes") onSuccess(etat.nom);
+    // onSuccess change à chaque rendu du parent : on ne réagit qu'au jeton du résultat
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [etat]);
+
+  // Libère l'URL d'aperçu locale
+  useEffect(() => () => { if (apercu?.startsWith("blob:")) URL.revokeObjectURL(apercu); }, [apercu]);
+
+  const erreurs = etat.statut === "erreur" ? etat.champs ?? {} : {};
+  const erreurChamp = (champ: keyof typeof erreurs) => {
+    const cle = champ === "image" ? erreurImage ?? erreurs.image : erreurs[champ];
+    return cle ? t(`librairie.errors.${cle}`) : null;
+  };
+
+  const choisirImage = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const fichier = event.target.files?.[0];
+    setErreurImage(null);
+    setNomFichier(fichier?.name ?? null);
+    if (!fichier) { setApercu(livre?.imageUrl ?? null); return; }
+    if (!(IMAGE_TYPES_ACCEPTES as readonly string[]).includes(fichier.type)) setErreurImage("imageType");
+    else if (fichier.size > IMAGE_TAILLE_MAX) setErreurImage("imageSize");
+    setApercu(URL.createObjectURL(fichier));
+  };
+
+  const titre = livre ? t("librairie.form.editTitle") : t("librairie.form.addTitle");
+  const champ = (nom: string) => `${id}-${nom}`;
+
+  return (
+    <Modal show={show} onHide={enCours ? undefined : onHide} centered backdrop={enCours ? "static" : true} aria-labelledby={champ("titre")}>
+      {/* Soumission manuelle (et non <form action>) : React ne vide pas le formulaire
+          quand le serveur renvoie des erreurs. noValidate : messages traduits du serveur
+          plutôt que les bulles du navigateur (qui ignorent la langue choisie). */}
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (erreurImage || enCours) return;
+          const donnees = new FormData(e.currentTarget);
+          startTransition(() => soumettre(donnees));
+        }}
+      >
+        <Modal.Header closeButton={!enCours} closeLabel={t("common.close")}>
+          <Modal.Title id={champ("titre")} className="text-lg font-semibold">{titre}</Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body className="space-y-4">
+          {etat.statut === "erreur" && etat.erreur && (
+            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
+              {t(`librairie.errors.${etat.erreur}`)}
+            </div>
+          )}
+
+          <div>
+            <label htmlFor={champ("nom")} className="form-label">{t("librairie.form.name")}</label>
+            <input id={champ("nom")} name="nom" required maxLength={200} defaultValue={livre?.nom}
+              className={`form-control ${erreurs.nom ? "is-invalid" : ""}`} autoFocus />
+            {erreurChamp("nom") && <div className="invalid-feedback">{erreurChamp("nom")}</div>}
+          </div>
+
+          <div>
+            <label htmlFor={champ("categorie")} className="form-label">{t("librairie.form.category")}</label>
+            <input id={champ("categorie")} name="categorie" required maxLength={100} list={champ("categories")}
+              defaultValue={livre?.categorie.nom} autoComplete="off"
+              className={`form-control ${erreurs.categorie ? "is-invalid" : ""}`} aria-describedby={champ("categorie-aide")} />
+            <datalist id={champ("categories")}>
+              {categories.map((c) => <option key={c.id} value={c.nom} />)}
+            </datalist>
+            {erreurChamp("categorie")
+              ? <div className="invalid-feedback">{erreurChamp("categorie")}</div>
+              : <div id={champ("categorie-aide")} className="form-text">{t("librairie.form.categoryHint")}</div>}
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor={champ("type")} className="form-label">{t("librairie.form.type")}</label>
+              <select id={champ("type")} name="type" required defaultValue={livre?.type ?? ""}
+                className={`form-select ${erreurs.type ? "is-invalid" : ""}`}>
+                <option value="" disabled>{t("librairie.form.typePlaceholder")}</option>
+                {TYPES_LIVRE.map((type) => <option key={type} value={type}>{t(`common.bookTypes.${type}`)}</option>)}
+              </select>
+              {erreurChamp("type") && <div className="invalid-feedback">{erreurChamp("type")}</div>}
+            </div>
+            <div>
+              <label htmlFor={champ("prix")} className="form-label">
+                {t("librairie.form.price")} <span className="text-page-muted">({t("common.currency")})</span>
+              </label>
+              <input id={champ("prix")} name="prixVente" type="number" required min={0} step="0.01" inputMode="decimal" dir="ltr"
+                defaultValue={livre?.prixVente} className={`form-control ${erreurs.prixVente ? "is-invalid" : ""}`} />
+              {erreurChamp("prixVente") && <div className="invalid-feedback">{erreurChamp("prixVente")}</div>}
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor={champ("image")} className="form-label">{t("librairie.form.image")}</label>
+            {apercu && (
+              <div className="mb-2 h-36 rounded-lg border border-card-border bg-cover bg-center"
+                style={{ backgroundImage: `url("${apercu}")` }} role="img" aria-label={t("librairie.form.preview")} />
+            )}
+            {/* Champ natif masqué visuellement (son texte ne suit pas la langue de l'application) */}
+            <input id={champ("image")} name="image" type="file" accept={IMAGE_TYPES_ACCEPTES.join(",")} onChange={choisirImage}
+              className="peer sr-only" aria-describedby={champ("image-aide")} />
+            <label htmlFor={champ("image")}
+              className={`form-control flex cursor-pointer items-center gap-3 py-1.5 peer-focus-visible:border-[#45a468] peer-focus-visible:shadow-[0_0_0_0.25rem_rgba(69,164,104,0.25)] ${erreurChamp("image") ? "is-invalid" : ""}`}>
+              <span className="btn btn-outline-secondary btn-sm inline-flex shrink-0 items-center gap-1.5">
+                <ImageUp className="size-4" aria-hidden="true" />
+                {t("librairie.form.chooseFile")}
+              </span>
+              <span className="truncate text-sm text-page-muted">{nomFichier ?? t("librairie.form.noFile")}</span>
+            </label>
+            {erreurChamp("image")
+              ? <div className="invalid-feedback">{erreurChamp("image")}</div>
+              : <div id={champ("image-aide")} className="form-text">{t("librairie.form.imageHint")} {livre?.imageUrl ? t("librairie.form.imageKeep") : ""}</div>}
+          </div>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <button type="button" className="btn btn-outline-secondary" onClick={onHide} disabled={enCours}>
+            {t("common.cancel")}
+          </button>
+          <button type="submit" className="btn btn-primary inline-flex items-center gap-2" disabled={enCours || !!erreurImage}>
+            {enCours && <Spinner animation="border" size="sm" aria-hidden="true" />}
+            {enCours ? t("librairie.form.saving") : t("librairie.form.save")}
+          </button>
+        </Modal.Footer>
+      </form>
+    </Modal>
+  );
+}

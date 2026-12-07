@@ -1,0 +1,62 @@
+// =====================================================================
+// Bootstrap 5 : uniquement les composants utilisés (boutons, formulaires,
+// cartes, modales, toasts), sans reboot ni classes utilitaires, pour ne
+// pas entrer en conflit avec Tailwind.
+//
+// Tout est placé dans la couche CSS « bootstrap », déclarée dans
+// app/globals.css entre « base » et « utilities » :
+//   - Bootstrap l'emporte sur la remise à zéro de Tailwind (preflight) ;
+//   - les classes utilitaires Tailwind l'emportent sur Bootstrap.
+// =====================================================================
+
+// Palette alignée sur les variables de app/globals.css
+$primary: #22804f;
+$success: #22804f;
+$danger: #c2413a;
+$body-color: #1a2230;
+$border-color: #e4e9f0;
+$border-radius: 0.625rem;
+$border-radius-lg: 0.875rem;
+$border-radius-sm: 0.5rem;
+$font-family-base: inherit;
+$input-focus-border-color: #45a468;
+$focus-ring-color: rgba(69, 164, 104, 0.25);
+$input-btn-focus-color: rgba(69, 164, 104, 0.25);
+$modal-backdrop-bg: #161e2c;
+$modal-backdrop-opacity: 0.55;
+$card-border-color: #e4e9f0;
+$card-cap-bg: #ffffff;
+$enable-shadows: false;
+
+@layer bootstrap {
+  @import "bootstrap/scss/functions";
+  @import "bootstrap/scss/variables";
+  @import "bootstrap/scss/variables-dark";
+  @import "bootstrap/scss/maps";
+  @import "bootstrap/scss/mixins";
+  @import "bootstrap/scss/root";
+  @import "bootstrap/scss/transitions";
+  @import "bootstrap/scss/buttons";
+  @import "bootstrap/scss/forms";
+  @import "bootstrap/scss/card";
+  @import "bootstrap/scss/close";
+  @import "bootstrap/scss/modal";
+  @import "bootstrap/scss/toasts";
+  @import "bootstrap/scss/spinners";
+
+  // --- Ajustements RTL (Bootstrap compilé ici est en LTR) ---
+  [dir="rtl"] .form-select {
+    padding-right: $form-select-padding-x;
+    padding-left: $form-select-indicator-padding;
+    background-position: left $form-select-padding-x center;
+  }
+  // Bouton de fermeture en fin de ligne (à gauche en RTL)
+  [dir="rtl"] .modal-header .btn-close {
+    margin-right: auto;
+    margin-left: calc(-0.5 * var(--bs-modal-header-padding-x));
+  }
+  [dir="rtl"] .toast-header .btn-close {
+    margin-right: var(--bs-toast-padding-x);
+    margin-left: calc(-0.5 * var(--bs-toast-padding-x));
+  }
+}

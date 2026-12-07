@@ -1,3 +1,6 @@
+/* Ordre des couches : Bootstrap (styles/bootstrap.scss) entre la base et les utilitaires Tailwind */
+@layer theme, base, bootstrap, components, utilities;
+
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------

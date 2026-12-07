@@ -1,0 +1,927 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  public: {
+    Tables: {
+      achats_entrepot: {
+        Row: {
+          date_achat: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          date_achat?: string
+          id?: never
+        }
+        Update: {
+          date_achat?: string
+          id?: never
+        }
+        Relationships: []
+      }
+      achats_librairie: {
+        Row: {
+          date_achat: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          date_achat?: string
+          id?: never
+        }
+        Update: {
+          date_achat?: string
+          id?: never
+        }
+        Relationships: []
+      }
+      bibliotheques_autres: {
+        Row: {
+          adresse: string | null
+          created_at: string
+          id: number
+          nom: string
+          pourcentage_commission: number
+          telephone: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          adresse?: string | null
+          created_at?: string
+          id?: never
+          nom: string
+          pourcentage_commission: number
+          telephone?: string | null
+        }
+        Update: {
+          adresse?: string | null
+          created_at?: string
+          id?: never
+          nom?: string
+          pourcentage_commission?: number
+          telephone?: string | null
+        }
+        Relationships: []
+      }
+      categories: {
+        Row: {
+          created_at: string
+          id: number
+          nom: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          nom: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          nom?: string
+        }
+        Relationships: []
+      }
+      depots_autres: {
+        Row: {
+          bibliotheque_id: number
+          date_depot: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          bibliotheque_id: number
+          date_depot?: string
+          id?: never
+        }
+        Update: {
+          bibliotheque_id?: number
+          date_depot?: string
+          id?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "depots_autres_bibliotheque_id_fkey"
+            columns: ["bibliotheque_id"]
+            isOneToOne: false
+            referencedRelation: "bibliotheques_autres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "depots_autres_bibliotheque_id_fkey"
+            columns: ["bibliotheque_id"]
+            isOneToOne: false
+            referencedRelation: "soldes_bibliotheques_autres"
+            referencedColumns: ["bibliotheque_id"]
+          },
+        ]
+      }
+      details_achats_entrepot: {
+        Row: {
+          achat_id: number
+          id: number
+          livre_id: number
+          prix_achat_unitaire: number
+          quantite: number
+        }
+        ComputedFields: never
+        Insert: {
+          achat_id: number
+          id?: never
+          livre_id: number
+          prix_achat_unitaire: number
+          quantite: number
+        }
+        Update: {
+          achat_id?: number
+          id?: never
+          livre_id?: number
+          prix_achat_unitaire?: number
+          quantite?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "details_achats_entrepot_achat_id_fkey"
+            columns: ["achat_id"]
+            isOneToOne: false
+            referencedRelation: "achats_entrepot"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "details_achats_entrepot_livre_id_fkey"
+            columns: ["livre_id"]
+            isOneToOne: false
+            referencedRelation: "livres_entrepot"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      details_achats_librairie: {
+        Row: {
+          achat_id: number
+          id: number
+          livre_id: number
+          prix_achat_unitaire: number
+          quantite: number
+        }
+        ComputedFields: never
+        Insert: {
+          achat_id: number
+          id?: never
+          livre_id: number
+          prix_achat_unitaire: number
+          quantite: number
+        }
+        Update: {
+          achat_id?: number
+          id?: never
+          livre_id?: number
+          prix_achat_unitaire?: number
+          quantite?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "details_achats_librairie_achat_id_fkey"
+            columns: ["achat_id"]
+            isOneToOne: false
+            referencedRelation: "achats_librairie"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "details_achats_librairie_livre_id_fkey"
+            columns: ["livre_id"]
+            isOneToOne: false
+            referencedRelation: "livres_librairie"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      details_depots_autres: {
+        Row: {
+          bibliotheque_id: number
+          depot_id: number
+          id: number
+          livre_id: number
+          quantite: number
+        }
+        ComputedFields: never
+        Insert: {
+          bibliotheque_id: number
+          depot_id: number
+          id?: never
+          livre_id: number
+          quantite: number
+        }
+        Update: {
+          bibliotheque_id?: number
+          depot_id?: number
+          id?: never
+          livre_id?: number
+          quantite?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "details_depots_autres_depot_fk"
+            columns: ["depot_id", "bibliotheque_id"]
+            isOneToOne: false
+            referencedRelation: "depots_autres"
+            referencedColumns: ["id", "bibliotheque_id"]
+          },
+          {
+            foreignKeyName: "details_depots_autres_livre_fk"
+            columns: ["livre_id", "bibliotheque_id"]
+            isOneToOne: false
+            referencedRelation: "livres_autres"
+            referencedColumns: ["id", "bibliotheque_id"]
+          },
+        ]
+      }
+      details_ventes_entrepot: {
+        Row: {
+          id: number
+          livre_id: number
+          prix_unitaire: number
+          quantite: number
+          vente_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: never
+          livre_id: number
+          prix_unitaire: number
+          quantite: number
+          vente_id: number
+        }
+        Update: {
+          id?: never
+          livre_id?: number
+          prix_unitaire?: number
+          quantite?: number
+          vente_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "details_ventes_entrepot_livre_id_fkey"
+            columns: ["livre_id"]
+            isOneToOne: false
+            referencedRelation: "livres_entrepot"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "details_ventes_entrepot_vente_id_fkey"
+            columns: ["vente_id"]
+            isOneToOne: false
+            referencedRelation: "ventes_entrepot"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      details_ventes_librairie: {
+        Row: {
+          id: number
+          livre_id: number
+          prix_unitaire: number
+          quantite: number
+          vente_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: never
+          livre_id: number
+          prix_unitaire: number
+          quantite: number
+          vente_id: number
+        }
+        Update: {
+          id?: never
+          livre_id?: number
+          prix_unitaire?: number
+          quantite?: number
+          vente_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "details_ventes_librairie_livre_id_fkey"
+            columns: ["livre_id"]
+            isOneToOne: false
+            referencedRelation: "livres_librairie"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "details_ventes_librairie_vente_id_fkey"
+            columns: ["vente_id"]
+            isOneToOne: false
+            referencedRelation: "ventes_librairie"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      details_ventes_livres_autres: {
+        Row: {
+          bibliotheque_id: number
+          id: number
+          livre_id: number
+          montant_commission: number | null
+          montant_proprietaire: number | null
+          montant_total: number | null
+          pourcentage_commission: number
+          prix_unitaire: number
+          quantite: number
+          vente_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          bibliotheque_id: number
+          id?: never
+          livre_id: number
+          montant_commission?: never
+          montant_proprietaire?: never
+          montant_total?: never
+          pourcentage_commission: number
+          prix_unitaire: number
+          quantite: number
+          vente_id: number
+        }
+        Update: {
+          bibliotheque_id?: number
+          id?: never
+          livre_id?: number
+          montant_commission?: never
+          montant_proprietaire?: never
+          montant_total?: never
+          pourcentage_commission?: number
+          prix_unitaire?: number
+          quantite?: number
+          vente_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "details_ventes_livres_autres_livre_fk"
+            columns: ["livre_id", "bibliotheque_id"]
+            isOneToOne: false
+            referencedRelation: "livres_autres"
+            referencedColumns: ["id", "bibliotheque_id"]
+          },
+          {
+            foreignKeyName: "details_ventes_livres_autres_vente_id_fkey"
+            columns: ["vente_id"]
+            isOneToOne: false
+            referencedRelation: "ventes_livres_autres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      livres_autres: {
+        Row: {
+          bibliotheque_id: number
+          categorie_id: number
+          created_at: string
+          id: number
+          image_url: string | null
+          nom: string
+          prix_vente: number
+          type: Database["public"]["Enums"]["type_livre"]
+        }
+        ComputedFields: never
+        Insert: {
+          bibliotheque_id: number
+          categorie_id: number
+          created_at?: string
+          id?: never
+          image_url?: string | null
+          nom: string
+          prix_vente: number
+          type: Database["public"]["Enums"]["type_livre"]
+        }
+        Update: {
+          bibliotheque_id?: number
+          categorie_id?: number
+          created_at?: string
+          id?: never
+          image_url?: string | null
+          nom?: string
+          prix_vente?: number
+          type?: Database["public"]["Enums"]["type_livre"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "livres_autres_bibliotheque_id_fkey"
+            columns: ["bibliotheque_id"]
+            isOneToOne: false
+            referencedRelation: "bibliotheques_autres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "livres_autres_bibliotheque_id_fkey"
+            columns: ["bibliotheque_id"]
+            isOneToOne: false
+            referencedRelation: "soldes_bibliotheques_autres"
+            referencedColumns: ["bibliotheque_id"]
+          },
+          {
+            foreignKeyName: "livres_autres_categorie_id_fkey"
+            columns: ["categorie_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      livres_entrepot: {
+        Row: {
+          categorie_id: number
+          created_at: string
+          id: number
+          image_url: string | null
+          nom: string
+          prix_vente: number
+          type: Database["public"]["Enums"]["type_livre"]
+        }
+        ComputedFields: never
+        Insert: {
+          categorie_id: number
+          created_at?: string
+          id?: never
+          image_url?: string | null
+          nom: string
+          prix_vente: number
+          type: Database["public"]["Enums"]["type_livre"]
+        }
+        Update: {
+          categorie_id?: number
+          created_at?: string
+          id?: never
+          image_url?: string | null
+          nom?: string
+          prix_vente?: number
+          type?: Database["public"]["Enums"]["type_livre"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "livres_entrepot_categorie_id_fkey"
+            columns: ["categorie_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      livres_librairie: {
+        Row: {
+          categorie_id: number
+          created_at: string
+          id: number
+          image_url: string | null
+          nom: string
+          prix_vente: number
+          type: Database["public"]["Enums"]["type_livre"]
+        }
+        ComputedFields: never
+        Insert: {
+          categorie_id: number
+          created_at?: string
+          id?: never
+          image_url?: string | null
+          nom: string
+          prix_vente: number
+          type: Database["public"]["Enums"]["type_livre"]
+        }
+        Update: {
+          categorie_id?: number
+          created_at?: string
+          id?: never
+          image_url?: string | null
+          nom?: string
+          prix_vente?: number
+          type?: Database["public"]["Enums"]["type_livre"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "livres_librairie_categorie_id_fkey"
+            columns: ["categorie_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mouvements_stock: {
+        Row: {
+          date_mouvement: string
+          id: number
+          livre_autre_id: number | null
+          livre_entrepot_id: number | null
+          livre_id: number
+          livre_librairie_id: number | null
+          quantite: number
+          systeme: Database["public"]["Enums"]["systeme_stock"]
+          type_mouvement: Database["public"]["Enums"]["type_mouvement"]
+        }
+        ComputedFields: never
+        Insert: {
+          date_mouvement?: string
+          id?: never
+          livre_autre_id?: number | null
+          livre_entrepot_id?: number | null
+          livre_id: number
+          livre_librairie_id?: number | null
+          quantite: number
+          systeme: Database["public"]["Enums"]["systeme_stock"]
+          type_mouvement: Database["public"]["Enums"]["type_mouvement"]
+        }
+        Update: {
+          date_mouvement?: string
+          id?: never
+          livre_autre_id?: number | null
+          livre_entrepot_id?: number | null
+          livre_id?: number
+          livre_librairie_id?: number | null
+          quantite?: number
+          systeme?: Database["public"]["Enums"]["systeme_stock"]
+          type_mouvement?: Database["public"]["Enums"]["type_mouvement"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mouvements_stock_livre_autre_id_fkey"
+            columns: ["livre_autre_id"]
+            isOneToOne: false
+            referencedRelation: "livres_autres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mouvements_stock_livre_entrepot_id_fkey"
+            columns: ["livre_entrepot_id"]
+            isOneToOne: false
+            referencedRelation: "livres_entrepot"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mouvements_stock_livre_librairie_id_fkey"
+            columns: ["livre_librairie_id"]
+            isOneToOne: false
+            referencedRelation: "livres_librairie"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reglements_bibliotheques_autres: {
+        Row: {
+          bibliotheque_id: number
+          date_reglement: string
+          id: number
+          montant: number
+        }
+        ComputedFields: never
+        Insert: {
+          bibliotheque_id: number
+          date_reglement?: string
+          id?: never
+          montant: number
+        }
+        Update: {
+          bibliotheque_id?: number
+          date_reglement?: string
+          id?: never
+          montant?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reglements_bibliotheques_autres_bibliotheque_id_fkey"
+            columns: ["bibliotheque_id"]
+            isOneToOne: false
+            referencedRelation: "bibliotheques_autres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reglements_bibliotheques_autres_bibliotheque_id_fkey"
+            columns: ["bibliotheque_id"]
+            isOneToOne: false
+            referencedRelation: "soldes_bibliotheques_autres"
+            referencedColumns: ["bibliotheque_id"]
+          },
+        ]
+      }
+      stocks_autres: {
+        Row: {
+          livre_id: number
+          quantite: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          livre_id: number
+          quantite?: number
+          updated_at?: string
+        }
+        Update: {
+          livre_id?: number
+          quantite?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stocks_autres_livre_id_fkey"
+            columns: ["livre_id"]
+            isOneToOne: true
+            referencedRelation: "livres_autres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stocks_entrepot: {
+        Row: {
+          livre_id: number
+          quantite: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          livre_id: number
+          quantite?: number
+          updated_at?: string
+        }
+        Update: {
+          livre_id?: number
+          quantite?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stocks_entrepot_livre_id_fkey"
+            columns: ["livre_id"]
+            isOneToOne: true
+            referencedRelation: "livres_entrepot"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stocks_librairie: {
+        Row: {
+          livre_id: number
+          quantite: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          livre_id: number
+          quantite?: number
+          updated_at?: string
+        }
+        Update: {
+          livre_id?: number
+          quantite?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stocks_librairie_livre_id_fkey"
+            columns: ["livre_id"]
+            isOneToOne: true
+            referencedRelation: "livres_librairie"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ventes_entrepot: {
+        Row: {
+          date_vente: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          date_vente?: string
+          id?: never
+        }
+        Update: {
+          date_vente?: string
+          id?: never
+        }
+        Relationships: []
+      }
+      ventes_librairie: {
+        Row: {
+          date_vente: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          date_vente?: string
+          id?: never
+        }
+        Update: {
+          date_vente?: string
+          id?: never
+        }
+        Relationships: []
+      }
+      ventes_livres_autres: {
+        Row: {
+          date_vente: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          date_vente?: string
+          id?: never
+        }
+        Update: {
+          date_vente?: string
+          id?: never
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      soldes_bibliotheques_autres: {
+        Row: {
+          bibliotheque_id: number | null
+          nom: string | null
+          solde_restant: number | null
+          total_commission: number | null
+          total_du_proprietaire: number | null
+          total_regle: number | null
+          total_ventes: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+    }
+    Functions: {
+      enregistrer_achat_entrepot: {
+        Args: { p_date_achat?: string; p_lignes: Json }
+        Returns: number
+      }
+      enregistrer_achat_librairie: {
+        Args: { p_date_achat?: string; p_lignes: Json }
+        Returns: number
+      }
+      enregistrer_depot_autres: {
+        Args: {
+          p_bibliotheque_id: number
+          p_date_depot?: string
+          p_lignes: Json
+        }
+        Returns: number
+      }
+      enregistrer_vente_entrepot: {
+        Args: { p_date_vente?: string; p_lignes: Json }
+        Returns: number
+      }
+      enregistrer_vente_librairie: {
+        Args: { p_date_vente?: string; p_lignes: Json }
+        Returns: number
+      }
+      enregistrer_vente_livres_autres: {
+        Args: { p_date_vente?: string; p_lignes: Json }
+        Returns: number
+      }
+      verifier_lignes: { Args: { p_lignes: Json }; Returns: undefined }
+    }
+    Enums: {
+      systeme_stock: "entrepot" | "librairie" | "autres"
+      type_livre: "petit" | "moyen" | "grand"
+      type_mouvement: "entree" | "sortie" | "ajustement"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      systeme_stock: ["entrepot", "librairie", "autres"],
+      type_livre: ["petit", "moyen", "grand"],
+      type_mouvement: ["entree", "sortie", "ajustement"],
+    },
+  },
+} as const

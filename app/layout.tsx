@@ -6,6 +6,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { BRAND_NAME } from "@/i18n/brand";
 import { localeDirection } from "@/i18n/config";
 import "./globals.css";
+import "@/styles/bootstrap.scss";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata");

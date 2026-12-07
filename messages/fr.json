@@ -25,11 +25,82 @@
     "movements": "Historique des entrées, sorties et ajustements de stock des trois espaces."
   },
   "common": {
-    "comingSoon": "Contenu à venir"
+    "comingSoon": "Contenu à venir",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "currency": "MRU",
+    "bookTypes": {
+      "petit": "Petit",
+      "moyen": "Moyen",
+      "grand": "Grand"
+    }
   },
   "notFound": {
     "title": "Page introuvable",
     "message": "Cette page n'existe pas.",
     "backHome": "Retour au tableau de bord"
+  },
+  "librairie": {
+    "addBook": "Ajouter un livre",
+    "stats": {
+      "books": "Livres",
+      "booksHint": "dans ma librairie",
+      "purchases": "Achats",
+      "purchasesHint": "achats enregistrés"
+    },
+    "empty": {
+      "title": "Aucun livre pour le moment",
+      "text": "Ajoutez votre premier livre pour commencer."
+    },
+    "card": {
+      "stock": "Stock",
+      "price": "Prix de vente",
+      "edit": "Modifier « {name} »",
+      "delete": "Supprimer « {name} »",
+      "deleteLabel": "Supprimer",
+      "noImage": "Pas d’image"
+    },
+    "form": {
+      "addTitle": "Ajouter un livre",
+      "editTitle": "Modifier le livre",
+      "name": "Nom du livre",
+      "category": "Catégorie",
+      "categoryHint": "Choisissez une catégorie existante ou saisissez-en une nouvelle.",
+      "type": "Type",
+      "typePlaceholder": "Choisir…",
+      "price": "Prix de vente",
+      "image": "Image de couverture",
+      "imageHint": "JPEG, PNG ou WebP, 5 Mo maximum.",
+      "imageKeep": "Laissez vide pour conserver l’image actuelle.",
+      "preview": "Aperçu de l’image",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "chooseFile": "Choisir une image",
+      "noFile": "Aucune image sélectionnée"
+    },
+    "delete": {
+      "title": "Supprimer le livre",
+      "message": "Voulez-vous vraiment supprimer « {name} » ? Cette action est irréversible.",
+      "confirm": "Supprimer",
+      "deleting": "Suppression…"
+    },
+    "toast": {
+      "title": "Ma librairie",
+      "created": "Le livre « {name} » a été ajouté.",
+      "updated": "Le livre « {name} » a été modifié.",
+      "deleted": "Le livre « {name} » a été supprimé."
+    },
+    "errors": {
+      "nameRequired": "Le nom du livre est obligatoire.",
+      "categoryRequired": "La catégorie est obligatoire.",
+      "typeInvalid": "Choisissez un type valide.",
+      "priceInvalid": "Saisissez un prix valide (0 ou plus).",
+      "imageType": "Format d’image non pris en charge (JPEG, PNG ou WebP).",
+      "imageSize": "L’image dépasse 5 Mo.",
+      "bookInUse": "Ce livre a déjà des achats, des ventes ou des mouvements : il ne peut pas être supprimé.",
+      "notFound": "Ce livre n’existe plus.",
+      "generic": "Une erreur est survenue. Veuillez réessayer.",
+      "load": "Impossible de charger les livres. Vérifiez la connexion à la base de données."
+    }
   }
 }
