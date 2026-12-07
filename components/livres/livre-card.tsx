@@ -48,10 +48,10 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
             </button>
           </div>
           {livre.edition && (
-            <p className="m-0 mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-page-muted" title={livre.edition} data-edition>
-              <BookMarked className="size-3.5 shrink-0" aria-hidden="true" />
+            <p className="m-0 mt-0.5 flex min-w-0 items-start gap-1.5 text-xs leading-5 text-page-muted" data-edition>
+              <BookMarked className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
               <span className="sr-only">{t("librairie.card.edition")} :</span>
-              <bdi className="truncate">{livre.edition}</bdi>
+              <bdi className="min-w-0 break-words">{livre.edition}</bdi>
             </p>
           )}
           <div className="mt-1.5 flex flex-wrap gap-1.5">
