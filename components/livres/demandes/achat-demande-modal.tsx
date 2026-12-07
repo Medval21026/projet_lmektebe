@@ -200,7 +200,11 @@ export function AchatDemandeModal({ demande, acheter, onHide, onSuccess }: Achat
                       className="form-check-input m-0 mt-0.5 shrink-0" />
                     <span>
                       <span className="block font-medium text-page-fg">{valeur ? t("purchase.supplementYes") : t("purchase.supplementNo")}</span>
-                      <span className="block text-xs text-page-muted">{valeur ? t("purchase.supplementYesHint") : t("purchase.supplementNoHint")}</span>
+                      <span className="block text-xs text-page-muted">{valeur
+                        ? (demande.livreCommerce
+                          ? t("purchase.supplementYesHintExisting", { book: demande.livreCommerce.nom, stock: nombre(demande.livreCommerce.stock) })
+                          : t("purchase.supplementYesHint"))
+                        : t("purchase.supplementNoHint")}</span>
                     </span>
                   </label>
                 ))}

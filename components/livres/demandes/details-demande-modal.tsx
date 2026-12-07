@@ -53,6 +53,7 @@ export function DetailsDemandeModal({ demande, onHide }: { demande: DemandeClien
           <StatutDemandeBadge statut={demande.statut} />
         </div>
         {demande.dateAnnulation && <p className="m-0 text-xs text-red-800">{t("details.cancelledOn", { date: dateHeure(demande.dateAnnulation) })}</p>}
+        {demande.dateCloture && <p className="m-0 text-xs text-page-muted" data-detail-cloture>{t("details.closedOn", { date: dateHeure(demande.dateCloture) })}</p>}
 
         <Section titre={t("details.request")}>
           <dl className="m-0 divide-y divide-card-border">
@@ -77,6 +78,7 @@ export function DetailsDemandeModal({ demande, onHide }: { demande: DemandeClien
               <Ligne libelle={t("details.purchaseTotal")} attribut="cout">{montant(achat.prixAchat * achat.quantiteAchetee)}</Ligne>
               <Ligne libelle={t("details.seller")}>{achat.vendeur ? <bdi>{achat.vendeur}</bdi> : vide}</Ligne>
               <Ligne libelle={t("details.purchaseDate")}>{dateHeure(achat.dateAchat)}</Ligne>
+              {demande.liberation && <Ligne libelle={t("details.released")} attribut="libere">{nombre(demande.liberation.quantite)}</Ligne>}
             </dl>
           ) : <p className="m-0 py-1.5 text-page-muted">{t("details.notBought")}</p>}
         </Section>

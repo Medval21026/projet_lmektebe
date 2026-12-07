@@ -37,7 +37,31 @@ export type DemandeClient = {
   derniereVente: string | null;
   /** Livre réservé au client (après l'achat) : vendu avec la vente habituelle de Ma librairie */
   livre: Livre | null;
+  /** Clôture après livraison partielle (« Libérer le reste ») */
+  dateCloture: string | null;
+  /** Exemplaires passés dans « Les livres de commerce » (annulation ou clôture) */
+  liberation: { quantite: number; livreId: number } | null;
+  /** Livre de « Les livres de commerce » du même nom, qui recevra les exemplaires (sinon un livre est créé) */
+  livreCommerce: { id: number; nom: string; stock: number } | null;
 };
+
+/** Même normalisation que public.normaliser_nom_livre (casse et espaces ignorés). */
+export const normaliserNomLivre = (nom: string) => nom.replace(/\s+/g, " ").trim().toLowerCase();
+
+/** « Libérer le reste » possible : déjà livré en partie, exemplaires encore réservés, ni annulée ni clôturée. */
+export const peutLibererReste = (d: DemandeClient) =>
+  d.statut !== "annule" && d.dateCloture === null && d.quantiteVendue > 0 && (d.livre?.stock ?? 0) > 0;
+
+/** Modification possible tant que la demande n'est ni annulée ni terminée. */
+export const peutModifier = (d: DemandeClient) => d.statut !== "annule" && d.statut !== "termine";
+
+/** Suppression : Annulée ou Terminée, sans exemplaire encore réservé (sinon « Libérer le reste » d'abord). */
+export const peutSupprimer = (d: DemandeClient) =>
+  d.statut === "annule" || (d.statut === "termine" && !peutLibererReste(d));
+
+export type ResultatSuppression =
+  | { statut: "succes"; nomLivre: string }
+  | { statut: "erreur"; erreur: CleErreurDemande };
 
 /** Longueurs maximales (mêmes limites que les contraintes SQL). */
 export const TELEPHONE_LONGUEUR_MAX = 30;
@@ -57,6 +81,8 @@ export type CleErreurDemande =
   | "supplementChoiceRequired"
   | "stateChanged"
   | "alreadyDelivered"
+  | "nothingToRelease"
+  | "cannotDelete"
   | "notFound"
   | "generic";
 
@@ -82,5 +108,9 @@ export type ResultatAchat =
   | { statut: "erreur"; erreur?: CleErreurDemande; champs?: Partial<Record<ChampAchat, CleErreurDemande>> };
 
 export type ResultatAnnulation =
+  | { statut: "succes"; nomLivre: string; exemplairesLiberes: number }
+  | { statut: "erreur"; erreur: CleErreurDemande };
+
+export type ResultatLiberation =
   | { statut: "succes"; nomLivre: string; exemplairesLiberes: number }
   | { statut: "erreur"; erreur: CleErreurDemande };

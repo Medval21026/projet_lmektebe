@@ -1,13 +1,14 @@
 import "server-only";
 import { supabaseServer, urlPubliqueImage } from "@/lib/supabase/server";
-import { estStatutDemande, type DemandeClient } from "./demandes-types";
+import { estStatutDemande, normaliserNomLivre, type DemandeClient } from "./demandes-types";
 import { estPropriete, type Livre } from "./types";
 
 /*
  * Lecture des achats pour clients de « Ma librairie » : la vue
  * suivi_demandes_clients_librairie fournit l'état et les quantités vendues
  * (calculés depuis les ventes réelles) ; le livre réservé est lu avec son stock
- * pour la vente au client.
+ * pour la vente au client. Les livres de « Les livres de commerce » servent à
+ * annoncer où iront les exemplaires (livre du même nom, sinon nouveau livre).
  */
 
 export async function listerDemandesClients(): Promise<DemandeClient[]> {
@@ -17,6 +18,21 @@ export async function listerDemandesClients(): Promise<DemandeClient[]> {
 
   const ids = data.map((d) => d.livre_id).filter((id): id is number => id !== null);
   const livres = new Map<number, Livre>();
+
+  // Livres de commerce par nom normalisé (le plus ancien, comme public.livre_commerce_existant_librairie)
+  const { data: commerce, error: erreurCommerce } = await db
+    .from("livres_librairie")
+    .select("id, nom, stock:stocks_librairie(quantite)")
+    .eq("propriete", "achete")
+    .eq("reserve_client", false)
+    .order("id");
+  if (erreurCommerce) throw erreurCommerce;
+  const parNom = new Map<string, { id: number; nom: string; stock: number }>();
+  for (const l of commerce) {
+    const cle = normaliserNomLivre(l.nom);
+    if (!parNom.has(cle)) parNom.set(cle, { id: l.id, nom: l.nom, stock: l.stock?.quantite ?? 0 });
+  }
+
   if (ids.length) {
     const { data: lus, error: erreurLivres } = await db
       .from("livres_librairie")
@@ -64,6 +80,10 @@ export async function listerDemandesClients(): Promise<DemandeClient[]> {
       montantVendu: Number(d.montant_vendu ?? 0),
       derniereVente: d.derniere_vente,
       livre: d.livre_id !== null ? livres.get(d.livre_id) ?? null : null,
+      dateCloture: d.date_cloture,
+      liberation: d.livre_libere_id !== null && d.quantite_liberee !== null ? { quantite: d.quantite_liberee, livreId: d.livre_libere_id } : null,
+      // Le livre réservé lui-même n'est jamais sa propre destination
+      livreCommerce: ((c) => (c && c.id !== d.livre_id ? c : null))(parNom.get(normaliserNomLivre(d.nom_livre))),
     }];
   });
 }

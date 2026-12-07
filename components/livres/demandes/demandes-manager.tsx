@@ -3,23 +3,27 @@
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import Toast from "react-bootstrap/Toast";
-import { Ban, Check, ClipboardList, Eye, Plus, ShoppingBag, ShoppingCart, X } from "lucide-react";
-import { acheterDemandeClient, annulerDemandeClient, creerDemandeClient, vendreDemandeClient } from "@/app/librairie/demandes-clients/actions";
-import type { DemandeClient } from "@/lib/livres/demandes-types";
+import { Ban, Check, ClipboardList, Eye, PackageOpen, Pencil, Plus, ShoppingBag, ShoppingCart, X } from "lucide-react";
+import {
+  acheterDemandeClient, annulerDemandeClient, creerDemandeClient, libererResteDemandeClient, modifierDemandeClient, supprimerDemandeClient, vendreDemandeClient,
+} from "@/app/librairie/demandes-clients/actions";
+import { peutLibererReste, peutModifier, peutSupprimer, type DemandeClient } from "@/lib/livres/demandes-types";
 import { VenteModal } from "../vente-modal";
 import { AchatDemandeModal } from "./achat-demande-modal";
 import { AnnulerDemandeModal } from "./annuler-demande-modal";
 import { DemandeFormModal } from "./demande-form-modal";
 import { DetailsDemandeModal } from "./details-demande-modal";
+import { LibererResteModal } from "./liberer-reste-modal";
+import { SupprimerDemandeModal } from "./supprimer-demande-modal";
 import { StatutDemandeBadge, useFormats } from "./statut-demande";
 
 /** Message stocké par clé : traduit à l'affichage (suit un changement de langue). */
-type CleToast = "created" | "bought" | "boughtExtraAdded" | "boughtExtraKept" | "sold" | "soldDetail" | "cancelled" | "cancelledFreed";
+type CleToast = "created" | "bought" | "boughtExtraAdded" | "boughtExtraKept" | "sold" | "soldDetail" | "cancelled" | "cancelledFreed" | "released" | "releasedDetail" | "updated" | "deleted";
 type Message = { cle: CleToast; valeurs: Record<string, string | number> };
 type Notification = { id: number; titre: Message; detail?: Message };
 type Ouverte =
   | { type: "nouvelle" }
-  | { type: "achat" | "vente" | "annulation" | "details"; demande: DemandeClient };
+  | { type: "modification" | "achat" | "vente" | "annulation" | "liberation" | "suppression" | "details"; demande: DemandeClient };
 
 type DemandesManagerProps = {
   entete: ReactNode;
@@ -62,7 +66,10 @@ export function DemandesManager({ entete, children, demandes, messageVide }: Dem
         <ul className="m-0 list-none space-y-3 p-0" aria-label={t("listLabel")}>
           {demandes.map((d) => {
             const progression = Math.min(1, d.quantiteVendue / d.quantiteDemandee);
-            const peutVendre = d.livre !== null && d.statut !== "annule" && d.statut !== "en_attente";
+            // Terminée sans exemplaire réservé restant : plus rien à vendre (bouton masqué plutôt que grisé)
+            const peutVendre = d.livre !== null && d.statut !== "annule" && d.statut !== "en_attente" && d.dateCloture === null
+              && (d.statut !== "termine" || d.livre.stock > 0);
+            const peutLiberer = peutLibererReste(d);
             const peutAnnuler = d.statut === "en_attente" || d.statut === "achete";
             return (
               <li key={d.id} className="card" data-demande-id={d.id} data-statut={d.statut}>
@@ -87,7 +94,7 @@ export function DemandesManager({ entete, children, demandes, messageVide }: Dem
                   <div className="w-full shrink-0 lg:w-44">
                     <p className="m-0 flex justify-between gap-2 text-xs text-page-muted">
                       <span data-livres={`${d.quantiteVendue}/${d.quantiteDemandee}`}>{t("row.delivered", { sold: nombre(d.quantiteVendue), requested: nombre(d.quantiteDemandee) })}</span>
-                      {d.livre && d.statut !== "annule" && <span>{t("row.inStock", { n: nombre(d.livre.stock) })}</span>}
+                      {d.livre && d.statut !== "annule" && d.dateCloture === null && (d.statut !== "termine" || d.livre.stock > 0) && <span>{t("row.inStock", { n: nombre(d.livre.stock) })}</span>}
                     </p>
                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#eef1f5]" aria-hidden="true">
                       {progression > 0 && <div className="h-full rounded-e-[4px] bg-[#22804f]" style={{ width: `${progression * 100}%` }} />}
@@ -107,10 +114,28 @@ export function DemandesManager({ entete, children, demandes, messageVide }: Dem
                         <ShoppingCart className="size-4" aria-hidden="true" />{t("actions.sell")}
                       </button>
                     )}
+                    {peutLiberer && (
+                      <button type="button" className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5" onClick={() => setOuverte({ type: "liberation", demande: d })}
+                        aria-label={t("actions.releaseLabel", { name: d.nomLivre })} data-action="liberer">
+                        <PackageOpen className="size-4" aria-hidden="true" />{t("actions.release")}
+                      </button>
+                    )}
                     <button type="button" className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5" onClick={() => setOuverte({ type: "details", demande: d })}
                       aria-label={t("actions.detailsLabel", { name: d.nomLivre })} data-action="details">
                       <Eye className="size-4" aria-hidden="true" />{t("actions.details")}
                     </button>
+                    {peutModifier(d) && (
+                      <button type="button" className="btn btn-outline-secondary btn-sm inline-flex size-8 items-center justify-center p-0" onClick={() => setOuverte({ type: "modification", demande: d })}
+                        aria-label={t("actions.editLabel", { name: d.nomLivre })} title={t("actions.editLabel", { name: d.nomLivre })} data-action="modifier">
+                        <Pencil className="size-4" aria-hidden="true" />
+                      </button>
+                    )}
+                    {peutSupprimer(d) && (
+                      <button type="button" className="btn btn-outline-danger btn-sm inline-flex size-8 items-center justify-center p-0" onClick={() => setOuverte({ type: "suppression", demande: d })}
+                        aria-label={t("actions.deleteLabel", { name: d.nomLivre })} title={t("actions.deleteLabel", { name: d.nomLivre })} data-action="supprimer">
+                        <X className="size-4" aria-hidden="true" />
+                      </button>
+                    )}
                     {peutAnnuler && (
                       <button type="button" className="btn btn-outline-danger btn-sm inline-flex size-8 items-center justify-center p-0" onClick={() => setOuverte({ type: "annulation", demande: d })}
                         aria-label={t("actions.cancelLabel", { name: d.nomLivre })} title={t("actions.cancelLabel", { name: d.nomLivre })} data-action="annuler">
@@ -126,8 +151,13 @@ export function DemandesManager({ entete, children, demandes, messageVide }: Dem
       )}
 
       {ouverte?.type === "nouvelle" && (
-        <DemandeFormModal creer={creerDemandeClient} onHide={fermer}
+        <DemandeFormModal enregistrer={creerDemandeClient} onHide={fermer}
           onSuccess={(nom) => { fermer(); notifier({ cle: "created", valeurs: { name: nom } }); }} />
+      )}
+
+      {ouverte?.type === "modification" && (
+        <DemandeFormModal key={ouverte.demande.id} demande={ouverte.demande} enregistrer={(saisie) => modifierDemandeClient(ouverte.demande.id, saisie)} onHide={fermer}
+          onSuccess={(nom) => { fermer(); notifier({ cle: "updated", valeurs: { name: nom } }); }} />
       )}
 
       {ouverte?.type === "achat" && (
@@ -163,6 +193,19 @@ export function DemandesManager({ entete, children, demandes, messageVide }: Dem
             notifier({ cle: "cancelled", valeurs: { name: r.nomLivre } },
               r.exemplairesLiberes > 0 ? { cle: "cancelledFreed", valeurs: { n: nombre(r.exemplairesLiberes) } } : undefined);
           }} />
+      )}
+
+      {ouverte?.type === "liberation" && (
+        <LibererResteModal key={ouverte.demande.id} demande={ouverte.demande} liberer={libererResteDemandeClient} onHide={fermer}
+          onSuccess={(r) => {
+            fermer();
+            notifier({ cle: "released", valeurs: { name: r.nomLivre } }, { cle: "releasedDetail", valeurs: { n: nombre(r.exemplairesLiberes) } });
+          }} />
+      )}
+
+      {ouverte?.type === "suppression" && (
+        <SupprimerDemandeModal key={ouverte.demande.id} demande={ouverte.demande} supprimer={supprimerDemandeClient} onHide={fermer}
+          onSuccess={(r) => { fermer(); notifier({ cle: "deleted", valeurs: { name: r.nomLivre } }); }} />
       )}
 
       {ouverte?.type === "details" && <DetailsDemandeModal demande={ouverte.demande} onHide={fermer} />}

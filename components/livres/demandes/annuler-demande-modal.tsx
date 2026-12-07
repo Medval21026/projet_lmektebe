@@ -47,9 +47,11 @@ export function AnnulerDemandeModal({ demande, annuler, onHide, onSuccess }: Ann
       <Modal.Body className="space-y-3 px-4 py-3">
         <p id="annuler-message" className="m-0 text-sm leading-6 text-page-fg">{t("cancel.message", { name: demande.nomLivre })}</p>
         {demande.achat && exemplaires > 0 && (
-          <p className="m-0 flex items-start gap-1.5 rounded-lg bg-[#f4f6f9] px-3 py-2 text-xs text-page-fg" data-annuler-liberes={exemplaires}>
+          <p className="m-0 flex items-start gap-1.5 rounded-lg bg-[#f4f6f9] px-3 py-2 text-xs text-page-fg" data-annuler-liberes={exemplaires} data-annuler-cible={demande.livreCommerce ? demande.livreCommerce.id : "nouveau"}>
             <Info className="mt-0.5 size-3.5 shrink-0 text-[#2f6fd1]" aria-hidden="true" />
-            {t("cancel.messageBought", { n: nombre(exemplaires) })}
+            {demande.livreCommerce
+              ? t("cancel.messageBoughtExisting", { n: nombre(exemplaires), book: demande.livreCommerce.nom })
+              : t("cancel.messageBought", { n: nombre(exemplaires) })}
           </p>
         )}
         {erreur && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{t(`errors.${erreur}`)}</div>}

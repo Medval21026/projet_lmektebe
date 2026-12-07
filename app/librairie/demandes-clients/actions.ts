@@ -14,13 +14,17 @@ import {
   type ResultatAchat,
   type ResultatAnnulation,
   type ResultatDemande,
+  type ResultatLiberation,
+  type ResultatSuppression,
 } from "@/lib/livres/demandes-types";
 import { QUANTITE_MAX, TYPES_LIVRE, type ResultatVente, type TypeLivre } from "@/lib/livres/types";
 
 /*
  * Server Actions des achats pour clients (Ma librairie uniquement).
- * Achat et annulation : fonctions SQL transactionnelles (livre, achat, lignes
- * et mouvements ensemble). Vente : la même que le bouton « Vendre ».
+ * Achat, annulation et libération du reste : fonctions SQL transactionnelles
+ * (livre, achat, lignes et mouvements ensemble). Les exemplaires qui vont dans
+ * « Les livres de commerce » rejoignent le livre du même nom s'il existe.
+ * Vente : la même que le bouton « Vendre ».
  */
 
 const PRIX_MAX = 9_999_999_999;
@@ -49,8 +53,8 @@ function lirePrix(brut: unknown): number | null | undefined {
 
 export type SaisieDemande = { telephone: string; nomLivre: string; quantite: string; prixConvenu: string };
 
-/** Nouvelle demande d'un client : état « en attente » (aucun achat ni vente comptés). */
-export async function creerDemandeClient(saisie: SaisieDemande): Promise<ResultatDemande> {
+/** Lecture et validation d'une saisie de demande (création ou modification). */
+function lireSaisie(saisie: SaisieDemande) {
   const champs: Partial<Record<ChampDemande, CleErreurDemande>> = {};
   const telephone = espaces(saisie.telephone) || null;
   const nomLivre = espaces(saisie.nomLivre);
@@ -61,6 +65,12 @@ export async function creerDemandeClient(saisie: SaisieDemande): Promise<Resulta
   if (!nomLivre || nomLivre.length > NOM_LIVRE_LONGUEUR_MAX) champs.nomLivre = "bookNameRequired";
   if (quantite === null) champs.quantite = "quantityInvalid";
   if (prixConvenu === null) champs.prixConvenu = "agreedPriceInvalid";
+  return { champs, telephone, nomLivre, quantite, prixConvenu };
+}
+
+/** Nouvelle demande d'un client : état « en attente » (aucun achat ni vente comptés). */
+export async function creerDemandeClient(saisie: SaisieDemande): Promise<ResultatDemande> {
+  const { champs, telephone, nomLivre, quantite, prixConvenu } = lireSaisie(saisie);
   if (Object.keys(champs).length) return { statut: "erreur", champs };
 
   const { error } = await supabaseServer().from("demandes_clients_librairie").insert({
@@ -73,6 +83,45 @@ export async function creerDemandeClient(saisie: SaisieDemande): Promise<Resulta
 
   rafraichirPages();
   return { statut: "succes", nomLivre };
+}
+
+/**
+ * Modification d'une demande, selon son état :
+ *  - « En attente » : livre, téléphone, quantité et prix convenu ;
+ *  - après l'achat (Acheté / Partiellement livré) : téléphone et prix convenu
+ *    seulement (le livre et la quantité sont liés à l'achat enregistré) ;
+ *  - Annulé / Terminé : aucune modification.
+ */
+export async function modifierDemandeClient(id: number, saisie: SaisieDemande): Promise<ResultatDemande> {
+  const db = supabaseServer();
+  const { data: demande, error: lecture } = await db
+    .from("suivi_demandes_clients_librairie")
+    .select("nom_livre, quantite_demandee, statut")
+    .eq("id", id)
+    .maybeSingle();
+  if (lecture) { console.error("modifierDemandeClient :", lecture); return { statut: "erreur", erreur: "generic" }; }
+  if (!demande) return { statut: "erreur", erreur: "notFound" };
+  if (demande.statut === "annule" || demande.statut === "termine") return { statut: "erreur", erreur: "stateChanged" };
+
+  const enAttente = demande.statut === "en_attente";
+  // Après l'achat, le livre et la quantité ne sont pas modifiables : valeurs en base
+  const { champs, telephone, nomLivre, quantite, prixConvenu } = lireSaisie(enAttente ? saisie : {
+    ...saisie, nomLivre: demande.nom_livre ?? "", quantite: String(demande.quantite_demandee ?? ""),
+  });
+  if (Object.keys(champs).length) return { statut: "erreur", champs };
+
+  const valeurs = enAttente
+    ? { telephone_client: telephone, nom_livre: nomLivre, quantite_demandee: quantite!, prix_convenu: prixConvenu ?? null }
+    : { telephone_client: telephone, prix_convenu: prixConvenu ?? null };
+  // Garde contre un changement d'état entre-temps (achat ou annulation)
+  let requete = db.from("demandes_clients_librairie").update(valeurs).eq("id", id).is("date_annulation", null).is("date_cloture", null);
+  if (enAttente) requete = requete.is("achat_id", null);
+  const { data: modifiees, error } = await requete.select("id");
+  if (error) { console.error("modifierDemandeClient :", error); return { statut: "erreur", erreur: "generic" }; }
+  if (!modifiees.length) return { statut: "erreur", erreur: "stateChanged" };
+
+  rafraichirPages();
+  return { statut: "succes", nomLivre: enAttente ? nomLivre : demande.nom_livre ?? "" };
 }
 
 /** Achat du livre demandé (et, sur confirmation explicite, ajout du supplément aux « Livres de commerce »). */
@@ -133,11 +182,11 @@ export async function acheterDemandeClient(id: number, saisie: DonneesAchat): Pr
 export async function vendreDemandeClient(livreId: number, quantite: string, prix: string): Promise<ResultatVente> {
   const { data: demande, error } = await supabaseServer()
     .from("suivi_demandes_clients_librairie")
-    .select("statut")
+    .select("statut, date_cloture")
     .eq("livre_id", livreId)
     .maybeSingle();
   if (error) { console.error("vendreDemandeClient :", error); return { statut: "erreur", erreur: "generic" }; }
-  if (!demande || demande.statut === "annule" || demande.statut === "en_attente") return { statut: "erreur", erreur: "notFound" };
+  if (!demande || demande.statut === "annule" || demande.statut === "en_attente" || demande.date_cloture !== null) return { statut: "erreur", erreur: "notFound" };
 
   const resultat = await enregistrerVenteLibrairie(livreId, quantite, prix);
   if (resultat.statut === "succes") rafraichirPages();
@@ -167,6 +216,7 @@ export async function annulerDemandeClient(id: number): Promise<ResultatAnnulati
   const { error } = await db.rpc("annuler_demande_client_librairie", { p_demande_id: id });
   if (error) {
     if (error.code === "55000") return { statut: "erreur", erreur: "alreadyDelivered" };
+    if (error.code === "23514") return { statut: "erreur", erreur: "stateChanged" }; // stock modifié entre-temps
     if (error.code === "P0002") return { statut: "erreur", erreur: "notFound" };
     console.error("annulerDemandeClient :", error);
     return { statut: "erreur", erreur: "generic" };
@@ -174,4 +224,56 @@ export async function annulerDemandeClient(id: number): Promise<ResultatAnnulati
 
   rafraichirPages();
   return { statut: "succes", nomLivre: demande.nom_livre ?? "", exemplairesLiberes: exemplaires };
+}
+
+/**
+ * « Libérer le reste » : après une livraison partielle (ou avec des exemplaires
+ * supplémentaires gardés), les exemplaires encore réservés vont dans « Les livres
+ * de commerce » (livre du même nom s'il existe) et la demande est clôturée.
+ */
+export async function libererResteDemandeClient(id: number): Promise<ResultatLiberation> {
+  const db = supabaseServer();
+  const { data: demande, error: lecture } = await db
+    .from("suivi_demandes_clients_librairie")
+    .select("nom_livre, statut, date_cloture, quantite_vendue")
+    .eq("id", id)
+    .maybeSingle();
+  if (lecture) { console.error("libererResteDemandeClient :", lecture); return { statut: "erreur", erreur: "generic" }; }
+  if (!demande) return { statut: "erreur", erreur: "notFound" };
+  if (demande.statut === "annule" || demande.date_cloture !== null) return { statut: "erreur", erreur: "stateChanged" };
+  if (Number(demande.quantite_vendue ?? 0) === 0) return { statut: "erreur", erreur: "nothingToRelease" };
+
+  const { data: liberes, error } = await db.rpc("liberer_reste_demande_client_librairie", { p_demande_id: id });
+  if (error) {
+    if (error.code === "55000") return { statut: "erreur", erreur: "nothingToRelease" };
+    if (error.code === "P0002") return { statut: "erreur", erreur: "notFound" };
+    if (error.code === "23514") return { statut: "erreur", erreur: "stateChanged" }; // stock modifié entre-temps
+    console.error("libererResteDemandeClient :", error);
+    return { statut: "erreur", erreur: "generic" };
+  }
+
+  rafraichirPages();
+  return { statut: "succes", nomLivre: demande.nom_livre ?? "", exemplairesLiberes: liberes ?? 0 };
+}
+
+/**
+ * Suppression d'une demande Annulée ou Terminée (sans exemplaire encore réservé).
+ * Seule la demande est supprimée : achats, ventes, livres et stocks sont conservés.
+ */
+export async function supprimerDemandeClient(id: number): Promise<ResultatSuppression> {
+  const db = supabaseServer();
+  const { data: demande, error: lecture } = await db.from("demandes_clients_librairie").select("nom_livre").eq("id", id).maybeSingle();
+  if (lecture) { console.error("supprimerDemandeClient :", lecture); return { statut: "erreur", erreur: "generic" }; }
+  if (!demande) return { statut: "erreur", erreur: "notFound" };
+
+  const { error } = await db.rpc("supprimer_demande_client_librairie", { p_demande_id: id });
+  if (error) {
+    if (error.code === "55000") return { statut: "erreur", erreur: "cannotDelete" };
+    if (error.code === "P0002") return { statut: "erreur", erreur: "notFound" };
+    console.error("supprimerDemandeClient :", error);
+    return { statut: "erreur", erreur: "generic" };
+  }
+
+  rafraichirPages();
+  return { statut: "succes", nomLivre: demande.nom_livre };
 }

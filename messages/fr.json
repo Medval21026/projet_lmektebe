@@ -239,7 +239,13 @@
       "cancel": "Annuler",
       "details": "Détails",
       "detailsLabel": "Détails de la demande « {name} »",
-      "cancelLabel": "Annuler la demande « {name} »"
+      "cancelLabel": "Annuler la demande « {name} »",
+      "release": "Libérer le reste",
+      "releaseLabel": "Libérer le reste de la demande « {name} »",
+      "edit": "Modifier",
+      "editLabel": "Modifier la demande « {name} »",
+      "delete": "Supprimer",
+      "deleteLabel": "Supprimer la demande « {name} »"
     },
     "form": {
       "title": "Nouvelle demande d’un client",
@@ -253,7 +259,10 @@
       "agreedPrice": "Prix convenu (unitaire)",
       "hint": "La demande reste « En attente » jusqu’à l’achat du livre.",
       "save": "Enregistrer la demande",
-      "saving": "Enregistrement…"
+      "saving": "Enregistrement…",
+      "editTitle": "Modifier la demande",
+      "editSave": "Enregistrer les modifications",
+      "lockedHint": "Le livre et la quantité sont liés à l’achat déjà enregistré : ils ne sont plus modifiables."
     },
     "purchase": {
       "title": "Enregistrer l’achat",
@@ -275,9 +284,10 @@
       "supplementYes": "Oui, les ajouter",
       "supplementNo": "Non, les garder avec la demande",
       "supplementYesHint": "Ils seront en vente dans « Les livres de commerce ».",
-      "supplementNoHint": "Ils restent liés à cet achat, hors stock normal.",
+      "supplementNoHint": "Ils restent réservés avec la demande ; vous pourrez les libérer plus tard.",
       "confirm": "Confirmer l’achat",
-      "saving": "Enregistrement…"
+      "saving": "Enregistrement…",
+      "supplementYesHintExisting": "Ajoutés au livre « {book} » déjà présent ({stock} en stock)."
     },
     "sale": {
       "client": "Client : {phone}",
@@ -290,7 +300,26 @@
       "messageBought": "Les {n} exemplaires déjà achetés iront dans « Les livres de commerce ».",
       "keep": "Garder",
       "confirm": "Annuler la demande",
-      "cancelling": "Annulation…"
+      "cancelling": "Annulation…",
+      "messageBoughtExisting": "Les {n} exemplaires déjà achetés seront ajoutés au livre « {book} » de « Les livres de commerce »."
+    },
+    "release": {
+      "title": "Libérer le reste",
+      "message": "Le client a reçu {sold} sur {requested} de « {name} ». Déplacer les {n} exemplaires restants vers « Les livres de commerce » ?",
+      "messageExisting": "Ils seront ajoutés au livre « {book} » déjà présent ({stock} en stock) : aucun doublon.",
+      "messageNew": "Aucun livre de ce nom dans « Les livres de commerce » : il y sera créé.",
+      "closeInfo": "La demande sera clôturée (« Terminé »).",
+      "keep": "Garder",
+      "confirm": "Libérer le reste",
+      "releasing": "Déplacement…"
+    },
+    "delete": {
+      "title": "Supprimer la demande",
+      "message": "Supprimer définitivement la demande « {name} » ?",
+      "info": "Les achats et les ventes déjà enregistrés sont conservés : les statistiques ne changent pas.",
+      "keep": "Garder",
+      "confirm": "Supprimer",
+      "deleting": "Suppression…"
     },
     "details": {
       "title": "Détails de la demande",
@@ -319,7 +348,9 @@
       "profit": "Bénéfice réalisé",
       "lastSale": "Dernière vente",
       "noSales": "Aucune vente pour le moment.",
-      "cancelledOn": "Annulée le {date}"
+      "cancelledOn": "Annulée le {date}",
+      "closedOn": "Clôturée le {date}",
+      "released": "Passés dans les livres de commerce"
     },
     "toast": {
       "created": "Demande « {name} » enregistrée.",
@@ -329,7 +360,11 @@
       "sold": "Vente au client enregistrée.",
       "soldDetail": "{q} × « {name} » — {total}",
       "cancelled": "Demande « {name} » annulée.",
-      "cancelledFreed": "{n} exemplaires déplacés vers les livres de commerce."
+      "cancelledFreed": "{n} exemplaires déplacés vers les livres de commerce.",
+      "released": "Reste de « {name} » libéré.",
+      "releasedDetail": "{n} exemplaires ajoutés aux livres de commerce.",
+      "updated": "Demande « {name} » modifiée.",
+      "deleted": "Demande « {name} » supprimée."
     },
     "errors": {
       "bookNameRequired": "Le nom du livre est obligatoire (200 caractères au plus).",
@@ -345,7 +380,9 @@
       "stateChanged": "La demande a changé entre-temps (déjà achetée ou annulée). Rechargez la page.",
       "alreadyDelivered": "Des exemplaires ont déjà été vendus au client : la demande ne peut plus être annulée.",
       "notFound": "Cette demande n’existe plus.",
-      "generic": "Une erreur est survenue. Réessayez."
+      "generic": "Une erreur est survenue. Réessayez.",
+      "nothingToRelease": "Rien à libérer : aucune vente au client, ou plus aucun exemplaire réservé.",
+      "cannotDelete": "Suppression impossible : la demande n’est ni annulée ni terminée, ou des exemplaires sont encore réservés (libérez le reste d’abord)."
     }
   }
 }
