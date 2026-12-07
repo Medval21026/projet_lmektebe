@@ -159,6 +159,89 @@ export type Database = {
         }
         Relationships: []
       }
+      demandes_clients_librairie: {
+        Row: {
+          achat_id: number | null
+          date_achat: string | null
+          date_annulation: string | null
+          date_demande: string
+          id: number
+          livre_id: number | null
+          livre_supplement_id: number | null
+          nom_livre: string
+          prix_achat_unitaire: number | null
+          prix_convenu: number | null
+          quantite_achetee: number | null
+          quantite_demandee: number
+          quantite_reservee: number | null
+          quantite_supplementaire: number | null
+          supplement_ajoute: boolean | null
+          telephone_client: string | null
+          vendeur: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          achat_id?: number | null
+          date_achat?: string | null
+          date_annulation?: string | null
+          date_demande?: string
+          id?: never
+          livre_id?: number | null
+          livre_supplement_id?: number | null
+          nom_livre: string
+          prix_achat_unitaire?: number | null
+          prix_convenu?: number | null
+          quantite_achetee?: number | null
+          quantite_demandee: number
+          quantite_reservee?: number | null
+          quantite_supplementaire?: number | null
+          supplement_ajoute?: boolean | null
+          telephone_client?: string | null
+          vendeur?: string | null
+        }
+        Update: {
+          achat_id?: number | null
+          date_achat?: string | null
+          date_annulation?: string | null
+          date_demande?: string
+          id?: never
+          livre_id?: number | null
+          livre_supplement_id?: number | null
+          nom_livre?: string
+          prix_achat_unitaire?: number | null
+          prix_convenu?: number | null
+          quantite_achetee?: number | null
+          quantite_demandee?: number
+          quantite_reservee?: number | null
+          quantite_supplementaire?: number | null
+          supplement_ajoute?: boolean | null
+          telephone_client?: string | null
+          vendeur?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "demandes_clients_librairie_achat_id_fkey"
+            columns: ["achat_id"]
+            isOneToOne: true
+            referencedRelation: "achats_librairie"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "demandes_clients_librairie_livre_id_fkey"
+            columns: ["livre_id"]
+            isOneToOne: true
+            referencedRelation: "livres_librairie"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "demandes_clients_librairie_livre_supplement_id_fkey"
+            columns: ["livre_supplement_id"]
+            isOneToOne: true
+            referencedRelation: "livres_librairie"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       depots_autres: {
         Row: {
           bibliotheque_id: number
@@ -559,6 +642,7 @@ export type Database = {
           nom: string
           prix_vente: number
           propriete: string | null
+          reserve_client: boolean
           type: Database["public"]["Enums"]["type_livre"]
         }
         ComputedFields: never
@@ -571,6 +655,7 @@ export type Database = {
           nom: string
           prix_vente: number
           propriete?: string | null
+          reserve_client?: boolean
           type: Database["public"]["Enums"]["type_livre"]
         }
         Update: {
@@ -582,6 +667,7 @@ export type Database = {
           nom?: string
           prix_vente?: number
           propriete?: string | null
+          reserve_client?: boolean
           type?: Database["public"]["Enums"]["type_livre"]
         }
         Relationships: [
@@ -834,8 +920,73 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      suivi_demandes_clients_librairie: {
+        Row: {
+          achat_id: number | null
+          date_achat: string | null
+          date_annulation: string | null
+          date_demande: string | null
+          derniere_vente: string | null
+          id: number | null
+          livre_id: number | null
+          livre_supplement_id: number | null
+          montant_vendu: number | null
+          nom_livre: string | null
+          prix_achat_unitaire: number | null
+          prix_convenu: number | null
+          quantite_achetee: number | null
+          quantite_demandee: number | null
+          quantite_reservee: number | null
+          quantite_supplementaire: number | null
+          quantite_vendue: number | null
+          statut: string | null
+          supplement_ajoute: boolean | null
+          telephone_client: string | null
+          vendeur: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "demandes_clients_librairie_achat_id_fkey"
+            columns: ["achat_id"]
+            isOneToOne: true
+            referencedRelation: "achats_librairie"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "demandes_clients_librairie_livre_id_fkey"
+            columns: ["livre_id"]
+            isOneToOne: true
+            referencedRelation: "livres_librairie"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "demandes_clients_librairie_livre_supplement_id_fkey"
+            columns: ["livre_supplement_id"]
+            isOneToOne: true
+            referencedRelation: "livres_librairie"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
+      annuler_demande_client_librairie: {
+        Args: { p_demande_id: number }
+        Returns: undefined
+      }
+      enregistrer_achat_demande_client_librairie: {
+        Args: {
+          p_ajouter_supplement?: boolean
+          p_demande_id: number
+          p_prix_achat: number
+          p_prix_vente?: number
+          p_quantite_achetee: number
+          p_type: Database["public"]["Enums"]["type_livre"]
+          p_vendeur?: string
+        }
+        Returns: number
+      }
       enregistrer_achat_entrepot: {
         Args: { p_date_achat?: string; p_lignes: Json }
         Returns: number
