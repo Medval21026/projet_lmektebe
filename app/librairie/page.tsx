@@ -3,10 +3,9 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { BookCopy, BookOpen, Banknote, Coins, Layers, ShoppingBag, ShoppingCart } from "lucide-react";
 import { sectionMetadata } from "@/components/layout/page-placeholder";
 import { StatCard } from "@/components/livres/stat-card";
-import { LivresAReapprovisionner, RepartitionCategories } from "@/components/livres/statistiques-librairie";
+import { LivresAReapprovisionner, RepartitionTypes } from "@/components/livres/statistiques-librairie";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
 import {
-  listerCategoriesLibrairie,
   listerLivresLibrairie,
   statistiquesLibrairie,
   ventesParLivreLibrairie,
@@ -18,13 +17,13 @@ export const generateMetadata = () => sectionMetadata("bookstore");
 export default async function LibrairiePage() {
   let donnees;
   try {
-    const [livres, categories, ventes] = await Promise.all([listerLivresLibrairie(), listerCategoriesLibrairie(), ventesParLivreLibrairie()]);
-    donnees = { livres, categories, stats: await statistiquesLibrairie(livres, ventes) };
+    const [livres, ventes] = await Promise.all([listerLivresLibrairie(), ventesParLivreLibrairie()]);
+    donnees = { livres, stats: await statistiquesLibrairie(livres, ventes) };
   } catch (e) {
     console.error("Chargement de « Ma librairie » :", e);
     return <ErreurChargement />;
   }
-  const { livres, categories, stats } = donnees;
+  const { livres, stats } = donnees;
 
   const t = await getTranslations("librairie");
   const format = await getFormatter();
@@ -53,7 +52,7 @@ export default async function LibrairiePage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <RepartitionCategories categories={categories} livres={livres} />
+        <RepartitionTypes livres={livres} />
         <LivresAReapprovisionner livres={livres} />
       </div>
     </section>

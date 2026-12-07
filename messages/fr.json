@@ -24,7 +24,7 @@
     "bookstore": "Livres, achats, ventes et stock propres à ma librairie.",
     "otherLibraries": "Livres confiés par d'autres bibliothèques : dépôts, ventes, commissions et règlements.",
     "movements": "Historique des entrées, sorties et ajustements de stock des trois espaces.",
-    "myBooks": "Mes livres classés par catégorie."
+    "myBooks": "Mes livres, classés par type."
   },
   "common": {
     "comingSoon": "Contenu à venir",
@@ -55,17 +55,17 @@
       "stockValueHint": "au prix de vente",
       "sold": "Exemplaires vendus",
       "soldHint": "{count, plural, =0 {aucune vente enregistrée} one {en {n} vente} other {en {n} ventes}}",
-      "soldHintCategory": "depuis le début",
       "revenue": "Chiffre d’affaires",
       "revenueHint": "total des ventes",
-      "booksHintCategory": "dans cette catégorie"
+      "soldHintSince": "depuis le début",
+      "booksHintType": "de type {type}"
     },
     "dashboard": {
       "intro": "Les chiffres importants de ma librairie.",
       "openBooks": "Voir mes livres",
-      "byCategory": "Livres par catégorie",
-      "byCategoryHint": "Nombre de livres dans chaque catégorie",
-      "categoryRow": "{name} — livres : {books} · exemplaires : {copies}",
+      "byType": "Livres par type",
+      "byTypeHint": "Nombre de livres de chaque type",
+      "typeRow": "{name} — livres : {books} · exemplaires : {copies}",
       "watch": "À réapprovisionner",
       "watchHint": "Livres en rupture ou avec {threshold} exemplaires ou moins",
       "outOfStock": "Rupture",
@@ -77,18 +77,13 @@
     },
     "books": {
       "title": "Mes livres",
-      "intro": "Choisissez une catégorie pour voir ses livres.",
-      "categoriesLabel": "Catégories",
-      "booksCount": "{count, plural, =0 {Aucun livre} one {{n} livre} other {{n} livres}}",
-      "copiesCount": "{count, plural, =0 {aucun exemplaire} one {{n} exemplaire} other {{n} exemplaires}}"
-    },
-    "category": {
-      "back": "Mes livres",
-      "statsLabel": "Statistiques de la catégorie",
+      "intro": "Tous les livres de ma librairie, classés par type.",
+      "statsLabel": "Statistiques des livres",
       "filterLabel": "Filtrer par type",
       "all": "Tous",
-      "empty": "Aucun livre dans cette catégorie.",
-      "emptyFiltered": "Aucun livre de ce type dans cette catégorie."
+      "empty": "Aucun livre pour le moment. Ajoutez votre premier livre.",
+      "emptyFiltered": "Aucun livre de ce type.",
+      "copiesCount": "{count, plural, =0 {aucun exemplaire} one {{n} exemplaire} other {{n} exemplaires}}"
     },
     "empty": {
       "title": "Aucun livre pour le moment",
@@ -97,6 +92,7 @@
     "card": {
       "stock": "Quantité",
       "price": "Prix de vente",
+      "type": "Type",
       "edition": "Édition",
       "edit": "Modifier « {name} »",
       "delete": "Supprimer « {name} »",
@@ -114,9 +110,7 @@
       "addTitle": "Ajouter un livre",
       "editTitle": "Modifier le livre",
       "name": "Nom du livre",
-      "category": "Catégorie",
-      "categoryHint": "Tapez pour rechercher ; si la catégorie n’existe pas, ajoutez-la.",
-      "type": "Type",
+      "type": "Type de livre",
       "typePlaceholder": "Choisir…",
       "edition": "Édition du livre",
       "optional": "facultatif",
@@ -129,18 +123,7 @@
       "save": "Enregistrer",
       "saving": "Enregistrement…",
       "chooseFile": "Choisir une image",
-      "noFile": "Aucune image sélectionnée",
-      "categorySearch": "Rechercher une catégorie…",
-      "noResults": "Aucune catégorie trouvée",
-      "addCategory": "Ajouter « {name} »",
-      "newCategory": "Nouvelle catégorie",
-      "nameAr": "Nom en arabe",
-      "nameFr": "Nom en français",
-      "createCategory": "Ajouter la catégorie",
-      "creatingCategory": "Ajout…",
-      "cancelCategory": "Annuler",
-      "existingSelected": "Cette catégorie existe déjà : elle a été sélectionnée.",
-      "categoryCreated": "Catégorie ajoutée et sélectionnée."
+      "noFile": "Aucune image sélectionnée"
     },
     "quantity": {
       "title": "Ajuster la quantité",
@@ -190,7 +173,6 @@
     },
     "errors": {
       "nameRequired": "Le nom du livre est obligatoire.",
-      "categoryRequired": "La catégorie est obligatoire.",
       "typeInvalid": "Choisissez un type valide.",
       "editionTooLong": "L’édition ne doit pas dépasser 200 caractères.",
       "priceInvalid": "Saisissez un prix valide (0 ou plus).",
@@ -200,7 +182,6 @@
       "notFound": "Ce livre n’existe plus.",
       "generic": "Une erreur est survenue. Veuillez réessayer.",
       "load": "Impossible de charger les livres. Vérifiez la connexion à la base de données.",
-      "categoryNamesRequired": "Les noms arabe et français de la catégorie sont obligatoires.",
       "quantityInvalid": "Saisissez un nombre entier (0 ou plus).",
       "stockChanged": "La quantité a été modifiée entre-temps : la valeur actuelle a été mise à jour, vérifiez votre saisie.",
       "saleQuantityInvalid": "Saisissez une quantité entière d’au moins 1.",

@@ -11,13 +11,11 @@ import {
   IMAGE_TAILLE_MAX,
   IMAGE_TYPES_ACCEPTES,
   TYPES_LIVRE,
-  type Categorie,
   type CleErreur,
   type EtatAction,
   type Livre,
+  type TypeLivre,
 } from "@/lib/livres/types";
-import type { ResultatCategorie } from "@/app/librairie/actions";
-import { CategorieCombobox } from "./categorie-combobox";
 
 export type ActionFormulaire = (etat: EtatAction, form: FormData) => Promise<EtatAction>;
 
@@ -25,18 +23,15 @@ type LivreFormModalProps = {
   show: boolean;
   /** Livre à modifier ; absent = ajout. */
   livre?: Livre;
-  /** Catégorie présélectionnée pour un nouveau livre */
-  categorieParDefaut?: number;
-  /** Catégories de l'espace concerné uniquement */
-  categories: Categorie[];
+  /** Type présélectionné pour un nouveau livre (filtre actif de la page) */
+  typeParDefaut?: TypeLivre;
   action: ActionFormulaire;
-  creerCategorie: (nomAr: string, nomFr: string) => Promise<ResultatCategorie>;
   onHide: () => void;
   onSuccess: (nom: string) => void;
 };
 
 /** Modale Bootstrap d'ajout / de modification d'un livre. */
-export function LivreFormModal({ show, livre, categorieParDefaut, categories, action, creerCategorie, onHide, onSuccess }: LivreFormModalProps) {
+export function LivreFormModal({ show, livre, typeParDefaut, action, onHide, onSuccess }: LivreFormModalProps) {
   const t = useTranslations();
   const [etat, soumettre, enCours] = useActionState(action, ETAT_INITIAL);
   const [apercu, setApercu] = useState<string | null>(livre?.imageUrl ?? null);
@@ -104,37 +99,10 @@ export function LivreFormModal({ show, livre, categorieParDefaut, categories, ac
             {erreurChamp("nom") && <div className="invalid-feedback">{erreurChamp("nom")}</div>}
           </div>
 
-          <div>
-            <label htmlFor={champ("categorie")} className="form-label">{t("librairie.form.category")}</label>
-            <CategorieCombobox
-              id={champ("categorie")}
-              name="categorieId"
-              categories={categories}
-              defaultValue={livre?.categorie.id ?? categorieParDefaut}
-              invalid={!!erreurs.categorie}
-              describedBy={champ("categorie-aide")}
-              creerCategorie={creerCategorie}
-            />
-            {erreurChamp("categorie")
-              ? <div id={champ("categorie-aide")} className="mt-1 text-sm text-[#c2413a]">{erreurChamp("categorie")}</div>
-              : <div id={champ("categorie-aide")} className="form-text">{t("librairie.form.categoryHint")}</div>}
-          </div>
-
-          <div>
-            <label htmlFor={champ("edition")} className="form-label">
-              {t("librairie.form.edition")} <span className="text-page-muted">({t("librairie.form.optional")})</span>
-            </label>
-            {/* dir="auto" : le texte saisi (arabe ou français) garde son propre sens d'écriture */}
-            <input id={champ("edition")} name="edition" maxLength={EDITION_LONGUEUR_MAX} defaultValue={livre?.edition ?? ""} dir="auto"
-              autoComplete="off" placeholder={t("librairie.form.editionPlaceholder")}
-              className={`form-control ${erreurs.edition ? "is-invalid" : ""}`} />
-            {erreurChamp("edition") && <div className="invalid-feedback">{erreurChamp("edition")}</div>}
-          </div>
-
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor={champ("type")} className="form-label">{t("librairie.form.type")}</label>
-              <select id={champ("type")} name="type" required defaultValue={livre?.type ?? ""}
+              <select id={champ("type")} name="type" required defaultValue={livre?.type ?? typeParDefaut ?? ""}
                 className={`form-select ${erreurs.type ? "is-invalid" : ""}`}>
                 <option value="" disabled>{t("librairie.form.typePlaceholder")}</option>
                 {TYPES_LIVRE.map((type) => <option key={type} value={type}>{t(`common.bookTypes.${type}`)}</option>)}
@@ -149,6 +117,17 @@ export function LivreFormModal({ show, livre, categorieParDefaut, categories, ac
                 defaultValue={livre?.prixVente} className={`form-control ${erreurs.prixVente ? "is-invalid" : ""}`} />
               {erreurChamp("prixVente") && <div className="invalid-feedback">{erreurChamp("prixVente")}</div>}
             </div>
+          </div>
+
+          <div>
+            <label htmlFor={champ("edition")} className="form-label">
+              {t("librairie.form.edition")} <span className="text-page-muted">({t("librairie.form.optional")})</span>
+            </label>
+            {/* dir="auto" : le texte saisi (arabe ou français) garde son propre sens d'écriture */}
+            <input id={champ("edition")} name="edition" maxLength={EDITION_LONGUEUR_MAX} defaultValue={livre?.edition ?? ""} dir="auto"
+              autoComplete="off" placeholder={t("librairie.form.editionPlaceholder")}
+              className={`form-control ${erreurs.edition ? "is-invalid" : ""}`} />
+            {erreurChamp("edition") && <div className="invalid-feedback">{erreurChamp("edition")}</div>}
           </div>
 
           <div>

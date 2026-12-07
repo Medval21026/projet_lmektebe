@@ -1,7 +1,7 @@
 import "server-only";
 import { supabaseServer, urlPubliqueImage } from "@/lib/supabase/server";
 import { calculerStatistiques } from "./statistiques";
-import type { Categorie, Livre, StatistiquesEspace, TypeLivre, VentesLivre } from "./types";
+import type { Livre, StatistiquesEspace, TypeLivre, VentesLivre } from "./types";
 
 /*
  * Requêtes de l'espace « Ma librairie ».
@@ -9,14 +9,13 @@ import type { Categorie, Livre, StatistiquesEspace, TypeLivre, VentesLivre } fro
  * l'entrepôt ou des bibliothèques des autres ne peut s'y mélanger.
  */
 
-type FiltreLivres = { categorieId?: number; type?: TypeLivre };
+type FiltreLivres = { type?: TypeLivre };
 
 export async function listerLivresLibrairie(filtre: FiltreLivres = {}): Promise<Livre[]> {
   let requete = supabaseServer()
     .from("livres_librairie")
-    .select("id, nom, type, edition, prix_vente, image_url, categorie:categories_librairie!inner(id, nom_ar, nom_fr), stock:stocks_librairie(quantite)")
+    .select("id, nom, type, edition, prix_vente, image_url, stock:stocks_librairie(quantite)")
     .order("created_at", { ascending: false });
-  if (filtre.categorieId !== undefined) requete = requete.eq("categorie_id", filtre.categorieId);
   if (filtre.type !== undefined) requete = requete.eq("type", filtre.type);
   const { data, error } = await requete;
   if (error) throw error;
@@ -28,7 +27,6 @@ export async function listerLivresLibrairie(filtre: FiltreLivres = {}): Promise<
     edition: l.edition,
     prixVente: Number(l.prix_vente),
     imageUrl: urlPubliqueImage(l.image_url),
-    categorie: { id: l.categorie.id, nomAr: l.categorie.nom_ar, nomFr: l.categorie.nom_fr },
     stock: l.stock?.quantite ?? 0,
   }));
 }
@@ -59,9 +57,3 @@ export async function statistiquesLibrairie(livres: Livre[], ventes: Map<number,
   return { ...calculerStatistiques(livres, ventes), nombreAchats: achats.count ?? 0, nombreVentes: ventesEnregistrees.count ?? 0 };
 }
 
-/** Catégories de « Ma librairie » uniquement (table categories_librairie). */
-export async function listerCategoriesLibrairie(): Promise<Categorie[]> {
-  const { data, error } = await supabaseServer().from("categories_librairie").select("id, nom_ar, nom_fr").order("id");
-  if (error) throw error;
-  return data.map((c) => ({ id: c.id, nomAr: c.nom_ar, nomFr: c.nom_fr }));
-}

@@ -1,8 +1,7 @@
 "use client";
 
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { BookOpen, BookMarked, Layers, PackagePlus, Pencil, ShoppingCart, Tag, Trash2 } from "lucide-react";
-import { nomCategorie } from "@/lib/livres/categories";
 import { SEUIL_STOCK_FAIBLE, type Livre } from "@/lib/livres/types";
 
 type LivreCardProps = {
@@ -21,7 +20,6 @@ type LivreCardProps = {
 export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCardProps) {
   const t = useTranslations();
   const format = useFormatter();
-  const locale = useLocale();
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
 
   const etat = livre.stock === 0 ? "rupture" : livre.stock <= SEUIL_STOCK_FAIBLE ? "faible" : "disponible";
@@ -49,7 +47,6 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
               <Pencil className="size-3.5" aria-hidden="true" />
             </button>
           </div>
-          <p className="m-0 mt-0.5 truncate text-sm text-page-muted">{nomCategorie(livre.categorie, locale)}</p>
           {livre.edition && (
             <p className="m-0 mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-page-muted" title={livre.edition} data-edition>
               <BookMarked className="size-3.5 shrink-0" aria-hidden="true" />
@@ -57,7 +54,9 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
               <bdi className="truncate">{livre.edition}</bdi>
             </p>
           )}
-          <span className="mt-1.5 self-start rounded-full bg-[#e8f5ee] px-2 py-0.5 text-[11px] font-medium text-[#1d6b43]">
+          {/* Type de livre : seul classement (petit / moyen / grand) */}
+          <span className="mt-1.5 self-start rounded-full bg-[#e8f5ee] px-2 py-0.5 text-xs font-medium text-[#1d6b43]" data-type={livre.type}>
+            <span className="sr-only">{t("librairie.card.type")} : </span>
             {t(`common.bookTypes.${livre.type}`)}
           </span>
 

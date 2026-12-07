@@ -3,14 +3,11 @@ import type { Database } from "@/lib/supabase/database.types";
 export type TypeLivre = Database["public"]["Enums"]["type_livre"];
 export const TYPES_LIVRE: readonly TypeLivre[] = ["petit", "moyen", "grand"];
 
-/** Catégorie d'un espace (chaque espace a sa propre table de catégories). */
-export type Categorie = { id: number; nomAr: string | null; nomFr: string | null };
-
 /** Livre tel qu'affiché dans l'interface (données prêtes pour le client). */
 export type Livre = {
   id: number;
   nom: string;
-  categorie: Categorie;
+  /** Type de livre (petit / moyen / grand) : seul classement d'un livre */
   type: TypeLivre;
   /** Édition (الطبعة), texte libre facultatif */
   edition: string | null;
@@ -44,8 +41,6 @@ export const SEUIL_STOCK_FAIBLE = 5;
 /** Clés de messages d'erreur (traduites dans messages/*.json, librairie.errors.*). */
 export type CleErreur =
   | "nameRequired"
-  | "categoryRequired"
-  | "categoryNamesRequired"
   | "typeInvalid"
   | "editionTooLong"
   | "priceInvalid"
@@ -60,7 +55,7 @@ export type CleErreur =
   | "notFound"
   | "generic";
 
-export type ChampFormulaire = "nom" | "categorie" | "type" | "edition" | "prixVente" | "image";
+export type ChampFormulaire = "nom" | "type" | "edition" | "prixVente" | "image";
 
 /** Longueur maximale de l'édition (même limite que la contrainte SQL). */
 export const EDITION_LONGUEUR_MAX = 200;

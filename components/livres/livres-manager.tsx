@@ -6,13 +6,12 @@ import Toast from "react-bootstrap/Toast";
 import { BookOpen, Check, Plus, X } from "lucide-react";
 import {
   ajusterQuantiteLibrairie,
-  creerCategorieLibrairie,
   creerLivreLibrairie,
   modifierLivreLibrairie,
   supprimerLivreLibrairie,
   vendreLivreLibrairie,
 } from "@/app/librairie/actions";
-import type { Categorie, Livre } from "@/lib/livres/types";
+import type { Livre, TypeLivre } from "@/lib/livres/types";
 import { ConfirmDeleteModal } from "./confirm-delete-modal";
 import { LivreCard } from "./livre-card";
 import { LivreFormModal } from "./livre-form-modal";
@@ -28,12 +27,11 @@ type Notification = { id: number; titre: Message; detail?: Message };
 type LivresManagerProps = {
   /** Titre (et retour) de la page, à côté du bouton « Ajouter un livre » */
   entete: ReactNode;
-  /** Contenu entre l'en-tête et les livres (statistiques, filtres, catégories…) */
+  /** Contenu entre l'en-tête et les livres (statistiques, filtre par type…) */
   children?: ReactNode;
-  categories: Categorie[];
-  /** Catégorie présélectionnée à l'ajout (page d'une catégorie) */
-  categorieParDefaut?: number;
-  /** Livres à afficher en cartes ; absent = pas de grille (page des catégories) */
+  /** Type présélectionné à l'ajout (filtre actif) */
+  typeParDefaut?: TypeLivre;
+  /** Livres à afficher en cartes */
   livres?: Livre[];
   /** Message si `livres` est vide */
   messageVide?: string;
@@ -43,7 +41,7 @@ type LivresManagerProps = {
  * Gestion des livres de « Ma librairie » : bouton d'ajout, cartes et modales
  * (ajout / modification, suppression, quantité) + notifications.
  */
-export function LivresManager({ entete, children, categories, categorieParDefaut, livres, messageVide }: LivresManagerProps) {
+export function LivresManager({ entete, children, typeParDefaut, livres, messageVide }: LivresManagerProps) {
   const t = useTranslations();
   const format = useFormatter();
   const [formulaire, setFormulaire] = useState<Formulaire | null>(null);
@@ -96,9 +94,7 @@ export function LivresManager({ entete, children, categories, categorieParDefaut
           key={ouvertures}
           show
           livre={formulaire.mode === "modification" ? formulaire.livre : undefined}
-          categorieParDefaut={categorieParDefaut}
-          categories={categories}
-          creerCategorie={creerCategorieLibrairie}
+          typeParDefaut={typeParDefaut}
           action={formulaire.mode === "modification" ? modifierLivreLibrairie.bind(null, formulaire.livre.id) : creerLivreLibrairie}
           onHide={() => setFormulaire(null)}
           onSuccess={(nom) => {

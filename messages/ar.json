@@ -24,7 +24,7 @@
     "bookstore": "كتب مكتبتي ومشترياتها ومبيعاتها ومخزونها.",
     "otherLibraries": "الكتب التي أودعتها مكتبات أخرى: الإيداعات والمبيعات والعمولات والتسديدات.",
     "movements": "سجل حركات الدخول والخروج وتعديلات المخزون في الفضاءات الثلاثة.",
-    "myBooks": "كتبي مرتبة حسب التصنيف."
+    "myBooks": "كتبي، مصنفة حسب النوع."
   },
   "common": {
     "comingSoon": "المحتوى قيد الإعداد",
@@ -55,17 +55,17 @@
       "stockValueHint": "بسعر البيع",
       "sold": "النسخ المباعة",
       "soldHint": "{count, plural, =0 {لا مبيعات مسجلة} one {في عملية بيع واحدة} two {في عمليتي بيع} few {في {n} عمليات بيع} many {في {n} عملية بيع} other {في {n} عملية بيع}}",
-      "soldHintCategory": "منذ البداية",
       "revenue": "رقم المبيعات",
       "revenueHint": "مجموع المبيعات",
-      "booksHintCategory": "في هذا التصنيف"
+      "soldHintSince": "منذ البداية",
+      "booksHintType": "من نوع {type}"
     },
     "dashboard": {
       "intro": "أهم أرقام مكتبتي.",
       "openBooks": "عرض كتبي",
-      "byCategory": "الكتب حسب التصنيف",
-      "byCategoryHint": "عدد الكتب في كل تصنيف",
-      "categoryRow": "{name} — الكتب: {books} · النسخ: {copies}",
+      "byType": "الكتب حسب النوع",
+      "byTypeHint": "عدد الكتب من كل نوع",
+      "typeRow": "{name} — الكتب: {books} · النسخ: {copies}",
       "watch": "بحاجة إلى تموين",
       "watchHint": "كتب نفدت أو بقي منها {threshold} نسخ أو أقل",
       "outOfStock": "نفد",
@@ -77,18 +77,13 @@
     },
     "books": {
       "title": "كتبي",
-      "intro": "اختر تصنيفًا لعرض كتبه.",
-      "categoriesLabel": "التصنيفات",
-      "booksCount": "{count, plural, =0 {لا كتب} one {كتاب واحد} two {كتابان} few {{n} كتب} many {{n} كتابًا} other {{n} كتاب}}",
-      "copiesCount": "{count, plural, =0 {لا نسخ} one {نسخة واحدة} two {نسختان} few {{n} نسخ} many {{n} نسخة} other {{n} نسخة}}"
-    },
-    "category": {
-      "back": "كتبي",
-      "statsLabel": "إحصائيات التصنيف",
+      "intro": "كل كتب مكتبتي، مصنفة حسب النوع.",
+      "statsLabel": "إحصائيات الكتب",
       "filterLabel": "تصفية حسب النوع",
       "all": "الكل",
-      "empty": "لا توجد كتب في هذا التصنيف.",
-      "emptyFiltered": "لا توجد كتب من هذا النوع في هذا التصنيف."
+      "empty": "لا توجد كتب حاليًا. أضف كتابك الأول.",
+      "emptyFiltered": "لا توجد كتب من هذا النوع.",
+      "copiesCount": "{count, plural, =0 {لا نسخ} one {نسخة واحدة} two {نسختان} few {{n} نسخ} many {{n} نسخة} other {{n} نسخة}}"
     },
     "empty": {
       "title": "لا توجد كتب حتى الآن",
@@ -97,6 +92,7 @@
     "card": {
       "stock": "الكمية",
       "price": "سعر البيع",
+      "type": "النوع",
       "edition": "الطبعة",
       "edit": "تعديل «{name}»",
       "delete": "حذف «{name}»",
@@ -114,9 +110,7 @@
       "addTitle": "إضافة كتاب",
       "editTitle": "تعديل الكتاب",
       "name": "اسم الكتاب",
-      "category": "التصنيف",
-      "categoryHint": "اكتب للبحث؛ وإذا لم يكن التصنيف موجودًا فأضِفه.",
-      "type": "النوع",
+      "type": "نوع الكتاب",
       "typePlaceholder": "اختر…",
       "edition": "الطبعة",
       "optional": "اختياري",
@@ -129,18 +123,7 @@
       "save": "حفظ",
       "saving": "جارٍ الحفظ…",
       "chooseFile": "اختيار صورة",
-      "noFile": "لم يتم اختيار أي صورة",
-      "categorySearch": "ابحث عن تصنيف…",
-      "noResults": "لا يوجد تصنيف مطابق",
-      "addCategory": "إضافة «{name}»",
-      "newCategory": "تصنيف جديد",
-      "nameAr": "الاسم بالعربية",
-      "nameFr": "الاسم بالفرنسية",
-      "createCategory": "إضافة التصنيف",
-      "creatingCategory": "جارٍ الإضافة…",
-      "cancelCategory": "إلغاء",
-      "existingSelected": "هذا التصنيف موجود مسبقًا وقد تم اختياره.",
-      "categoryCreated": "تمت إضافة التصنيف واختياره."
+      "noFile": "لم يتم اختيار أي صورة"
     },
     "quantity": {
       "title": "تعديل الكمية",
@@ -190,7 +173,6 @@
     },
     "errors": {
       "nameRequired": "اسم الكتاب مطلوب.",
-      "categoryRequired": "التصنيف مطلوب.",
       "typeInvalid": "اختر نوعًا صالحًا.",
       "editionTooLong": "يجب ألا تتجاوز الطبعة 200 حرف.",
       "priceInvalid": "أدخل سعرًا صالحًا (0 أو أكثر).",
@@ -200,7 +182,6 @@
       "notFound": "هذا الكتاب لم يعد موجودًا.",
       "generic": "حدث خطأ. يرجى المحاولة مرة أخرى.",
       "load": "تعذر تحميل الكتب. تحقق من الاتصال بقاعدة البيانات.",
-      "categoryNamesRequired": "الاسمان العربي والفرنسي للتصنيف مطلوبان.",
       "quantityInvalid": "أدخل عددًا صحيحًا (0 أو أكثر).",
       "stockChanged": "تغيّرت الكمية في الأثناء: تم تحديث القيمة الحالية، تحقق من إدخالك.",
       "saleQuantityInvalid": "أدخل كمية صحيحة لا تقل عن 1.",

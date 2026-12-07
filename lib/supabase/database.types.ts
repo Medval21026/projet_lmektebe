@@ -451,7 +451,7 @@ export type Database = {
       livres_autres: {
         Row: {
           bibliotheque_id: number
-          categorie_id: number
+          categorie_id: number | null
           created_at: string
           edition: string | null
           id: number
@@ -463,7 +463,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           bibliotheque_id: number
-          categorie_id: number
+          categorie_id?: number | null
           created_at?: string
           edition?: string | null
           id?: never
@@ -474,7 +474,7 @@ export type Database = {
         }
         Update: {
           bibliotheque_id?: number
-          categorie_id?: number
+          categorie_id?: number | null
           created_at?: string
           edition?: string | null
           id?: never
@@ -509,7 +509,7 @@ export type Database = {
       }
       livres_entrepot: {
         Row: {
-          categorie_id: number
+          categorie_id: number | null
           created_at: string
           edition: string | null
           id: number
@@ -520,7 +520,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          categorie_id: number
+          categorie_id?: number | null
           created_at?: string
           edition?: string | null
           id?: never
@@ -530,7 +530,7 @@ export type Database = {
           type: Database["public"]["Enums"]["type_livre"]
         }
         Update: {
-          categorie_id?: number
+          categorie_id?: number | null
           created_at?: string
           edition?: string | null
           id?: never
@@ -551,7 +551,7 @@ export type Database = {
       }
       livres_librairie: {
         Row: {
-          categorie_id: number
+          categorie_id: number | null
           created_at: string
           edition: string | null
           id: number
@@ -562,7 +562,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          categorie_id: number
+          categorie_id?: number | null
           created_at?: string
           edition?: string | null
           id?: never
@@ -572,7 +572,7 @@ export type Database = {
           type: Database["public"]["Enums"]["type_livre"]
         }
         Update: {
-          categorie_id?: number
+          categorie_id?: number | null
           created_at?: string
           edition?: string | null
           id?: never

@@ -14,9 +14,7 @@ import {
   type CleErreur,
   type EtatAction,
   type TypeLivre,
-  type Categorie,
 } from "@/lib/livres/types";
-import { normaliserNom, trouverCategorie } from "@/lib/livres/categories";
 
 /*
  * Server Actions de l'espace « Ma librairie » (tables *_librairie uniquement).
@@ -24,14 +22,13 @@ import { normaliserNom, trouverCategorie } from "@/lib/livres/categories";
  */
 
 const DOSSIER_IMAGES = "librairie";
-/** Pages de l'espace à rafraîchir après une modification (statistiques, catégories, livres). */
+/** Pages de l'espace à rafraîchir après une modification (statistiques, livres). */
 function rafraichirPages() {
   revalidatePath("/librairie");
   revalidatePath("/librairie/livres");
-  revalidatePath("/librairie/livres/[categorieId]", "page");
 }
 
-type DonneesLivre = { nom: string; categorieId: number; type: TypeLivre; edition: string | null; prixVente: number; image: File | null };
+type DonneesLivre = { nom: string; type: TypeLivre; edition: string | null; prixVente: number; image: File | null };
 
 function erreur(erreurGlobale?: CleErreur, champs?: Partial<Record<ChampFormulaire, CleErreur>>): EtatAction {
   return { statut: "erreur", erreur: erreurGlobale, champs, jeton: Date.now() };
@@ -41,7 +38,6 @@ function erreur(erreurGlobale?: CleErreur, champs?: Partial<Record<ChampFormulai
 function lireFormulaire(form: FormData): { donnees?: DonneesLivre; champs?: Partial<Record<ChampFormulaire, CleErreur>> } {
   const champs: Partial<Record<ChampFormulaire, CleErreur>> = {};
   const nom = String(form.get("nom") ?? "").trim();
-  const categorieId = Number(form.get("categorieId"));
   const type = String(form.get("type") ?? "");
   // Facultative : vide = null ; espaces multiples réduits
   const edition = String(form.get("edition") ?? "").replace(/\s+/g, " ").trim() || null;
@@ -51,7 +47,6 @@ function lireFormulaire(form: FormData): { donnees?: DonneesLivre; champs?: Part
   const image = fichier instanceof File && fichier.size > 0 ? fichier : null;
 
   if (!nom) champs.nom = "nameRequired";
-  if (!Number.isInteger(categorieId) || categorieId <= 0) champs.categorie = "categoryRequired";
   if (!TYPES_LIVRE.includes(type as TypeLivre)) champs.type = "typeInvalid";
   if (edition && edition.length > EDITION_LONGUEUR_MAX) champs.edition = "editionTooLong";
   if (prixBrut === "" || !Number.isFinite(prixVente) || prixVente < 0 || prixVente > 9_999_999_999) champs.prixVente = "priceInvalid";
@@ -59,59 +54,7 @@ function lireFormulaire(form: FormData): { donnees?: DonneesLivre; champs?: Part
   else if (image && image.size > IMAGE_TAILLE_MAX) champs.image = "imageSize";
 
   if (Object.keys(champs).length) return { champs };
-  return { donnees: { nom, categorieId, type: type as TypeLivre, edition, prixVente: Math.round(prixVente * 100) / 100, image } };
-}
-
-/** Vérifie que la catégorie appartient bien à l'espace « Ma librairie ». */
-async function categorieExiste(id: number): Promise<boolean> {
-  const { data, error } = await supabaseServer().from("categories_librairie").select("id").eq("id", id).maybeSingle();
-  if (error) throw error;
-  return data !== null;
-}
-
-async function lireCategories(): Promise<Categorie[]> {
-  const { data, error } = await supabaseServer().from("categories_librairie").select("id, nom_ar, nom_fr");
-  if (error) throw error;
-  return data.map((c) => ({ id: c.id, nomAr: c.nom_ar, nomFr: c.nom_fr }));
-}
-
-export type ResultatCategorie =
-  | { statut: "succes"; categorie: Categorie; existait: boolean }
-  | { statut: "erreur"; erreur: CleErreur };
-
-/**
- * Crée une catégorie dans « Ma librairie » (noms arabe ET français requis).
- * Si l'un des noms existe déjà (casse, espaces, accents et tashkil ignorés),
- * la catégorie existante est renvoyée au lieu de créer un doublon.
- */
-export async function creerCategorieLibrairie(nomArBrut: string, nomFrBrut: string): Promise<ResultatCategorie> {
-  const nomAr = normaliserNom(String(nomArBrut ?? "")).slice(0, 100);
-  const nomFr = normaliserNom(String(nomFrBrut ?? "")).slice(0, 100);
-  if (!nomAr || !nomFr) return { statut: "erreur", erreur: "categoryNamesRequired" };
-
-  try {
-    const existante = trouverCategorie(await lireCategories(), nomAr, nomFr);
-    if (existante) return { statut: "succes", categorie: existante, existait: true };
-
-    const { data, error } = await supabaseServer()
-      .from("categories_librairie")
-      .insert({ nom_ar: nomAr, nom_fr: nomFr })
-      .select("id, nom_ar, nom_fr")
-      .single();
-    if (error) {
-      if (error.code === "23505") {
-        // créée au même moment par un autre utilisateur
-        const creeEntreTemps = trouverCategorie(await lireCategories(), nomAr, nomFr);
-        if (creeEntreTemps) return { statut: "succes", categorie: creeEntreTemps, existait: true };
-      }
-      throw error;
-    }
-    rafraichirPages();
-    return { statut: "succes", categorie: { id: data.id, nomAr: data.nom_ar, nomFr: data.nom_fr }, existait: false };
-  } catch (e) {
-    console.error("creerCategorieLibrairie :", e);
-    return { statut: "erreur", erreur: "generic" };
-  }
+  return { donnees: { nom, type: type as TypeLivre, edition, prixVente: Math.round(prixVente * 100) / 100, image } };
 }
 
 async function envoyerImage(image: File): Promise<string> {
@@ -136,11 +79,9 @@ export async function creerLivreLibrairie(_etat: EtatAction, form: FormData): Pr
 
   let cheminImage: string | null = null;
   try {
-    if (!(await categorieExiste(donnees.categorieId))) return erreur(undefined, { categorie: "categoryRequired" });
     if (donnees.image) cheminImage = await envoyerImage(donnees.image);
     const { error } = await supabaseServer().from("livres_librairie").insert({
       nom: donnees.nom,
-      categorie_id: donnees.categorieId,
       type: donnees.type,
       edition: donnees.edition,
       prix_vente: donnees.prixVente,
@@ -168,13 +109,11 @@ export async function modifierLivreLibrairie(id: number, _etat: EtatAction, form
 
   let nouvelleImage: string | null = null;
   try {
-    if (!(await categorieExiste(donnees.categorieId))) return erreur(undefined, { categorie: "categoryRequired" });
     if (donnees.image) nouvelleImage = await envoyerImage(donnees.image);
     const { error } = await db
       .from("livres_librairie")
       .update({
         nom: donnees.nom,
-        categorie_id: donnees.categorieId,
         type: donnees.type,
         edition: donnees.edition,
         prix_vente: donnees.prixVente,

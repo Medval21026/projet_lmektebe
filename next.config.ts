@@ -5,6 +5,10 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  // Les anciennes pages par catégorie n'existent plus (classement par type uniquement)
+  async redirects() {
+    return [{ source: "/librairie/livres/:categorieId", destination: "/librairie/livres", permanent: false }];
+  },
   experimental: {
     // Images de couverture jusqu’à 10 Mo (+ champs du formulaire)
     serverActions: { bodySizeLimit: "11mb" },
