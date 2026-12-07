@@ -15,7 +15,7 @@ export function LanguageSwitcher() {
       role="group"
       aria-label={t("label")}
       aria-busy={pending}
-      className="flex shrink-0 items-center rounded-lg border border-shell-border p-0.5"
+      className="flex shrink-0 items-center rounded-lg border border-header-border bg-header p-0.5"
     >
       {localeSwitcherOrder.map((locale) => {
         const active = locale === current;
@@ -32,8 +32,8 @@ export function LanguageSwitcher() {
             }}
             className={[
               "rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-150",
-              "focus-visible:outline-2 focus-visible:outline-shell-accent disabled:cursor-wait",
-              active ? "bg-shell-active text-shell-fg" : "text-shell-muted hover:bg-shell-hover hover:text-shell-fg",
+              "focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-wait",
+              active ? "bg-sidebar text-sidebar-fg" : "text-header-muted hover:bg-header-hover hover:text-header-fg",
             ].join(" ")}
           >
             <span className="sm:hidden">{localeNames[locale].short}</span>

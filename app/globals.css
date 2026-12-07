@@ -2,32 +2,59 @@
 
 /* ------------------------------------------------------------------
    Variables de couleur centralisées
-   « shell » = Header + Sidebar (noir à 65 % d'opacité, flou léger)
+   Palette : sidebar bleu nuit, header blanc, accent vert.
    ------------------------------------------------------------------ */
 :root {
-  --shell-bg: rgb(0 0 0 / 0.65); /* #000000A6 */
-  --shell-blur: 14px;
-  --shell-border: rgb(255 255 255 / 0.1);
-  --shell-fg: #ffffff;
-  --shell-fg-muted: rgb(255 255 255 / 0.78);
-  --shell-fg-subtle: rgb(255 255 255 / 0.72); /* contraste >= 4,5:1 sur le fond composite */
-  --shell-hover-bg: rgb(255 255 255 / 0.08);
-  --shell-active-bg: rgb(255 255 255 / 0.16);
-  --shell-accent: #6ee7b7;
+  /* Sidebar */
+  --sidebar-bg: #161e2c;
+  --sidebar-border: rgb(255 255 255 / 0.06);
+  --sidebar-fg: #ffffff;
+  --sidebar-muted: #aab4c5; /* rubriques inactives (texte + icônes) */
+  --sidebar-subtle: #8792a5; /* textes secondaires, contraste >= 4,5:1 */
+  --sidebar-hover-bg: rgb(255 255 255 / 0.05);
+  --sidebar-active-bg: #183032;
+  --accent: #45a468; /* barre de la rubrique active */
+  --brand-logo: #22804f;
 
-  --page-bg: #fafaf9;
-  --page-fg: #1c1917;
+  /* Header */
+  --header-bg: #ffffff;
+  --header-border: #e4e9f0;
+  --header-fg: #1a2230;
+  --header-muted: #4d596e;
+  --header-hover-bg: #f4f6f9;
+
+  /* Contenu */
+  --page-bg: #f4f6f9;
+  --page-fg: #1a2230;
+  --page-muted: #4d596e;
+  --page-subtle: #6b7689;
+  --card-bg: #ffffff;
+  --card-border: #e4e9f0;
 }
 
 @theme inline {
-  --color-shell: var(--shell-bg);
-  --color-shell-border: var(--shell-border);
-  --color-shell-fg: var(--shell-fg);
-  --color-shell-muted: var(--shell-fg-muted);
-  --color-shell-subtle: var(--shell-fg-subtle);
-  --color-shell-hover: var(--shell-hover-bg);
-  --color-shell-active: var(--shell-active-bg);
-  --color-shell-accent: var(--shell-accent);
+  --color-sidebar: var(--sidebar-bg);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-fg: var(--sidebar-fg);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-subtle: var(--sidebar-subtle);
+  --color-sidebar-hover: var(--sidebar-hover-bg);
+  --color-sidebar-active: var(--sidebar-active-bg);
+  --color-accent: var(--accent);
+  --color-brand-logo: var(--brand-logo);
+
+  --color-header: var(--header-bg);
+  --color-header-border: var(--header-border);
+  --color-header-fg: var(--header-fg);
+  --color-header-muted: var(--header-muted);
+  --color-header-hover: var(--header-hover-bg);
+
+  --color-page: var(--page-bg);
+  --color-page-fg: var(--page-fg);
+  --color-page-muted: var(--page-muted);
+  --color-page-subtle: var(--page-subtle);
+  --color-card: var(--card-bg);
+  --color-card-border: var(--card-border);
 }
 
 @theme {
@@ -48,11 +75,4 @@ html {
 body {
   background-color: var(--page-bg);
   color: var(--page-fg);
-}
-
-/* Fond translucide commun au Header et à la Sidebar */
-.shell-surface {
-  background-color: var(--shell-bg);
-  -webkit-backdrop-filter: blur(var(--shell-blur));
-  backdrop-filter: blur(var(--shell-blur));
 }

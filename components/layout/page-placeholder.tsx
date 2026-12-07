@@ -14,8 +14,8 @@ export async function PagePlaceholder({ section }: { section: SectionKey }) {
   const t = await getTranslations();
   return (
     <section className="space-y-6">
-      <p className="max-w-2xl text-sm leading-6 text-stone-600">{t(`pages.${section}`)}</p>
-      <div className="flex min-h-64 items-center justify-center rounded-xl border border-dashed border-stone-300 bg-white text-sm text-stone-400">
+      <p className="max-w-2xl text-sm leading-6 text-page-muted">{t(`pages.${section}`)}</p>
+      <div className="flex min-h-64 items-center justify-center rounded-xl border border-dashed border-card-border bg-card text-sm text-page-subtle">
         {t("common.comingSoon")}
       </div>
     </section>

@@ -18,11 +18,11 @@ export function Header({ sidebarOpen, onOpenSidebar }: HeaderProps) {
   const current = getCurrentItem(pathname);
 
   return (
-    <header className="shell-surface sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-shell-border px-4 text-shell-fg sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-header-border bg-header px-4 text-header-fg sm:px-6 lg:px-8">
       <button
         type="button"
         onClick={onOpenSidebar}
-        className="-ms-2 rounded-md p-2 text-shell-muted transition-colors hover:bg-shell-hover hover:text-shell-fg lg:hidden"
+        className="-ms-2 rounded-md p-2 text-header-muted transition-colors hover:bg-header-hover hover:text-header-fg lg:hidden"
         aria-label={t("header.openMenu")}
         aria-controls="sidebar"
         aria-expanded={sidebarOpen}
@@ -31,9 +31,9 @@ export function Header({ sidebarOpen, onOpenSidebar }: HeaderProps) {
       </button>
 
       <div className="flex min-w-0 flex-1 items-center gap-2 text-sm">
-        <span className="hidden font-semibold tracking-wide text-shell-subtle sm:inline" dir="ltr">{BRAND_NAME}</span>
-        <span className="hidden text-shell-subtle sm:inline" aria-hidden="true">/</span>
-        <h1 className="truncate text-base font-semibold">{current ? t(`nav.${current.key}`) : BRAND_NAME}</h1>
+        <span className="hidden font-semibold tracking-wide text-header-muted sm:inline" dir="ltr">{BRAND_NAME}</span>
+        <span className="hidden text-header-muted sm:inline" aria-hidden="true">/</span>
+        <h1 className="truncate text-lg font-bold">{current ? t(`nav.${current.key}`) : BRAND_NAME}</h1>
       </div>
 
       <LanguageSwitcher />

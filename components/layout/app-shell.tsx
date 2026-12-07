@@ -36,7 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         onClick={closeSidebar}
         aria-hidden="true"
         className={[
-          "fixed inset-0 z-30 bg-stone-900/40 transition-opacity duration-200 lg:hidden",
+          "fixed inset-0 z-30 bg-sidebar/50 transition-opacity duration-200 lg:hidden",
           sidebarOpen ? "opacity-100" : "pointer-events-none opacity-0",
         ].join(" ")}
       />
