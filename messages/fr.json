@@ -10,6 +10,7 @@
     "otherLibraries": "Ma library",
     "movements": "Mouvements",
     "myBooks": "Livres",
+    "today": "Aujourd'hui",
     "clientOrders": "Achats pour clients",
     "payments": "Historique des paiements"
   },
@@ -27,6 +28,7 @@
     "otherLibraries": "Livres confiés par d'autres bibliothèques : dépôts, ventes, commissions et règlements.",
     "movements": "Historique des entrées, sorties et ajustements de stock des trois espaces.",
     "myBooks": "Les livres, classés par type.",
+    "today": "L'activité du jour de Ma librairie en graphiques.",
     "clientOrders": "Demandes des clients, achats effectués et ventes correspondantes.",
     "payments": "Les PDF des ventes par groupe, au nom de chaque client."
   },
@@ -460,5 +462,64 @@
     "open": "Ouvrir « {name} »",
     "download": "Télécharger « {name} »",
     "print": "Imprimer « {name} »"
+  },
+  "today": {
+    "refresh": "Actualiser",
+    "refreshing": "Actualisation…",
+    "updatedAt": "mis à jour à {time}",
+    "empty": "Aucune activité aujourd'hui : aucune vente ni aucun achat n'a encore été enregistré.",
+    "showData": "Afficher les données",
+    "kpi": {
+      "revenue": "Chiffre d'affaires du jour",
+      "revenueHint": "ventes enregistrées aujourd'hui",
+      "transactions": "Transactions",
+      "transactionsHint": "une vente = une transaction",
+      "booksSold": "Livres vendus",
+      "copies": "exemplaires",
+      "purchases": "Achats du jour",
+      "purchasesHint": "{count, plural, =0 {aucun achat enregistré} one {{n} achat · {copies} exemplaires} other {{n} achats · {copies} exemplaires}}"
+    },
+    "types": {
+      "normale": "Ventes normales",
+      "groupe": "Ventes par groupe",
+      "client": "Achats pour clients (vendus)"
+    },
+    "charts": {
+      "noSales": "Aucune vente aujourd'hui",
+      "noOperations": "Aucune opération aujourd'hui",
+      "hour": "Heure",
+      "salesCount": "Ventes",
+      "byHour": {
+        "title": "Ventes par heure",
+        "subtitle": "Montant des ventes en MRU, heure de Nouakchott",
+        "series": "Montant des ventes"
+      },
+      "byType": {
+        "title": "Répartition des ventes par type",
+        "subtitle": "Part de chaque type dans le chiffre d'affaires du jour",
+        "total": "Total des ventes",
+        "sales": "{count, plural, =0 {aucune vente} one {{n} vente} other {{n} ventes}}"
+      },
+      "topBooks": {
+        "title": "Livres les plus vendus",
+        "subtitle": "Exemplaires vendus aujourd'hui, du plus vendu au moins vendu",
+        "copies": "exemplaires",
+        "amount": "montant",
+        "showAll": "Afficher tous les livres ({n})",
+        "showLess": "Afficher moins"
+      },
+      "operations": {
+        "title": "Évolution des opérations",
+        "subtitle": "Ventes et achats de la journée, heure par heure",
+        "sales": "Ventes",
+        "purchases": "Achats",
+        "count": "Nombre d'opérations",
+        "books": "Quantité de livres",
+        "salesCount": "Nombre de ventes",
+        "purchasesCount": "Nombre d'achats",
+        "booksSold": "Livres vendus",
+        "booksBought": "Livres achetés"
+      }
+    }
   }
 }
