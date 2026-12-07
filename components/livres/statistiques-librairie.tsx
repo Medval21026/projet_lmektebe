@@ -3,10 +3,10 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ChevronRight, CircleAlert, CircleCheck, TriangleAlert } from "lucide-react";
 import { SEUIL_STOCK_FAIBLE, TYPES_LIVRE, type Livre, type ProprieteLivre, type TypeLivre } from "@/lib/livres/types";
 
-/** « Mes livres », filtré sur une propriété et/ou un type (ou tous les livres). */
+/** « Mes livres », dans une section (Mes livres par défaut, ou livres de commerce) et éventuellement un type. */
 export function cheminLivres(type?: TypeLivre | null, propriete?: ProprieteLivre | null): string {
   const params = new URLSearchParams();
-  if (propriete) params.set("propriete", propriete);
+  if (propriete === "achete") params.set("propriete", propriete); // « Mes livres » = section par défaut
   if (type) params.set("type", type);
   const requete = params.toString();
   return requete ? `/librairie/livres?${requete}` : "/librairie/livres";
@@ -90,7 +90,7 @@ export async function LivresAReapprovisionner({ livres }: { livres: Livre[] }) {
               const rupture = l.stock === 0;
               return (
                 <li key={l.id}>
-                  <Link href={cheminLivres(l.type)} data-reappro={l.id}
+                  <Link href={cheminLivres(l.type, l.propriete)} data-reappro={l.id}
                     className="flex items-center gap-3 rounded-md px-1 py-2.5 text-sm no-underline hover:bg-[#f4f6f9] focus-visible:outline-2 focus-visible:outline-accent">
                     <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${rupture ? "bg-red-50 text-red-800" : "bg-[#fdf3e2] text-[#7a4700]"}`}>
                       {rupture ? <CircleAlert className="size-3.5" aria-hidden="true" /> : <TriangleAlert className="size-3.5" aria-hidden="true" />}

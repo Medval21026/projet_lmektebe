@@ -83,7 +83,6 @@
       "filterLabel": "Filtrer par type",
       "ownershipLabel": "Propriété",
       "all": "Tous",
-      "empty": "Aucun livre pour le moment. Ajoutez votre premier livre.",
       "emptyFiltered": "Aucun livre de ce type.",
       "emptyOwnership": "Aucun livre dans cette section.",
       "copiesCount": "{count, plural, =0 {aucun exemplaire} one {{n} exemplaire} other {{n} exemplaires}}"

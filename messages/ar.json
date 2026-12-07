@@ -83,7 +83,6 @@
       "filterLabel": "تصفية حسب النوع",
       "ownershipLabel": "الملكية",
       "all": "الكل",
-      "empty": "لا توجد كتب حاليًا. أضف كتابك الأول.",
       "emptyFiltered": "لا توجد كتب من هذا النوع.",
       "emptyOwnership": "لا توجد كتب في هذا القسم.",
       "copiesCount": "{count, plural, =0 {لا نسخ} one {نسخة واحدة} two {نسختان} few {{n} نسخ} many {{n} نسخة} other {{n} نسخة}}"
