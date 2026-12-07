@@ -4,6 +4,7 @@ import { BookCopy, BookOpen, Banknote, Coins, Layers, ShoppingBag } from "lucide
 import { sectionMetadata } from "@/components/layout/page-placeholder";
 import { StatCard } from "@/components/livres/stat-card";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
+import { LivresPlusVendus } from "@/components/livres/livres-plus-vendus";
 import { BoutonVenteGroupe } from "@/components/livres/vente-groupe/bouton-vente-groupe";
 import { enregistrerPdfVenteGroupe, vendreParGroupe } from "./paiements/actions";
 import {
@@ -11,6 +12,7 @@ import {
   statistiquesLibrairie,
   ventesParLivreLibrairie,
 } from "@/lib/livres/librairie";
+import { livresPlusVendusAujourdhui } from "@/lib/livres/plus-vendus";
 
 export const generateMetadata = () => sectionMetadata("bookstore");
 
@@ -18,13 +20,13 @@ export const generateMetadata = () => sectionMetadata("bookstore");
 export default async function LibrairiePage() {
   let donnees;
   try {
-    const [livres, ventes] = await Promise.all([listerLivresLibrairie(), ventesParLivreLibrairie()]);
-    donnees = { livres, stats: await statistiquesLibrairie(livres, ventes) };
+    const [livres, ventes, plusVendus] = await Promise.all([listerLivresLibrairie(), ventesParLivreLibrairie(), livresPlusVendusAujourdhui()]);
+    donnees = { livres, stats: await statistiquesLibrairie(livres, ventes), plusVendus };
   } catch (e) {
     console.error("Chargement de « Ma librairie » :", e);
     return <ErreurChargement />;
   }
-  const { livres, stats } = donnees;
+  const { livres, stats, plusVendus } = donnees;
 
   const t = await getTranslations("librairie");
   const format = await getFormatter();
@@ -57,6 +59,8 @@ export default async function LibrairiePage() {
           hint={t("stats.soldHint", { count: stats.nombreVentes, n: nombre(stats.nombreVentes) })} />
         <StatCard compact icon={Banknote} tone="amber" value={montant(stats.chiffreAffaires)} label={t("stats.revenue")} hint={t("stats.revenueHint")} />
       </div>
+
+      <LivresPlusVendus livres={plusVendus} />
     </section>
   );
 }
