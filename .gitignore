@@ -1,0 +1,34 @@
+# Dépendances
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+
+# Next.js / build
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Variables d'environnement et secrets (ne jamais committer)
+.env
+.env.*
+!.env.example
+
+# Supabase (fichiers locaux de la CLI)
+supabase/.temp/
+supabase/.branches/
+
+# Journaux
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Système / éditeur
+.DS_Store
+Thumbs.db
+desktop.ini
+.vercel
