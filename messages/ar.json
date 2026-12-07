@@ -69,10 +69,10 @@
       "byTypeHint": "عدد الكتب من كل نوع",
       "typeRow": "{name} — الكتب: {books} · النسخ: {copies}",
       "watch": "بحاجة إلى تموين",
-      "watchHint": "كتب نفدت أو بقي منها {threshold} نسخ أو أقل",
+      "watchHint": "نفدت، أو أقل من {mine} نسخ (كتبي) / {bought} أو أقل (الكتب المشتراة)",
       "outOfStock": "نفد",
       "lowStock": "مخزون منخفض",
-      "allGood": "كل الكتب لديها أكثر من {threshold} نسخ.",
+      "allGood": "لا يوجد كتاب نافد أو بمخزون منخفض.",
       "noBooks": "لا توجد كتب حاليًا.",
       "copiesLeft": "{n} نسخ",
       "more": "و{n} كتب أخرى…"

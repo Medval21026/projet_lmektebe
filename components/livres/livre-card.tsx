@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { BookOpen, BookMarked, Layers, PackagePlus, Pencil, ShoppingCart, Tag, Trash2 } from "lucide-react";
-import { SEUIL_STOCK_FAIBLE, type Livre } from "@/lib/livres/types";
+import { etatStockLivre, type Livre } from "@/lib/livres/types";
 
 type LivreCardProps = {
   livre: Livre;
@@ -22,7 +22,7 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
   const format = useFormatter();
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
 
-  const etat = livre.stock === 0 ? "rupture" : livre.stock <= SEUIL_STOCK_FAIBLE ? "faible" : "disponible";
+  const etat = etatStockLivre(livre);
   const badge = {
     disponible: { classe: "bg-[#22804f] text-white", texte: t("librairie.card.available") },
     faible: { classe: "bg-[#f4b740] text-[#3d2a00]", texte: t("librairie.card.lowStock") },

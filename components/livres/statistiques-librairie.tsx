@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ChevronRight, CircleAlert, CircleCheck, TriangleAlert } from "lucide-react";
-import { SEUIL_STOCK_FAIBLE, TYPES_LIVRE, type Livre } from "@/lib/livres/types";
+import { SEUILS_STOCK_FAIBLE, TYPES_LIVRE, etatStockLivre, type Livre } from "@/lib/livres/types";
 import { cheminLivres } from "./chemins";
 
 /**
@@ -60,21 +60,21 @@ export async function LivresAReapprovisionner({ livres }: { livres: Livre[] }) {
   const LIMITE = 6;
 
   const concernes = livres
-    .filter((l) => l.stock <= SEUIL_STOCK_FAIBLE)
+    .filter((l) => etatStockLivre(l) !== "disponible")
     .sort((a, b) => a.stock - b.stock || a.nom.localeCompare(b.nom, locale));
 
   return (
     <section className="card h-full" aria-labelledby="reappro-titre">
       <div className="card-body p-5">
         <h3 id="reappro-titre" className="m-0 text-base font-semibold text-page-fg">{t("watch")}</h3>
-        <p className="m-0 mt-0.5 text-xs text-page-muted">{t("watchHint", { threshold: nombre(SEUIL_STOCK_FAIBLE) })}</p>
+        <p className="m-0 mt-0.5 text-xs text-page-muted">{t("watchHint", { mine: nombre(SEUILS_STOCK_FAIBLE.personnel + 1), bought: nombre(SEUILS_STOCK_FAIBLE.achete) })}</p>
 
         {livres.length === 0 ? (
           <p className="m-0 mt-4 text-sm text-page-muted">{t("noBooks")}</p>
         ) : concernes.length === 0 ? (
           <p className="m-0 mt-4 flex items-center gap-2 text-sm text-page-fg">
             <CircleCheck className="size-4 text-[#22804f]" aria-hidden="true" />
-            {t("allGood", { threshold: nombre(SEUIL_STOCK_FAIBLE) })}
+            {t("allGood")}
           </p>
         ) : (
           <ul className="m-0 mt-3 list-none divide-y divide-card-border p-0">

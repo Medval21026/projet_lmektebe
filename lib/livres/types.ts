@@ -42,14 +42,22 @@ export type StatistiquesEspace = StatistiquesLivres & {
   nombreVentes: number;
 };
 
-/** Seuil « stock faible » (inclus) pour le tableau de bord. */
-export const SEUIL_STOCK_FAIBLE = 5;
+/**
+ * Seuil « stock faible » (inclus) selon la propriété : « Mes livres » sous 10 exemplaires (1 à 9),
+ * livres achetés 5 ou moins. Un livre sans propriété compte comme « Mes livres ».
+ */
+export const SEUILS_STOCK_FAIBLE: Record<ProprieteLivre, number> = { personnel: 9, achete: 5 };
+export const seuilStockFaible = (propriete?: ProprieteLivre | null) => SEUILS_STOCK_FAIBLE[propriete ?? "personnel"];
 
-/** Filtre d'état du stock : rupture (0) ou stock faible (1 à SEUIL_STOCK_FAIBLE), comme les badges des cartes. */
+/** État du stock d'un livre : badges des cartes, filtre et tableau de bord utilisent la même règle. */
+export const etatStockLivre = (livre: Pick<Livre, "stock" | "propriete">): EtatStock | "disponible" =>
+  livre.stock <= 0 ? "rupture" : livre.stock <= seuilStockFaible(livre.propriete) ? "faible" : "disponible";
+
+/** Filtre d'état du stock : rupture (0) ou stock faible (selon la propriété). */
 export const ETATS_STOCK = ["rupture", "faible"] as const;
 export type EtatStock = (typeof ETATS_STOCK)[number];
 export const estEtatStock = (v: unknown): v is EtatStock => (ETATS_STOCK as readonly unknown[]).includes(v);
-export const aEtatStock = (stock: number, etat: EtatStock) => (etat === "rupture" ? stock === 0 : stock > 0 && stock <= SEUIL_STOCK_FAIBLE);
+export const aEtatStock = (livre: Pick<Livre, "stock" | "propriete">, etat: EtatStock) => etatStockLivre(livre) === etat;
 
 /** Clés de messages d'erreur (traduites dans messages/*.json, librairie.errors.*). */
 export type CleErreur =

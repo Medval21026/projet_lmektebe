@@ -69,10 +69,10 @@
       "byTypeHint": "Nombre de livres de chaque type",
       "typeRow": "{name} — livres : {books} · exemplaires : {copies}",
       "watch": "À réapprovisionner",
-      "watchHint": "Livres en rupture ou avec {threshold} exemplaires ou moins",
+      "watchHint": "Rupture, ou moins de {mine} exemplaires (mes livres) / {bought} ou moins (livres achetés)",
       "outOfStock": "Rupture",
       "lowStock": "Stock faible",
-      "allGood": "Tous les livres ont plus de {threshold} exemplaires.",
+      "allGood": "Aucun livre en rupture ni en stock faible.",
       "noBooks": "Aucun livre pour le moment.",
       "copiesLeft": "{n} ex.",
       "more": "et {n} autres livres…"

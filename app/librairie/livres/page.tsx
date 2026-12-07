@@ -68,8 +68,8 @@ export default async function MesLivresPage({ searchParams }: Props) {
   const trouves = livres.filter((l) => nomCorrespond(l.nom, rechercheNormalisee));
   const section = trouves.filter((l) => dansSection(l, propriete));
   const parType = type ? section.filter((l) => l.type === type) : section;
-  const parStock = etatStock ? section.filter((l) => aEtatStock(l.stock, etatStock)) : section;
-  const affiches = etatStock ? parType.filter((l) => aEtatStock(l.stock, etatStock)) : parType;
+  const parStock = etatStock ? section.filter((l) => aEtatStock(l, etatStock)) : section;
+  const affiches = etatStock ? parType.filter((l) => aEtatStock(l, etatStock)) : parType;
   // Statistiques de tous les livres de la librairie (mes livres + livres achetés) : aucun filtre ne les change
   const stats = calculerStatistiques(livres, ventes);
   const nombreParSection = (v: ProprieteLivre) => livres.filter((l) => dansSection(l, v)).length;
@@ -78,7 +78,7 @@ export default async function MesLivresPage({ searchParams }: Props) {
     { valeur: null, libelle: t("books.all"), nombre: parStock.length },
     ...TYPES_LIVRE.map((v) => ({ valeur: v, libelle: tTypes(v), nombre: parStock.filter((l) => l.type === v).length })),
   ];
-  const filtresStock = ETATS_STOCK.map((v) => ({ valeur: v, libelle: t(`books.stockFilter.${v}`), nombre: parType.filter((l) => aEtatStock(l.stock, v)).length }));
+  const filtresStock = ETATS_STOCK.map((v) => ({ valeur: v, libelle: t(`books.stockFilter.${v}`), nombre: parType.filter((l) => aEtatStock(l, v)).length }));
   const indiceLivres = t("stats.booksHintSplit", { mine: nombre(nombreParSection("personnel")), bought: nombre(nombreParSection("achete")) });
 
   return (
