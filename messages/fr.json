@@ -65,7 +65,7 @@
       "editTitle": "Modifier le livre",
       "name": "Nom du livre",
       "category": "Catégorie",
-      "categoryHint": "Choisissez une catégorie existante ou saisissez-en une nouvelle.",
+      "categoryHint": "Tapez pour rechercher ; si la catégorie n’existe pas, ajoutez-la.",
       "type": "Type",
       "typePlaceholder": "Choisir…",
       "price": "Prix de vente",
@@ -76,7 +76,18 @@
       "save": "Enregistrer",
       "saving": "Enregistrement…",
       "chooseFile": "Choisir une image",
-      "noFile": "Aucune image sélectionnée"
+      "noFile": "Aucune image sélectionnée",
+      "categorySearch": "Rechercher une catégorie…",
+      "noResults": "Aucune catégorie trouvée",
+      "addCategory": "Ajouter « {name} »",
+      "newCategory": "Nouvelle catégorie",
+      "nameAr": "Nom en arabe",
+      "nameFr": "Nom en français",
+      "createCategory": "Ajouter la catégorie",
+      "creatingCategory": "Ajout…",
+      "cancelCategory": "Annuler",
+      "existingSelected": "Cette catégorie existe déjà : elle a été sélectionnée.",
+      "categoryCreated": "Catégorie ajoutée et sélectionnée."
     },
     "delete": {
       "title": "Supprimer le livre",
@@ -100,7 +111,8 @@
       "bookInUse": "Ce livre a déjà des achats, des ventes ou des mouvements : il ne peut pas être supprimé.",
       "notFound": "Ce livre n’existe plus.",
       "generic": "Une erreur est survenue. Veuillez réessayer.",
-      "load": "Impossible de charger les livres. Vérifiez la connexion à la base de données."
+      "load": "Impossible de charger les livres. Vérifiez la connexion à la base de données.",
+      "categoryNamesRequired": "Les noms arabe et français de la catégorie sont obligatoires."
     }
   }
 }

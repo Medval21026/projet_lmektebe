@@ -3,7 +3,8 @@ import type { Database } from "@/lib/supabase/database.types";
 export type TypeLivre = Database["public"]["Enums"]["type_livre"];
 export const TYPES_LIVRE: readonly TypeLivre[] = ["petit", "moyen", "grand"];
 
-export type Categorie = { id: number; nom: string };
+/** Catégorie d'un espace (chaque espace a sa propre table de catégories). */
+export type Categorie = { id: number; nomAr: string | null; nomFr: string | null };
 
 /** Livre tel qu'affiché dans l'interface (données prêtes pour le client). */
 export type Livre = {
@@ -25,6 +26,7 @@ export type StatistiquesEspace = {
 export type CleErreur =
   | "nameRequired"
   | "categoryRequired"
+  | "categoryNamesRequired"
   | "typeInvalid"
   | "priceInvalid"
   | "imageType"

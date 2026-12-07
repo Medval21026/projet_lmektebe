@@ -15,6 +15,8 @@ import {
   type EtatAction,
   type Livre,
 } from "@/lib/livres/types";
+import type { ResultatCategorie } from "@/app/librairie/actions";
+import { CategorieCombobox } from "./categorie-combobox";
 
 export type ActionFormulaire = (etat: EtatAction, form: FormData) => Promise<EtatAction>;
 
@@ -22,14 +24,16 @@ type LivreFormModalProps = {
   show: boolean;
   /** Livre à modifier ; absent = ajout. */
   livre?: Livre;
+  /** Catégories de l'espace concerné uniquement */
   categories: Categorie[];
   action: ActionFormulaire;
+  creerCategorie: (nomAr: string, nomFr: string) => Promise<ResultatCategorie>;
   onHide: () => void;
   onSuccess: (nom: string) => void;
 };
 
 /** Modale Bootstrap d'ajout / de modification d'un livre. */
-export function LivreFormModal({ show, livre, categories, action, onHide, onSuccess }: LivreFormModalProps) {
+export function LivreFormModal({ show, livre, categories, action, creerCategorie, onHide, onSuccess }: LivreFormModalProps) {
   const t = useTranslations();
   const [etat, soumettre, enCours] = useActionState(action, ETAT_INITIAL);
   const [apercu, setApercu] = useState<string | null>(livre?.imageUrl ?? null);
@@ -99,14 +103,17 @@ export function LivreFormModal({ show, livre, categories, action, onHide, onSucc
 
           <div>
             <label htmlFor={champ("categorie")} className="form-label">{t("librairie.form.category")}</label>
-            <input id={champ("categorie")} name="categorie" required maxLength={100} list={champ("categories")}
-              defaultValue={livre?.categorie.nom} autoComplete="off"
-              className={`form-control ${erreurs.categorie ? "is-invalid" : ""}`} aria-describedby={champ("categorie-aide")} />
-            <datalist id={champ("categories")}>
-              {categories.map((c) => <option key={c.id} value={c.nom} />)}
-            </datalist>
+            <CategorieCombobox
+              id={champ("categorie")}
+              name="categorieId"
+              categories={categories}
+              defaultValue={livre?.categorie.id}
+              invalid={!!erreurs.categorie}
+              describedBy={champ("categorie-aide")}
+              creerCategorie={creerCategorie}
+            />
             {erreurChamp("categorie")
-              ? <div className="invalid-feedback">{erreurChamp("categorie")}</div>
+              ? <div id={champ("categorie-aide")} className="mt-1 text-sm text-[#c2413a]">{erreurChamp("categorie")}</div>
               : <div id={champ("categorie-aide")} className="form-text">{t("librairie.form.categoryHint")}</div>}
           </div>
 

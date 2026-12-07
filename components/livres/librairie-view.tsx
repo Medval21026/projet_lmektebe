@@ -4,7 +4,12 @@ import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import Toast from "react-bootstrap/Toast";
 import { BookOpen, CircleCheck, Plus, ShoppingCart } from "lucide-react";
-import { creerLivreLibrairie, modifierLivreLibrairie, supprimerLivreLibrairie } from "@/app/librairie/actions";
+import {
+  creerCategorieLibrairie,
+  creerLivreLibrairie,
+  modifierLivreLibrairie,
+  supprimerLivreLibrairie,
+} from "@/app/librairie/actions";
 import type { Categorie, Livre, StatistiquesEspace } from "@/lib/livres/types";
 import { ConfirmDeleteModal } from "./confirm-delete-modal";
 import { LivreCard } from "./livre-card";
@@ -75,6 +80,7 @@ export function LibrairieView({ livres, categories, statistiques }: LibrairieVie
           show
           livre={formulaire.mode === "modification" ? formulaire.livre : undefined}
           categories={categories}
+          creerCategorie={creerCategorieLibrairie}
           action={formulaire.mode === "modification" ? modifierLivreLibrairie.bind(null, formulaire.livre.id) : creerLivreLibrairie}
           onHide={() => setFormulaire(null)}
           onSuccess={(nom) => {

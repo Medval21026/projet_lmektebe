@@ -12,16 +12,70 @@
 begin;
 set local role authenticated;
 
--- Données de référence ------------------------------------------------
-insert into public.categories (nom) values ('Hadith');
+-- Catégories : propres à chaque espace, 7 catégories initiales (migration 20261208090100)
+do $$
+declare espace text; n integer;
+begin
+  foreach espace in array array['entrepot', 'librairie', 'autres'] loop
+    execute format('select count(*) from public.categories_%s where nom_ar is not null and nom_fr is not null', espace) into n;
+    assert n = 7, format('C1 %s : %s catégories initiales bilingues au lieu de 7', espace, n);
+  end loop;
+  assert (select nom_ar from public.categories_librairie where nom_fr = 'Hadith et ses sciences') = 'الحديث وعلومه', 'C1 traduction';
+  raise notice 'OK  C1 : 7 catégories initiales AR/FR dans chacun des 3 espaces';
+end $$;
+
+-- C2 : doublons refusés (casse et espaces superflus ignorés), noms normalisés
+do $$
+begin
+  begin
+    insert into public.categories_librairie (nom_fr) values ('   fIQH  ');
+    raise exception 'ECHEC C2 : doublon « fIQH » accepté';
+  exception when unique_violation then null;
+  end;
+  begin
+    insert into public.categories_librairie (nom_ar) values (' الفقه ');
+    raise exception 'ECHEC C2 : doublon arabe accepté';
+  exception when unique_violation then null;
+  end;
+  insert into public.categories_librairie (nom_fr) values ('  Grammaire    arabe  ');
+  assert exists (select 1 from public.categories_librairie where nom_fr = 'Grammaire arabe' and nom_ar is null), 'C2 normalisation';
+  begin
+    insert into public.categories_librairie (nom_ar, nom_fr) values ('   ', null);
+    raise exception 'ECHEC C2 : catégorie sans nom acceptée';
+  exception when check_violation then null;
+  end;
+  raise notice 'OK  C2 : doublons refusés (casse/espaces), noms normalisés, nom obligatoire';
+end $$;
+
+-- C3 : indépendance des espaces
+do $$
+begin
+  assert not exists (select 1 from public.categories_entrepot where nom_fr = 'Grammaire arabe'), 'C3 catégorie visible dans l''entrepôt';
+  assert not exists (select 1 from public.categories_autres where nom_fr = 'Grammaire arabe'), 'C3 catégorie visible chez les autres';
+  insert into public.categories_entrepot (nom_fr) values ('Grammaire arabe'); -- même nom autorisé dans un autre espace
+  raise notice 'OK  C3 : une catégorie ajoutée en librairie n''apparaît pas dans les autres espaces';
+end $$;
+
+-- C4 : un livre ne peut utiliser qu'une catégorie de son propre espace
+do $$
+declare v_id bigint := (select id from public.categories_entrepot where nom_fr = 'Grammaire arabe');
+begin
+  assert not exists (select 1 from public.categories_librairie where id = v_id), 'C4 précondition';
+  begin
+    insert into public.livres_librairie (nom, categorie_id, type, prix_vente) values ('Livre C4', v_id, 'petit', 10);
+    raise exception 'ECHEC C4 : catégorie d''un autre espace acceptée';
+  exception when foreign_key_violation then null;
+  end;
+  raise notice 'OK  C4 : catégorie d''un autre espace refusée (clé étrangère)';
+end $$;
 
 -- Test 1 : livre dans l'entrepôt
 insert into public.livres_entrepot (nom, categorie_id, type, image_url, prix_vente)
-select 'Riyad as-Salihin', id, 'moyen', 'entrepot/riyad.jpg', 300 from public.categories where nom = 'Hadith';
+select 'Riyad as-Salihin', id, 'moyen', 'entrepot/riyad.jpg', 300 from public.categories_entrepot where nom_fr = 'Hadith et ses sciences';
 
 -- Test 2 : même livre dans ma librairie, prix et image différents
 insert into public.livres_librairie (nom, categorie_id, type, image_url, prix_vente)
-select 'Riyad as-Salihin', id, 'moyen', 'librairie/riyad-couverture-2.jpg', 350 from public.categories where nom = 'Hadith';
+select 'Riyad as-Salihin', id, 'moyen', 'librairie/riyad-couverture-2.jpg', 350 from public.categories_librairie where nom_fr = 'Hadith et ses sciences';
 
 -- Test 3 : même livre chez une autre bibliothèque (commission 20 %)
 insert into public.bibliotheques_autres (nom, telephone, adresse, pourcentage_commission)
@@ -29,8 +83,8 @@ values ('Bibliothèque Test A', '+222 00 00 00 00', 'Nouakchott', 20),
        ('Bibliothèque Test B', null, null, 10);
 insert into public.livres_autres (nom, categorie_id, type, image_url, prix_vente, bibliotheque_id)
 select 'Riyad as-Salihin', c.id, 'grand', 'autres/riyad.jpg', 100, b.id
-from public.categories c, public.bibliotheques_autres b
-where c.nom = 'Hadith' and b.nom = 'Bibliothèque Test A';
+from public.categories_autres c, public.bibliotheques_autres b
+where c.nom_fr = 'Hadith et ses sciences' and b.nom = 'Bibliothèque Test A';
 
 do $$
 begin
@@ -174,7 +228,7 @@ declare
   v_nb_ventes bigint := (select count(*) from public.ventes_librairie);
 begin
   insert into public.livres_librairie (nom, categorie_id, type, prix_vente)
-  select 'Livre sans stock', id, 'petit', 50 from public.categories where nom = 'Hadith';
+  select 'Livre sans stock', id, 'petit', 50 from public.categories_librairie where nom_fr = 'Hadith et ses sciences';
   begin
     perform public.enregistrer_vente_librairie(jsonb_build_array(
       jsonb_build_object('livre_id', v_l, 'quantite', 5),

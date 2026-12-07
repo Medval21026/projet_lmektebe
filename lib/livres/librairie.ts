@@ -11,7 +11,7 @@ import type { Categorie, Livre, StatistiquesEspace } from "./types";
 export async function listerLivresLibrairie(): Promise<Livre[]> {
   const { data, error } = await supabaseServer()
     .from("livres_librairie")
-    .select("id, nom, type, prix_vente, image_url, categorie:categories!inner(id, nom), stock:stocks_librairie(quantite)")
+    .select("id, nom, type, prix_vente, image_url, categorie:categories_librairie!inner(id, nom_ar, nom_fr), stock:stocks_librairie(quantite)")
     .order("created_at", { ascending: false });
   if (error) throw error;
 
@@ -21,7 +21,7 @@ export async function listerLivresLibrairie(): Promise<Livre[]> {
     type: l.type,
     prixVente: Number(l.prix_vente),
     imageUrl: urlPubliqueImage(l.image_url),
-    categorie: l.categorie,
+    categorie: { id: l.categorie.id, nomAr: l.categorie.nom_ar, nomFr: l.categorie.nom_fr },
     stock: l.stock?.quantite ?? 0,
   }));
 }
@@ -37,9 +37,9 @@ export async function statistiquesLibrairie(): Promise<StatistiquesEspace> {
   return { nombreLivres: livres.count ?? 0, nombreAchats: achats.count ?? 0 };
 }
 
-/** Catégories (communes aux trois espaces), pour les suggestions du formulaire. */
-export async function listerCategories(): Promise<Categorie[]> {
-  const { data, error } = await supabaseServer().from("categories").select("id, nom").order("nom");
+/** Catégories de « Ma librairie » uniquement (table categories_librairie). */
+export async function listerCategoriesLibrairie(): Promise<Categorie[]> {
+  const { data, error } = await supabaseServer().from("categories_librairie").select("id, nom_ar, nom_fr").order("id");
   if (error) throw error;
-  return data;
+  return data.map((c) => ({ id: c.id, nomAr: c.nom_ar, nomFr: c.nom_fr }));
 }

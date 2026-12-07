@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { sectionMetadata } from "@/components/layout/page-placeholder";
 import { LibrairieView } from "@/components/livres/librairie-view";
-import { listerCategories, listerLivresLibrairie, statistiquesLibrairie } from "@/lib/livres/librairie";
+import { listerCategoriesLibrairie, listerLivresLibrairie, statistiquesLibrairie } from "@/lib/livres/librairie";
 
 export const generateMetadata = () => sectionMetadata("bookstore");
 
@@ -9,7 +9,7 @@ export default async function LibrairiePage() {
   try {
     const [livres, categories, statistiques] = await Promise.all([
       listerLivresLibrairie(),
-      listerCategories(),
+      listerCategoriesLibrairie(),
       statistiquesLibrairie(),
     ]);
     return <LibrairieView livres={livres} categories={categories} statistiques={statistiques} />;

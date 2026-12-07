@@ -1,7 +1,8 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { BookOpen, Pencil, Trash2 } from "lucide-react";
+import { nomCategorie } from "@/lib/livres/categories";
 import type { Livre } from "@/lib/livres/types";
 
 type LivreCardProps = {
@@ -14,6 +15,7 @@ type LivreCardProps = {
 export function LivreCard({ livre, onEdit, onDelete }: LivreCardProps) {
   const t = useTranslations();
   const format = useFormatter();
+  const locale = useLocale();
 
   return (
     <article className="card h-full overflow-hidden transition-shadow duration-150 hover:shadow-md" data-livre-id={livre.id}>
@@ -44,7 +46,7 @@ export function LivreCard({ livre, onEdit, onDelete }: LivreCardProps) {
       <div className="card-body flex flex-col gap-2 p-4">
         <h3 className="card-title m-0 line-clamp-2 text-base font-semibold text-page-fg">{livre.nom}</h3>
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-full bg-[#eef1f5] px-2.5 py-0.5 font-medium text-page-muted">{livre.categorie.nom}</span>
+          <span className="rounded-full bg-[#eef1f5] px-2.5 py-0.5 font-medium text-page-muted">{nomCategorie(livre.categorie, locale)}</span>
           <span className="rounded-full bg-[#e8f5ee] px-2.5 py-0.5 font-medium text-[#1d6b43]">
             {t(`common.bookTypes.${livre.type}`)}
           </span>

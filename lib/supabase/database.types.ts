@@ -93,6 +93,72 @@ export type Database = {
         }
         Relationships: []
       }
+      categories_autres: {
+        Row: {
+          created_at: string
+          id: number
+          nom_ar: string | null
+          nom_fr: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          nom_ar?: string | null
+          nom_fr?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          nom_ar?: string | null
+          nom_fr?: string | null
+        }
+        Relationships: []
+      }
+      categories_entrepot: {
+        Row: {
+          created_at: string
+          id: number
+          nom_ar: string | null
+          nom_fr: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          nom_ar?: string | null
+          nom_fr?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          nom_ar?: string | null
+          nom_fr?: string | null
+        }
+        Relationships: []
+      }
+      categories_librairie: {
+        Row: {
+          created_at: string
+          id: number
+          nom_ar: string | null
+          nom_fr: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          nom_ar?: string | null
+          nom_fr?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          nom_ar?: string | null
+          nom_fr?: string | null
+        }
+        Relationships: []
+      }
       depots_autres: {
         Row: {
           bibliotheque_id: number
@@ -433,7 +499,7 @@ export type Database = {
             foreignKeyName: "livres_autres_categorie_id_fkey"
             columns: ["categorie_id"]
             isOneToOne: false
-            referencedRelation: "categories"
+            referencedRelation: "categories_autres"
             referencedColumns: ["id"]
           },
         ]
@@ -472,7 +538,7 @@ export type Database = {
             foreignKeyName: "livres_entrepot_categorie_id_fkey"
             columns: ["categorie_id"]
             isOneToOne: false
-            referencedRelation: "categories"
+            referencedRelation: "categories_entrepot"
             referencedColumns: ["id"]
           },
         ]
@@ -511,7 +577,7 @@ export type Database = {
             foreignKeyName: "livres_librairie_categorie_id_fkey"
             columns: ["categorie_id"]
             isOneToOne: false
-            referencedRelation: "categories"
+            referencedRelation: "categories_librairie"
             referencedColumns: ["id"]
           },
         ]
