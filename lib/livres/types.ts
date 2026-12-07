@@ -45,6 +45,12 @@ export type StatistiquesEspace = StatistiquesLivres & {
 /** Seuil « stock faible » (inclus) pour le tableau de bord. */
 export const SEUIL_STOCK_FAIBLE = 5;
 
+/** Filtre d'état du stock : rupture (0) ou stock faible (1 à SEUIL_STOCK_FAIBLE), comme les badges des cartes. */
+export const ETATS_STOCK = ["rupture", "faible"] as const;
+export type EtatStock = (typeof ETATS_STOCK)[number];
+export const estEtatStock = (v: unknown): v is EtatStock => (ETATS_STOCK as readonly unknown[]).includes(v);
+export const aEtatStock = (stock: number, etat: EtatStock) => (etat === "rupture" ? stock === 0 : stock > 0 && stock <= SEUIL_STOCK_FAIBLE);
+
 /** Clés de messages d'erreur (traduites dans messages/*.json, librairie.errors.*). */
 export type CleErreur =
   | "nameRequired"

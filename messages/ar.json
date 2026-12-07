@@ -6,7 +6,7 @@
     "ariaLabel": "التنقل الرئيسي",
     "dashboard": "لوحة التحكم",
     "warehouse": "المستودع",
-    "bookstore": "مكتبتي",
+    "bookstore": "المكتبة",
     "otherLibraries": "مكتبات الغير",
     "movements": "الحركات",
     "myBooks": "العناوين",
@@ -91,7 +91,17 @@
       "searchLabel": "البحث عن كتاب باسمه",
       "searchPlaceholder": "ابحث عن كتاب…",
       "searchClear": "مسح البحث",
-      "noResults": "لا يوجد كتاب يطابق «{q}»."
+      "noResults": "لا يوجد كتاب يطابق «{q}».",
+      "stockFilterLabel": "تصفية حسب المخزون",
+      "stockFilterShort": "المخزون",
+      "stockFilter": {
+        "rupture": "نفد",
+        "faible": "مخزون منخفض"
+      },
+      "emptyStock": {
+        "rupture": "لا توجد كتب نافدة.",
+        "faible": "لا توجد كتب بمخزون منخفض."
+      }
     },
     "empty": {
       "title": "لا توجد كتب حتى الآن",

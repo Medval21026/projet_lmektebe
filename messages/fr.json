@@ -91,7 +91,17 @@
       "searchLabel": "Rechercher un livre par son nom",
       "searchPlaceholder": "Rechercher un livre…",
       "searchClear": "Effacer la recherche",
-      "noResults": "Aucun livre ne correspond à « {q} »."
+      "noResults": "Aucun livre ne correspond à « {q} ».",
+      "stockFilterLabel": "Filtrer par stock",
+      "stockFilterShort": "Stock",
+      "stockFilter": {
+        "rupture": "Rupture",
+        "faible": "Stock faible"
+      },
+      "emptyStock": {
+        "rupture": "Aucun livre en rupture de stock.",
+        "faible": "Aucun livre en stock faible."
+      }
     },
     "empty": {
       "title": "Aucun livre pour le moment",
