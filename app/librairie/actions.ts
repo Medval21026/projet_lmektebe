@@ -5,8 +5,10 @@ import { BUCKET_LIVRES, supabaseServer } from "@/lib/supabase/server";
 import {
   IMAGE_TAILLE_MAX,
   IMAGE_TYPES_ACCEPTES,
+  QUANTITE_MAX,
   TYPES_LIVRE,
   type ChampFormulaire,
+  type ResultatQuantite,
   type CleErreur,
   type EtatAction,
   type TypeLivre,
@@ -177,6 +179,50 @@ export async function modifierLivreLibrairie(id: number, _etat: EtatAction, form
   if (nouvelleImage) await supprimerImage(actuel.image_url); // l'ancienne image n'est plus utilisée
   revalidatePath(CHEMIN_PAGE);
   return { statut: "succes", nom: donnees.nom, jeton: Date.now() };
+}
+
+/**
+ * Fixe la quantité d'un livre, gérée livre par livre (hors modale d'ajout).
+ * La quantité n'est jamais écrite directement : la différence est enregistrée
+ * comme mouvement d'« ajustement », que le trigger applique à stocks_librairie
+ * (historique conservé, quantité jamais négative).
+ * `quantiteAttendue` est la valeur vue par l'utilisateur : si le stock a changé
+ * entre-temps (vente, achat…), rien n'est enregistré et la valeur réelle est renvoyée.
+ */
+export async function ajusterQuantiteLibrairie(id: number, quantiteAttendue: number, nouvelleBrute: string): Promise<ResultatQuantite> {
+  const texte = String(nouvelleBrute ?? "").trim();
+  const nouvelle = Number(texte);
+  if (!/^\d+$/.test(texte) || nouvelle > QUANTITE_MAX) return { statut: "erreur", erreur: "quantityInvalid" };
+
+  const db = supabaseServer();
+  const { data: livre, error: lecture } = await db
+    .from("livres_librairie")
+    .select("nom, stock:stocks_librairie(quantite)")
+    .eq("id", id)
+    .maybeSingle();
+  if (lecture) { console.error("ajusterQuantiteLibrairie :", lecture); return { statut: "erreur", erreur: "generic" }; }
+  if (!livre) return { statut: "erreur", erreur: "notFound" };
+
+  const actuelle = livre.stock?.quantite ?? 0;
+  if (actuelle !== quantiteAttendue) {
+    revalidatePath(CHEMIN_PAGE);
+    return { statut: "erreur", erreur: "stockChanged", quantiteActuelle: actuelle };
+  }
+  const delta = nouvelle - actuelle;
+  if (delta === 0) return { statut: "succes", nom: livre.nom, quantite: actuelle, modifiee: false };
+
+  const { error } = await db
+    .from("mouvements_stock")
+    .insert({ systeme: "librairie", livre_id: id, type_mouvement: "ajustement", quantite: delta });
+  if (error) {
+    // 23514 : le trigger refuse un stock négatif (stock modifié au même instant)
+    if (error.code === "23514") return { statut: "erreur", erreur: "stockChanged" };
+    console.error("ajusterQuantiteLibrairie :", error);
+    return { statut: "erreur", erreur: "generic" };
+  }
+
+  revalidatePath(CHEMIN_PAGE);
+  return { statut: "succes", nom: livre.nom, quantite: nouvelle, modifiee: true };
 }
 
 export async function supprimerLivreLibrairie(id: number): Promise<EtatAction> {

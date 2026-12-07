@@ -24,7 +24,7 @@ type CategorieComboboxProps = {
 type Creation = { nomAr: string; nomFr: string };
 
 /**
- * Select intelligent : recherche pendant la saisie (noms arabe et français),
+ * Select intelligent : noms dans la langue choisie, recherche pendant la saisie,
  * ajout d'une catégorie absente puis sélection automatique, sans doublon.
  */
 export function CategorieCombobox({ id, name, categories, defaultValue, invalid, describedBy, creerCategorie }: CategorieComboboxProps) {
@@ -50,7 +50,8 @@ export function CategorieCombobox({ id, name, categories, defaultValue, invalid,
 
   const resultats = useMemo(() => {
     const q = cleRecherche(saisie ?? "");
-    const filtres = q ? liste.filter((c) => [c.nomAr, c.nomFr].some((n) => n && cleRecherche(n).includes(q))) : liste;
+    // Recherche sur le nom affiché (langue choisie) ; les doublons, eux, sont vérifiés dans les deux langues
+    const filtres = q ? liste.filter((c) => cleRecherche(nomCategorie(c, locale)).includes(q)) : liste;
     return [...filtres].sort((a, b) => nomCategorie(a, locale).localeCompare(nomCategorie(b, locale), locale));
   }, [liste, saisie, locale]);
 
@@ -185,7 +186,6 @@ export function CategorieCombobox({ id, name, categories, defaultValue, invalid,
             onMouseDown={(e) => e.preventDefault()} // garder le focus dans le champ
           >
             {resultats.map((c, i) => {
-              const autreNom = locale === "ar" ? c.nomFr : c.nomAr;
               const estChoisie = c.id === selection;
               return (
                 <li
@@ -199,9 +199,6 @@ export function CategorieCombobox({ id, name, categories, defaultValue, invalid,
                 >
                   <Check className={`size-4 shrink-0 text-[#22804f] ${estChoisie ? "" : "invisible"}`} aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate text-page-fg">{nomCategorie(c, locale)}</span>
-                  {autreNom && (
-                    <span className="truncate text-xs text-page-subtle" lang={locale === "ar" ? "fr" : "ar"} dir="auto">{autreNom}</span>
-                  )}
                 </li>
               );
             })}

@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import Toast from "react-bootstrap/Toast";
 import { BookOpen, CircleCheck, Plus, ShoppingCart } from "lucide-react";
 import {
+  ajusterQuantiteLibrairie,
   creerCategorieLibrairie,
   creerLivreLibrairie,
   modifierLivreLibrairie,
@@ -14,11 +15,12 @@ import type { Categorie, Livre, StatistiquesEspace } from "@/lib/livres/types";
 import { ConfirmDeleteModal } from "./confirm-delete-modal";
 import { LivreCard } from "./livre-card";
 import { LivreFormModal } from "./livre-form-modal";
+import { QuantiteModal } from "./quantite-modal";
 import { StatCard } from "./stat-card";
 
 type Formulaire = { mode: "ajout" } | { mode: "modification"; livre: Livre };
 /** Message stocké par clé : traduit à l'affichage, donc suit un changement de langue. */
-type Notification = { id: number; cle: "created" | "updated" | "deleted"; nom: string };
+type Notification = { id: number; cle: "created" | "updated" | "deleted" | "quantity" | "quantityUnchanged"; nom: string; quantite?: number };
 
 type LibrairieViewProps = {
   livres: Livre[];
@@ -32,10 +34,11 @@ export function LibrairieView({ livres, categories, statistiques }: LibrairieVie
   const [formulaire, setFormulaire] = useState<Formulaire | null>(null);
   const [ouvertures, setOuvertures] = useState(0); // remonte la modale à chaque ouverture (état vierge)
   const [aSupprimer, setASupprimer] = useState<Livre | null>(null);
+  const [aAjuster, setAAjuster] = useState<Livre | null>(null);
   const [notification, setNotification] = useState<Notification | null>(null);
 
   const ouvrir = (f: Formulaire) => { setFormulaire(f); setOuvertures((n) => n + 1); };
-  const notifier = (cle: Notification["cle"], nom: string) => setNotification({ id: Date.now(), cle, nom });
+  const notifier = (cle: Notification["cle"], nom: string, quantite?: number) => setNotification({ id: Date.now(), cle, nom, quantite });
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
 
   return (
@@ -69,7 +72,8 @@ export function LibrairieView({ livres, categories, statistiques }: LibrairieVie
           {livres.map((livre) => (
             <LivreCard key={livre.id} livre={livre}
               onEdit={(l) => ouvrir({ mode: "modification", livre: l })}
-              onDelete={setASupprimer} />
+              onDelete={setASupprimer}
+              onAdjust={setAAjuster} />
           ))}
         </div>
       )}
@@ -90,6 +94,19 @@ export function LibrairieView({ livres, categories, statistiques }: LibrairieVie
         />
       )}
 
+      {aAjuster && (
+        <QuantiteModal
+          key={aAjuster.id}
+          livre={aAjuster}
+          ajuster={ajusterQuantiteLibrairie}
+          onHide={() => setAAjuster(null)}
+          onSuccess={(r) => {
+            setAAjuster(null);
+            notifier(r.modifiee ? "quantity" : "quantityUnchanged", r.nom, r.quantite);
+          }}
+        />
+      )}
+
       <ConfirmDeleteModal
         livre={aSupprimer}
         supprimer={supprimerLivreLibrairie}
@@ -106,7 +123,7 @@ export function LibrairieView({ livres, categories, statistiques }: LibrairieVie
               <CircleCheck className="me-2 size-4 text-[#22804f]" aria-hidden="true" />
               <strong className="me-auto">{t("librairie.toast.title")}</strong>
             </Toast.Header>
-            <Toast.Body>{t(`librairie.toast.${notification.cle}`, { name: notification.nom })}</Toast.Body>
+            <Toast.Body>{t(`librairie.toast.${notification.cle}`, { name: notification.nom, quantity: nombre(notification.quantite ?? 0) })}</Toast.Body>
           </Toast>
         )}
       </div>

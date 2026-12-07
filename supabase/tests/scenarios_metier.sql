@@ -221,6 +221,32 @@ begin
   raise notice 'OK  R1 : ajustement -5 entrepôt -> 495 (librairie toujours 80)';
 end $$;
 
+-- Q1 : « Ajuster la quantité » de Ma librairie (même insertion que ajusterQuantiteLibrairie) :
+--      la quantité visée devient le stock, seul cet espace bouge, l'historique garde l'écart,
+--      et un ajustement qui rendrait le stock négatif est refusé (23514) sans rien changer.
+do $$
+declare
+  v_l bigint := (select id from public.livres_librairie where nom = 'Riyad as-Salihin');
+  v_e bigint := (select id from public.livres_entrepot  where nom = 'Riyad as-Salihin');
+  v_stock_e integer := (select quantite from public.stocks_entrepot where livre_id = v_e);
+  v_cible integer := 120;
+  v_delta integer := v_cible - (select quantite from public.stocks_librairie where livre_id = v_l);
+begin
+  insert into public.mouvements_stock (systeme, livre_id, type_mouvement, quantite) values ('librairie', v_l, 'ajustement', v_delta);
+  assert (select quantite from public.stocks_librairie where livre_id = v_l) = v_cible, 'Q1 quantité visée non atteinte';
+  assert (select quantite from public.stocks_entrepot where livre_id = v_e) = v_stock_e, 'Q1 entrepôt modifié';
+  assert (select quantite from public.mouvements_stock where livre_librairie_id = v_l order by id desc limit 1) = v_delta, 'Q1 historique';
+  begin
+    insert into public.mouvements_stock (systeme, livre_id, type_mouvement, quantite) values ('librairie', v_l, 'ajustement', -(v_cible + 1));
+    raise exception 'ECHEC Q1 : stock négatif accepté';
+  exception when check_violation then null;
+  end;
+  assert (select quantite from public.stocks_librairie where livre_id = v_l) = v_cible, 'Q1 stock modifié par un ajustement refusé';
+  -- retour à la quantité précédente pour la suite des tests
+  insert into public.mouvements_stock (systeme, livre_id, type_mouvement, quantite) values ('librairie', v_l, 'ajustement', -v_delta);
+  raise notice 'OK  Q1 : ajuster la quantité (librairie) -> %, écart % historisé, négatif refusé, entrepôt inchangé', v_cible, v_delta;
+end $$;
+
 -- R2 : survente refusée, et la vente entière est annulée (atomicité)
 do $$
 declare

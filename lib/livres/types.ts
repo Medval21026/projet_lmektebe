@@ -31,6 +31,8 @@ export type CleErreur =
   | "priceInvalid"
   | "imageType"
   | "imageSize"
+  | "quantityInvalid"
+  | "stockChanged"
   | "bookInUse"
   | "notFound"
   | "generic";
@@ -45,5 +47,13 @@ export type EtatAction =
 
 export const ETAT_INITIAL: EtatAction = { statut: "inactif" };
 
+/** Résultat d'un ajustement de quantité (stock) d'un livre. */
+export type ResultatQuantite =
+  | { statut: "succes"; nom: string; quantite: number; modifiee: boolean }
+  | { statut: "erreur"; erreur: CleErreur; quantiteActuelle?: number };
+
+/** Quantité maximale saisissable pour un livre (évite les fautes de frappe énormes). */
+export const QUANTITE_MAX = 1_000_000;
+
 export const IMAGE_TYPES_ACCEPTES = ["image/jpeg", "image/png", "image/webp"] as const;
-export const IMAGE_TAILLE_MAX = 5 * 1024 * 1024; // 5 Mo, comme le bucket
+export const IMAGE_TAILLE_MAX = 10 * 1024 * 1024; // 10 Mo, comme le bucket

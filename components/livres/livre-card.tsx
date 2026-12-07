@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { BookOpen, Pencil, Trash2 } from "lucide-react";
+import { BookOpen, PackagePlus, Pencil, Trash2 } from "lucide-react";
 import { nomCategorie } from "@/lib/livres/categories";
 import type { Livre } from "@/lib/livres/types";
 
@@ -9,10 +9,12 @@ type LivreCardProps = {
   livre: Livre;
   onEdit: (livre: Livre) => void;
   onDelete: (livre: Livre) => void;
+  /** Gestion individuelle de la quantité (hors modale d'ajout) */
+  onAdjust: (livre: Livre) => void;
 };
 
 /** Carte Bootstrap d'un livre : image en fond, modifier en haut, supprimer en pied. */
-export function LivreCard({ livre, onEdit, onDelete }: LivreCardProps) {
+export function LivreCard({ livre, onEdit, onDelete, onAdjust }: LivreCardProps) {
   const t = useTranslations();
   const format = useFormatter();
   const locale = useLocale();
@@ -60,12 +62,22 @@ export function LivreCard({ livre, onEdit, onDelete }: LivreCardProps) {
           </div>
           <div>
             <dt className="text-xs text-page-muted">{t("librairie.card.stock")}</dt>
-            <dd className="m-0 font-semibold text-page-fg">{format.number(livre.stock, { numberingSystem: "latn" })}</dd>
+            <dd className="m-0 font-semibold text-page-fg" data-quantite={livre.stock}>{format.number(livre.stock, { numberingSystem: "latn" })}</dd>
           </div>
         </dl>
       </div>
 
-      <div className="card-footer flex justify-end bg-white px-4 py-3">
+      <div className="card-footer flex items-center justify-between gap-2 bg-white px-4 py-3">
+        <button
+          type="button"
+          onClick={() => onAdjust(livre)}
+          className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5"
+          aria-label={t("librairie.card.adjustLabel", { name: livre.nom })}
+          data-action="ajuster-quantite"
+        >
+          <PackagePlus className="size-4" aria-hidden="true" />
+          {t("librairie.card.adjust")}
+        </button>
         <button
           type="button"
           onClick={() => onDelete(livre)}

@@ -53,12 +53,14 @@
       "text": "Ajoutez votre premier livre pour commencer."
     },
     "card": {
-      "stock": "Stock",
+      "stock": "Quantité",
       "price": "Prix de vente",
       "edit": "Modifier « {name} »",
       "delete": "Supprimer « {name} »",
       "deleteLabel": "Supprimer",
-      "noImage": "Pas d’image"
+      "noImage": "Pas d’image",
+      "adjust": "Ajuster",
+      "adjustLabel": "Ajuster la quantité de « {name} »"
     },
     "form": {
       "addTitle": "Ajouter un livre",
@@ -70,7 +72,7 @@
       "typePlaceholder": "Choisir…",
       "price": "Prix de vente",
       "image": "Image de couverture",
-      "imageHint": "JPEG, PNG ou WebP, 5 Mo maximum.",
+      "imageHint": "JPEG, PNG ou WebP, 10 Mo maximum.",
       "imageKeep": "Laissez vide pour conserver l’image actuelle.",
       "preview": "Aperçu de l’image",
       "save": "Enregistrer",
@@ -89,6 +91,15 @@
       "existingSelected": "Cette catégorie existe déjà : elle a été sélectionnée.",
       "categoryCreated": "Catégorie ajoutée et sélectionnée."
     },
+    "quantity": {
+      "title": "Ajuster la quantité",
+      "current": "Quantité actuelle",
+      "new": "Nouvelle quantité",
+      "difference": "Ajustement : {delta}",
+      "hint": "La différence est enregistrée comme ajustement dans les mouvements de stock (historique définitif).",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…"
+    },
     "delete": {
       "title": "Supprimer le livre",
       "message": "Voulez-vous vraiment supprimer « {name} » ? Cette action est irréversible.",
@@ -99,7 +110,9 @@
       "title": "Ma librairie",
       "created": "Le livre « {name} » a été ajouté.",
       "updated": "Le livre « {name} » a été modifié.",
-      "deleted": "Le livre « {name} » a été supprimé."
+      "deleted": "Le livre « {name} » a été supprimé.",
+      "quantity": "La quantité de « {name} » est maintenant {quantity}.",
+      "quantityUnchanged": "La quantité de « {name} » n’a pas changé."
     },
     "errors": {
       "nameRequired": "Le nom du livre est obligatoire.",
@@ -107,12 +120,14 @@
       "typeInvalid": "Choisissez un type valide.",
       "priceInvalid": "Saisissez un prix valide (0 ou plus).",
       "imageType": "Format d’image non pris en charge (JPEG, PNG ou WebP).",
-      "imageSize": "L’image dépasse 5 Mo.",
+      "imageSize": "L’image dépasse 10 Mo.",
       "bookInUse": "Ce livre a déjà des achats, des ventes ou des mouvements : il ne peut pas être supprimé.",
       "notFound": "Ce livre n’existe plus.",
       "generic": "Une erreur est survenue. Veuillez réessayer.",
       "load": "Impossible de charger les livres. Vérifiez la connexion à la base de données.",
-      "categoryNamesRequired": "Les noms arabe et français de la catégorie sont obligatoires."
+      "categoryNamesRequired": "Les noms arabe et français de la catégorie sont obligatoires.",
+      "quantityInvalid": "Saisissez un nombre entier (0 ou plus).",
+      "stockChanged": "La quantité a été modifiée entre-temps : la valeur actuelle a été mise à jour, vérifiez votre saisie."
     }
   }
 }

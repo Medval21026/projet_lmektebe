@@ -6,8 +6,8 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
   experimental: {
-    // Images de couverture jusqu'à 5 Mo (+ champs du formulaire)
-    serverActions: { bodySizeLimit: "6mb" },
+    // Images de couverture jusqu’à 10 Mo (+ champs du formulaire)
+    serverActions: { bodySizeLimit: "11mb" },
   },
   sassOptions: {
     // Bootstrap 5.3 utilise encore @import : on masque ses avertissements de dépréciation
