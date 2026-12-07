@@ -4,12 +4,13 @@ import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { LivreVendu } from "@/lib/livres/plus-vendus-types";
 
-const NOMBRE_INITIAL = 8;
+const NOMBRE_INITIAL = 5;
 /** Couleur des barres (vert de l'application, contraste ≥ 3:1 sur blanc) */
 const COULEUR = "#22804f";
 
 /**
- * « Livres les plus vendus » aujourd'hui : barres horizontales classées, quantité au
+ * « Livres les plus vendus » depuis le début : 5 livres, « + » pour les autres ;
+ * barres horizontales classées, quantité au
  * bout de chaque barre ; survol ou focus clavier = infobulle (quantité et montant).
  * Le sens suit la langue (en arabe, les barres partent de la droite).
  */
@@ -40,7 +41,7 @@ export function LivresPlusVendus({ livres }: { livres: LivreVendu[] }) {
           <ol className="m-0 list-none space-y-2 p-0">
             {affiches.map((l, i) => (
               <li key={`${l.nom}-${i}`} tabIndex={0} aria-label={`${l.nom} : ${t("tooltip", { n: nombre(l.quantite), amount: montant(l.montant) })}`}
-                className={`relative grid grid-cols-[minmax(0,9rem)_1fr] items-center gap-3 rounded-md px-1 py-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[#22804f]/40 sm:grid-cols-[minmax(0,15rem)_1fr] ${actif === i ? "bg-[#f1f4f7]" : ""}`}
+                className={`relative grid grid-cols-[minmax(0,8rem)_1fr] items-center gap-3 rounded-md px-1 py-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[#22804f]/40 sm:grid-cols-[minmax(0,11rem)_1fr] ${actif === i ? "bg-[#f1f4f7]" : ""}`}
                 onPointerEnter={() => setActif(i)} onPointerLeave={() => setActif(null)} onFocus={() => setActif(i)} onBlur={() => setActif(null)}
                 data-livre-classe={i}>
                 <span className="truncate text-sm text-page-fg" title={l.nom}><bdi>{l.nom}</bdi></span>
@@ -61,8 +62,9 @@ export function LivresPlusVendus({ livres }: { livres: LivreVendu[] }) {
         )}
 
         {livres.length > NOMBRE_INITIAL && (
-          <button type="button" className="self-start text-sm font-medium text-[#1d6b43] hover:underline" onClick={() => setTous(!tous)} data-tous-les-livres>
-            {tous ? t("showLess") : t("showAll", { n: nombre(livres.length) })}
+          <button type="button" className="btn btn-outline-secondary btn-sm self-start tabular-nums" onClick={() => setTous(!tous)}
+            aria-expanded={tous} aria-label={tous ? t("showLess") : t("showMoreLabel", { n: nombre(livres.length - NOMBRE_INITIAL) })} data-tous-les-livres>
+            {tous ? t("showLess") : <span dir="ltr">+ {nombre(livres.length - NOMBRE_INITIAL)}</span>}
           </button>
         )}
       </div>

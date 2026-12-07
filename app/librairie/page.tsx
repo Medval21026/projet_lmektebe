@@ -12,7 +12,7 @@ import {
   statistiquesLibrairie,
   ventesParLivreLibrairie,
 } from "@/lib/livres/librairie";
-import { livresPlusVendusAujourdhui } from "@/lib/livres/plus-vendus";
+import { livresPlusVendus } from "@/lib/livres/plus-vendus";
 
 export const generateMetadata = () => sectionMetadata("bookstore");
 
@@ -20,7 +20,7 @@ export const generateMetadata = () => sectionMetadata("bookstore");
 export default async function LibrairiePage() {
   let donnees;
   try {
-    const [livres, ventes, plusVendus] = await Promise.all([listerLivresLibrairie(), ventesParLivreLibrairie(), livresPlusVendusAujourdhui()]);
+    const [livres, ventes, plusVendus] = await Promise.all([listerLivresLibrairie(), ventesParLivreLibrairie(), livresPlusVendus()]);
     donnees = { livres, stats: await statistiquesLibrairie(livres, ventes), plusVendus };
   } catch (e) {
     console.error("Chargement de « Ma librairie » :", e);
@@ -60,7 +60,10 @@ export default async function LibrairiePage() {
         <StatCard compact icon={Banknote} tone="amber" value={montant(stats.chiffreAffaires)} label={t("stats.revenue")} hint={t("stats.revenueHint")} />
       </div>
 
-      <LivresPlusVendus livres={plusVendus} />
+      {/* Livres les plus vendus : la moitié de la largeur sur grand écran */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <LivresPlusVendus livres={plusVendus} />
+      </div>
     </section>
   );
 }

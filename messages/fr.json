@@ -199,13 +199,13 @@
     },
     "topBooks": {
       "title": "Livres les plus vendus",
-      "subtitle": "Exemplaires vendus aujourd'hui, du plus vendu au moins vendu",
-      "empty": "Aucune vente aujourd'hui",
+      "subtitle": "Exemplaires vendus depuis le début, du plus vendu au moins vendu",
+      "empty": "Aucune vente enregistrée",
       "copies": "exemplaires",
       "amount": "montant",
       "tooltip": "{n} exemplaires, {amount}",
-      "showAll": "Afficher tous les livres ({n})",
-      "showLess": "Afficher moins"
+      "showLess": "Afficher moins",
+      "showMoreLabel": "{n, plural, one {Afficher le livre suivant} other {Afficher les {n} autres livres}}"
     }
   },
   "clientOrders": {
