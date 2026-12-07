@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
-import { ArrowDown, ArrowUp, Check, Layers, PackagePlus } from "lucide-react";
+import { ArrowDown, ArrowUp, BookOpen, Check, Layers, PackagePlus } from "lucide-react";
 import { QUANTITE_MAX, type CleErreur, type Livre, type ResultatQuantite } from "@/lib/livres/types";
 import { Compteur } from "./compteur";
 
@@ -50,48 +50,61 @@ export function QuantiteModal({ livre, ajuster, onHide, onSuccess }: QuantiteMod
   };
 
   return (
-    <Modal show onHide={enCours ? undefined : onHide} centered backdrop={enCours ? "static" : true} aria-labelledby="quantite-titre">
+    <Modal show onHide={enCours ? undefined : onHide} centered backdrop={enCours ? "static" : true}
+      dialogClassName="sm:max-w-[25rem]" aria-labelledby="quantite-titre">
       <form noValidate onSubmit={appliquer}>
-        <Modal.Header closeButton={!enCours} closeLabel={t("common.close")}>
-          <Modal.Title id="quantite-titre" className="flex items-center gap-3 text-lg font-semibold">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-[#efeafc] text-[#5b3fc4]">
-              <PackagePlus className="size-5" aria-hidden="true" />
+        <Modal.Header closeButton={!enCours} closeLabel={t("common.close")} className="px-4 py-3">
+          <Modal.Title id="quantite-titre" className="flex items-center gap-2.5 text-base font-semibold">
+            <span className="flex size-8 items-center justify-center rounded-lg bg-[#efeafc] text-[#5b3fc4]">
+              <PackagePlus className="size-4" aria-hidden="true" />
             </span>
             {t("librairie.quantity.title")}
           </Modal.Title>
         </Modal.Header>
 
-        <Modal.Body className="space-y-4">
-          <div className="flex items-center justify-between gap-3 rounded-lg bg-[#f4f6f9] px-3 py-2 text-sm">
-            <span className="min-w-0 truncate font-medium text-page-fg">{livre.nom}</span>
-            <span className="shrink-0 text-page-muted">
-              {t("librairie.quantity.current")} : <strong className="text-page-fg" data-quantite-actuelle={actuelle}>{nombre(actuelle)}</strong>
-            </span>
+        <Modal.Body className="space-y-3 px-4 py-3">
+          {/* Le livre et sa quantité actuelle */}
+          <div className="flex items-center gap-2.5">
+            <div className="flex aspect-[3/4] w-9 shrink-0 items-center justify-center overflow-hidden rounded bg-[#eef1f5]">
+              {livre.imageUrl
+                ? <img src={livre.imageUrl} alt="" className="size-full object-cover" />
+                : <BookOpen className="size-4 text-page-subtle" aria-hidden="true" />}
+            </div>
+            <div className="min-w-0 text-xs leading-5">
+              <p className="m-0 truncate text-sm font-semibold text-page-fg">{livre.nom}</p>
+              <p className="m-0 text-page-muted">
+                {t("librairie.quantity.current")} : <strong className="text-page-fg" data-quantite-actuelle={actuelle}>{nombre(actuelle)}</strong>
+              </p>
+            </div>
           </div>
 
           <div>
-            <label htmlFor="quantite-ecart" className="form-label">{t("librairie.quantity.delta")}</label>
-            <div className="flex items-center gap-3">
-              <div className="w-48 max-w-full">
-                <Compteur id="quantite-ecart" valeur={saisie} signe min={-actuelle} max={QUANTITE_MAX - actuelle}
+            <label htmlFor="quantite-ecart" className="form-label mb-1 text-sm">{t("librairie.quantity.delta")}</label>
+            <div className="flex items-center gap-2.5">
+              <div className="min-w-0 flex-1">
+                <Compteur id="quantite-ecart" compact valeur={saisie} signe min={-actuelle} max={QUANTITE_MAX - actuelle}
                   onChange={(v) => { setSaisie(v); setErreur(null); }} invalide={negative || tropGrande}
                   libelleMoins={t("librairie.quantity.decrease")} libellePlus={t("librairie.quantity.increase")}
                   describedBy="quantite-apercu" autoFocus disabled={enCours} />
               </div>
               {/* Aperçu en direct de l'écart */}
               <span data-ecart={ecart} aria-hidden="true"
-                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-base font-semibold tabular-nums ${
+                className={`inline-flex h-10 shrink-0 items-center gap-1 rounded-lg px-3 text-base font-semibold tabular-nums ${
                   ecart > 0 ? "bg-[#e8f5ee] text-[#1d6b43]" : ecart < 0 ? "bg-red-50 text-[#b4342d]" : "bg-[#eef1f5] text-page-muted"}`}>
                 {ecart > 0 && <ArrowUp className="size-4" aria-hidden="true" />}
                 {ecart < 0 && <ArrowDown className="size-4" aria-hidden="true" />}
                 <span dir="ltr">{ecartTexte}</span>
               </span>
             </div>
-            <p id="quantite-apercu" className={`m-0 mt-2 flex items-center gap-2 text-sm ${negative ? "text-[#b4342d]" : "text-page-fg"}`} aria-live="polite">
+          </div>
+
+          {/* Nouvelle quantité, en direct */}
+          <div className="rounded-lg bg-[#f4f6f9] px-3 py-2.5">
+            <p id="quantite-apercu" className={`m-0 flex items-center gap-2 text-sm font-medium ${negative ? "text-[#b4342d]" : "text-page-fg"}`} aria-live="polite">
               <Layers className="size-4 shrink-0 text-[#2f6fd1]" aria-hidden="true" />
               {negative ? t("librairie.quantity.negative") : <span data-nouvelle-quantite={nouvelle}>{t("librairie.quantity.newQuantity", { n: nombre(nouvelle) })}</span>}
             </p>
-            <div className="form-text">{t("librairie.quantity.hint")}</div>
+            <p className="m-0 mt-1 text-xs text-page-muted">{t("librairie.quantity.hint")}</p>
           </div>
 
           {erreur && (
@@ -101,11 +114,11 @@ export function QuantiteModal({ livre, ajuster, onHide, onSuccess }: QuantiteMod
           )}
         </Modal.Body>
 
-        <Modal.Footer>
-          <button type="button" className="btn btn-outline-secondary" onClick={onHide} disabled={enCours}>
+        <Modal.Footer className="px-4 py-2.5">
+          <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onHide} disabled={enCours}>
             {t("common.cancel")}
           </button>
-          <button type="submit" className="btn btn-primary inline-flex items-center gap-2" disabled={enCours || !valide}>
+          <button type="submit" className="btn btn-primary btn-sm inline-flex items-center gap-1.5" disabled={enCours || !valide}>
             {enCours ? <Spinner animation="border" size="sm" aria-hidden="true" /> : <Check className="size-4" aria-hidden="true" />}
             {enCours ? t("librairie.quantity.saving") : t("librairie.quantity.apply")}
           </button>
