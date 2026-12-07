@@ -13,6 +13,7 @@ import {
   type ResultatPdf,
   type ResultatVenteGroupe,
   type SaisieVenteGroupe,
+  type ResultatRetrait,
 } from "./vente-groupe-types";
 
 /*
@@ -144,6 +145,7 @@ export async function listerDocumentsVentesGroupe(): Promise<DocumentVenteGroupe
     .from("ventes_groupe_librairie")
     .select("id, nom_client")
     .not("pdf_chemin", "is", null)
+    .is("date_retrait", null) // documents retirés de l'historique : masqués
     .order("date_creation", { ascending: false })
     .order("id", { ascending: false });
   if (error) throw error;
@@ -154,10 +156,34 @@ export async function listerDocumentsVentesGroupe(): Promise<DocumentVenteGroupe
 export async function lirePdfVenteGroupe(id: number): Promise<{ nomClient: string; contenu: Blob } | null> {
   if (!Number.isSafeInteger(id) || id < 1) return null;
   const db = supabaseServer();
-  const { data: vente, error } = await db.from("ventes_groupe_librairie").select("nom_client, pdf_chemin").eq("id", id).maybeSingle();
+  const { data: vente, error } = await db.from("ventes_groupe_librairie").select("nom_client, pdf_chemin, date_retrait").eq("id", id).maybeSingle();
   if (error) throw error;
-  if (!vente?.pdf_chemin) return null;
+  if (!vente?.pdf_chemin || vente.date_retrait) return null;
   const { data: contenu, error: telechargement } = await db.storage.from(BUCKET_VENTES_GROUPE).download(vente.pdf_chemin);
   if (telechargement) throw telechargement;
   return { nomClient: vente.nom_client, contenu };
+}
+
+/**
+ * Retire un document de l'historique des paiements (accord de l'utilisateur,
+ * migration 20261215090000) : la date de retrait est posée (une seule fois), puis
+ * le fichier PDF est effacé du bucket. La vente elle-même reste entière et comptée.
+ */
+export async function retirerPdfVenteGroupe(id: number): Promise<ResultatRetrait> {
+  if (!Number.isSafeInteger(id) || id < 1) return { statut: "erreur", erreur: "notFound" };
+  const db = supabaseServer();
+  const { data, error } = await db
+    .from("ventes_groupe_librairie")
+    .update({ date_retrait: new Date().toISOString() })
+    .eq("id", id)
+    .not("pdf_chemin", "is", null)
+    .is("date_retrait", null)
+    .select("pdf_chemin");
+  if (error) { console.error("retirerPdfVenteGroupe :", error); return { statut: "erreur", erreur: "generic" }; }
+  const chemin = data?.[0]?.pdf_chemin;
+  if (!chemin) return { statut: "erreur", erreur: "notFound" };
+  // Le document est déjà masqué ; si l'effacement du fichier échoue, il est seulement journalisé
+  const { error: effacement } = await db.storage.from(BUCKET_VENTES_GROUPE).remove([chemin]);
+  if (effacement) console.error("retirerPdfVenteGroupe (fichier) :", effacement);
+  return { statut: "succes" };
 }

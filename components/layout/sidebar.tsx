@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { BookOpen, X } from "lucide-react";
+import { X } from "lucide-react";
+import { LogoDarAlTayseer } from "./logo";
 import { BRAND_NAME, BRAND_NAME_AR } from "@/i18n/brand";
 import { isActive, isCurrent, navigation } from "./navigation";
 
@@ -31,8 +32,8 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       {/* Marque : nom de la maison (doré du logo) et « للنشر والتوزيع » / « Édition et distribution » */}
       <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-sidebar-border px-5">
         <Link href="/" onClick={onClose} className="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-accent">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-brand-logo text-white">
-            <BookOpen className="size-5" aria-hidden="true" />
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white p-1" data-logo-sidebar>
+            <LogoDarAlTayseer className="size-full" />
           </span>
           <span className="leading-tight">
             <span className="block text-base font-bold text-brand-gold" dir={arabe ? "rtl" : "ltr"} lang={arabe ? "ar" : "en"} data-nom-marque>{arabe ? BRAND_NAME_AR : BRAND_NAME}</span>

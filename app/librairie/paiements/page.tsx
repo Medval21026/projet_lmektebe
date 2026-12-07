@@ -4,13 +4,14 @@ import { sectionMetadata } from "@/components/layout/page-placeholder";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
 import { ActionsDocument } from "@/components/livres/vente-groupe/actions-document";
 import { listerDocumentsVentesGroupe } from "@/lib/livres/vente-groupe";
+import { retirerDocumentVenteGroupe } from "./actions";
 import { nomFichierPdf, type DocumentVenteGroupe } from "@/lib/livres/vente-groupe-types";
 
 export const generateMetadata = () => sectionMetadata("payments");
 
 /**
  * Historique des paiements de Ma librairie : uniquement les PDF des ventes par groupe,
- * nommés d'après le client (« Ahmed Mohamed.pdf »), à consulter, télécharger ou imprimer.
+ * nommés d'après le client (« Ahmed Mohamed.pdf »), à consulter, télécharger, imprimer ou retirer (x).
  */
 export default async function PaiementsPage() {
   let documents: DocumentVenteGroupe[];
@@ -43,7 +44,7 @@ export default async function PaiementsPage() {
           <div className="min-w-0 flex-1 truncate text-sm font-semibold text-page-fg" title={nomFichierPdf(d.nomClient)} data-nom-document>
             <bdi>{nomFichierPdf(d.nomClient)}</bdi>
           </div>
-          <ActionsDocument id={d.id} nom={nomFichierPdf(d.nomClient)} />
+          <ActionsDocument id={d.id} nom={nomFichierPdf(d.nomClient)} retirer={retirerDocumentVenteGroupe} />
         </li>
       ))}
     </ul>

@@ -107,8 +107,12 @@ declare g bigint := (select max(id) from public.ventes_groupe_librairie);
 begin
   update public.ventes_groupe_librairie set pdf_chemin = 'VG-test.pdf', pdf_date = now() where id = g;
   assert (select pdf_chemin from public.ventes_groupe_librairie where id = g) = 'VG-test.pdf', 'G4 PDF non attaché';
-  -- 2e PDF : la politique (pdf_chemin is null) ne voit plus la ligne -> 0 ligne modifiée
-  update public.ventes_groupe_librairie set pdf_chemin = 'autre.pdf', pdf_date = now() where id = g;
+  -- 2e PDF : refusé (0 ligne visible pour la politique du PDF, ou refus du trigger
+  -- depuis la politique de retrait 20261215090000) ; le PDF reste le même
+  begin
+    update public.ventes_groupe_librairie set pdf_chemin = 'autre.pdf', pdf_date = now() where id = g;
+  exception when check_violation then null;
+  end;
   assert (select pdf_chemin from public.ventes_groupe_librairie where id = g) = 'VG-test.pdf', 'G4 PDF remplacé';
   begin
     update public.ventes_groupe_librairie set nom_client = 'Autre' where id = g;
@@ -145,6 +149,33 @@ begin
   end;
   assert (select count(*) from public.ventes_groupe_librairie where id = g) = 1, 'G5 ligne disparue';
   raise notice 'OK  G5 : ligne protégée par trigger (modification du client, du PDF et suppression refusées)';
+end $$;
+
+-- G7 : retrait d'un PDF (une seule fois, sur un PDF existant ; la vente reste)
+do $$
+declare
+  g bigint := (select max(id) from public.ventes_groupe_librairie);
+  v bigint := (select vente_id from public.ventes_groupe_librairie where id = g);
+  lignes int := (select count(*) from public.details_ventes_librairie where vente_id = v);
+begin
+  if (select pdf_chemin from public.ventes_groupe_librairie where id = g) is null then
+    update public.ventes_groupe_librairie set pdf_chemin = 'G7.pdf', pdf_date = now() where id = g;
+  end if;
+  update public.ventes_groupe_librairie set date_retrait = now() where id = g;
+  assert (select date_retrait from public.ventes_groupe_librairie where id = g) is not null, 'G7 retrait non posé';
+  begin
+    update public.ventes_groupe_librairie set date_retrait = null where id = g;
+    assert false, 'G7 retrait annulé';
+  exception when check_violation then null;
+  end;
+  assert (select count(*) from public.details_ventes_librairie where vente_id = v) = lignes and lignes > 0, 'G7 lignes de vente touchées';
+  begin
+    insert into public.ventes_groupe_librairie (vente_id, reference, nom_client, date_retrait)
+      values (-1, 'X', 'X', now());
+    assert false, 'G7 retrait sans PDF';
+  exception when check_violation or foreign_key_violation then null;
+  end;
+  raise notice 'OK  G7 : retrait du PDF posé une fois, définitif ; la vente et ses lignes restent';
 end $$;
 
 -- G6 : anon n'a aucun accès

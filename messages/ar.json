@@ -472,6 +472,17 @@
     "listLabel": "ملفات PDF لمبيعات مجموعات الكتب",
     "open": "فتح «{name}»",
     "download": "تنزيل «{name}»",
-    "print": "طباعة «{name}»"
+    "print": "طباعة «{name}»",
+    "remove": "حذف {name}",
+    "removeTitle": "حذف المستند",
+    "removeMessage": "حذف <b>{name}</b> من سجل المدفوعات؟",
+    "removeNote": "سيُحذف ملف PDF نهائيًا. تبقى عملية البيع مسجلة: لا يتغير المخزون ولا رقم المبيعات.",
+    "removeConfirm": "حذف",
+    "removing": "جارٍ الحذف…",
+    "cancel": "إلغاء",
+    "removeErrors": {
+      "notFound": "هذا المستند محذوف بالفعل.",
+      "generic": "تعذّر الحذف. حاول مرة أخرى."
+    }
   }
 }

@@ -472,6 +472,17 @@
     "listLabel": "Documents PDF des ventes par groupe",
     "open": "Ouvrir « {name} »",
     "download": "Télécharger « {name} »",
-    "print": "Imprimer « {name} »"
+    "print": "Imprimer « {name} »",
+    "remove": "Supprimer {name}",
+    "removeTitle": "Supprimer le document",
+    "removeMessage": "Supprimer <b>{name}</b> de l'historique des paiements ?",
+    "removeNote": "Le fichier PDF sera effacé définitivement. La vente reste enregistrée : le stock et le chiffre d'affaires ne changent pas.",
+    "removeConfirm": "Supprimer",
+    "removing": "Suppression…",
+    "cancel": "Annuler",
+    "removeErrors": {
+      "notFound": "Ce document a déjà été supprimé.",
+      "generic": "La suppression a échoué. Réessayez."
+    }
   }
 }

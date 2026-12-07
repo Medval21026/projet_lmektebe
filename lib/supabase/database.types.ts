@@ -775,6 +775,7 @@ export type Database = {
       ventes_groupe_librairie: {
         Row: {
           date_creation: string
+          date_retrait: string | null
           id: number
           nom_client: string
           pdf_chemin: string | null
@@ -786,6 +787,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           date_creation?: string
+          date_retrait?: string | null
           id?: never
           nom_client: string
           pdf_chemin?: string | null
@@ -796,6 +798,7 @@ export type Database = {
         }
         Update: {
           date_creation?: string
+          date_retrait?: string | null
           id?: never
           nom_client?: string
           pdf_chemin?: string | null

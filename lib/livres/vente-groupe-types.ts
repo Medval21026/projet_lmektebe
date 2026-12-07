@@ -53,6 +53,8 @@ export type ResultatVenteGroupe =
 
 export type CleErreurPdf = "pdfInvalid" | "pdfTooLarge" | "pdfAlreadySaved" | "notFound" | "generic";
 export type ResultatPdf = { statut: "succes" } | { statut: "erreur"; erreur: CleErreurPdf };
+/** Retrait d'un document de l'historique des paiements */
+export type ResultatRetrait = { statut: "succes" } | { statut: "erreur"; erreur: "notFound" | "generic" };
 
 /** Document de l'historique des paiements : seul le nom du client est affiché. */
 export type DocumentVenteGroupe = { id: number; nomClient: string };

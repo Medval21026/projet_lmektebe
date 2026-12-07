@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { attacherPdfVenteGroupe, enregistrerVenteGroupe } from "@/lib/livres/vente-groupe";
-import type { ResultatPdf, ResultatVenteGroupe, SaisieVenteGroupe } from "@/lib/livres/vente-groupe-types";
+import { attacherPdfVenteGroupe, enregistrerVenteGroupe, retirerPdfVenteGroupe } from "@/lib/livres/vente-groupe";
+import type { ResultatPdf, ResultatRetrait, ResultatVenteGroupe, SaisieVenteGroupe } from "@/lib/livres/vente-groupe-types";
 
 /*
  * Server Actions de la vente par groupe (Ma librairie).
@@ -21,6 +21,13 @@ export async function vendreParGroupe(saisie: SaisieVenteGroupe): Promise<Result
 /** PDF généré dans le navigateur après la vente, enregistré une seule fois. */
 export async function enregistrerPdfVenteGroupe(id: number, form: FormData): Promise<ResultatPdf> {
   const resultat = await attacherPdfVenteGroupe(id, form.get("pdf"));
+  if (resultat.statut === "succes") revalidatePath("/librairie/paiements");
+  return resultat;
+}
+
+/** Croix (x) de l'historique : le document est retiré (fichier effacé) ; la vente reste comptée. */
+export async function retirerDocumentVenteGroupe(id: number): Promise<ResultatRetrait> {
+  const resultat = await retirerPdfVenteGroupe(id);
   if (resultat.statut === "succes") revalidatePath("/librairie/paiements");
   return resultat;
 }
