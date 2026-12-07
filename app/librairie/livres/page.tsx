@@ -91,10 +91,7 @@ export default async function MesLivresPage({ searchParams }: Props) {
       livres={affiches}
       messageVide={recherche ? t("books.noResults", { q: recherche }) : etatStock ? t(`books.emptyStock.${etatStock}`) : type ? t("books.emptyFiltered") : t("books.emptyOwnership")}
       entete={
-        <>
-          <h2 className="m-0 text-xl font-semibold text-page-fg">{t("books.title")}</h2>
-          <p className="m-0 mt-1 text-sm text-page-muted">{t("books.intro")}</p>
-        </>
+<h2 className="m-0 text-lg font-semibold text-page-fg">{t("books.title")}</h2>
       }
     >
       {/* Sections par propriété : onglets (URL partageable ; le filtre par type est réinitialisé) */}
@@ -132,11 +129,9 @@ export default async function MesLivresPage({ searchParams }: Props) {
         <StatCard compact icon={ShoppingBag} tone="amber" value={nombre(stats.exemplairesVendus)} label={t("stats.sold")} hint={t("stats.soldHintSince")} />
       </section>
 
-      {/* Filtre par type : liens (URL partageable, conservée au rafraîchissement) */}
-      {/* Filtre par type et, à côté, recherche par nom */}
-      <div className="flex flex-wrap items-center gap-3">
-        <nav aria-label={t("books.filterLabel")} className="flex flex-wrap items-center gap-3">
-          <span className="text-sm font-medium text-page-muted">{t("books.filterLabel")}</span>
+      {/* Une seule ligne : filtre par type, filtre par stock, recherche par nom (liens = URL partageable) */}
+      <div className="flex flex-wrap items-center gap-3 xl:flex-nowrap">
+        <nav aria-label={t("books.filterLabel")}>
           <ul className="m-0 inline-flex max-w-full list-none gap-1 overflow-x-auto rounded-lg border border-card-border bg-white p-1">
             {filtres.map((f) => {
               const actif = f.valeur === type;

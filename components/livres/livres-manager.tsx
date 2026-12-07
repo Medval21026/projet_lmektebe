@@ -61,9 +61,9 @@ export function LivresManager({ entete, children, typeParDefaut, proprieteParDef
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">{entete}</div>
-        <button type="button" className="btn btn-primary inline-flex shrink-0 items-center gap-2 self-start"
+        <button type="button" className="btn btn-primary btn-sm inline-flex shrink-0 items-center gap-1.5"
           onClick={() => ouvrir({ mode: "ajout" })}>
           <Plus className="size-4" aria-hidden="true" />
           {t("librairie.addBook")}

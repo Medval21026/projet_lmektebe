@@ -80,7 +80,6 @@
     },
     "books": {
       "title": "Livres",
-      "intro": "Tous les livres de ma librairie, classés par type.",
       "statsLabel": "Statistiques des livres",
       "filterLabel": "Filtrer par type",
       "ownershipLabel": "Propriété",
