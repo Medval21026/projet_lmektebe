@@ -153,14 +153,15 @@
     "sale": {
       "title": "Vendre un livre",
       "inStock": "En stock : {n}",
-      "basePrice": "Prix de vente : {price}",
-      "quantity": "Quantité à vendre",
+      "basePrice": "Prix du livre : {price}",
+      "quantity": "Quantité",
       "decrease": "Retirer 1",
       "increase": "Ajouter 1",
-      "price": "Prix unitaire (modifiable)",
-      "priceOk": "Prix accepté (≥ {min})",
-      "priceTooLow": "Le prix ne peut pas être inférieur à {min}.",
+      "price": "Prix unitaire",
+      "priceBelow": "Remise de {diff} par exemplaire (prix du livre : {min})",
+      "priceAbove": "{diff} de plus par exemplaire que le prix du livre",
       "total": "Total",
+      "totalDetail": "{q} × {price}",
       "stockAfter": "Stock après la vente : {n}",
       "confirm": "Confirmer la vente",
       "saving": "Vente en cours…",
@@ -199,7 +200,6 @@
       "stockChanged": "La quantité a été modifiée entre-temps : la valeur actuelle a été mise à jour, vérifiez votre saisie.",
       "saleQuantityInvalid": "Saisissez une quantité entière d’au moins 1.",
       "salePriceInvalid": "Saisissez un prix valide.",
-      "salePriceTooLow": "Le prix ne peut pas être inférieur au prix de vente du livre ({min}).",
       "stockInsufficient": "Stock insuffisant : la quantité disponible a été mise à jour ({n})."
     }
   }

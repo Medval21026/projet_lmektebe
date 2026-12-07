@@ -153,14 +153,15 @@
     "sale": {
       "title": "بيع كتاب",
       "inStock": "المتوفر: {n}",
-      "basePrice": "سعر البيع: {price}",
-      "quantity": "الكمية المراد بيعها",
+      "basePrice": "سعر الكتاب: {price}",
+      "quantity": "الكمية",
       "decrease": "إنقاص 1",
       "increase": "زيادة 1",
-      "price": "السعر للنسخة (يمكن تعديله)",
-      "priceOk": "السعر مقبول (≥ {min})",
-      "priceTooLow": "لا يمكن أن يقل السعر عن {min}.",
+      "price": "سعر النسخة",
+      "priceBelow": "خصم {diff} للنسخة (سعر الكتاب: {min})",
+      "priceAbove": "أعلى من سعر الكتاب بـ {diff} للنسخة",
       "total": "المجموع",
+      "totalDetail": "{q} × {price}",
       "stockAfter": "المخزون بعد البيع: {n}",
       "confirm": "تأكيد البيع",
       "saving": "جارٍ البيع…",
@@ -199,7 +200,6 @@
       "stockChanged": "تغيّرت الكمية في الأثناء: تم تحديث القيمة الحالية، تحقق من إدخالك.",
       "saleQuantityInvalid": "أدخل كمية صحيحة لا تقل عن 1.",
       "salePriceInvalid": "أدخل سعرًا صالحًا.",
-      "salePriceTooLow": "لا يمكن أن يقل السعر عن سعر بيع الكتاب ({min}).",
       "stockInsufficient": "المخزون غير كافٍ: تم تحديث الكمية المتوفرة ({n})."
     }
   }

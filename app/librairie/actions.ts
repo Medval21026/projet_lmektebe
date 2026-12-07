@@ -233,8 +233,8 @@ export async function ajusterQuantiteLibrairie(id: number, quantiteAttendue: num
 
 /**
  * Vend `quantite` exemplaires d'un livre au prix unitaire saisi.
- * Règle : le prix ne peut jamais être inférieur au prix de vente du livre (lu en
- * base au moment de la vente) ; un prix supérieur est accepté.
+ * Le prix unitaire est libre (≥ 0) : il peut être inférieur (remise) ou supérieur
+ * au prix de vente du livre ; il est figé sur la ligne de vente.
  * La vente passe par la RPC transactionnelle enregistrer_vente_librairie : en-tête,
  * ligne (prix figé) et mouvement de sortie, qui met à jour le stock (jamais négatif).
  */
@@ -250,14 +250,12 @@ export async function vendreLivreLibrairie(id: number, quantiteBrute: string, pr
   const db = supabaseServer();
   const { data: livre, error: lecture } = await db
     .from("livres_librairie")
-    .select("nom, prix_vente, stock:stocks_librairie(quantite)")
+    .select("nom, stock:stocks_librairie(quantite)")
     .eq("id", id)
     .maybeSingle();
   if (lecture) { console.error("vendreLivreLibrairie :", lecture); return { statut: "erreur", erreur: "generic" }; }
   if (!livre) return { statut: "erreur", erreur: "notFound" };
 
-  const prixMinimum = Number(livre.prix_vente);
-  if (Math.round(prix * 100) < Math.round(prixMinimum * 100)) return { statut: "erreur", erreur: "salePriceTooLow", prixMinimum };
   const stock = livre.stock?.quantite ?? 0;
   if (quantite > stock) return { statut: "erreur", erreur: "stockInsufficient", stockActuel: stock };
 
