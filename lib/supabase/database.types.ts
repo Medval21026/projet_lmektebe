@@ -74,91 +74,6 @@ export type Database = {
         }
         Relationships: []
       }
-      categories: {
-        Row: {
-          created_at: string
-          id: number
-          nom: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          id?: never
-          nom: string
-        }
-        Update: {
-          created_at?: string
-          id?: never
-          nom?: string
-        }
-        Relationships: []
-      }
-      categories_autres: {
-        Row: {
-          created_at: string
-          id: number
-          nom_ar: string | null
-          nom_fr: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          id?: never
-          nom_ar?: string | null
-          nom_fr?: string | null
-        }
-        Update: {
-          created_at?: string
-          id?: never
-          nom_ar?: string | null
-          nom_fr?: string | null
-        }
-        Relationships: []
-      }
-      categories_entrepot: {
-        Row: {
-          created_at: string
-          id: number
-          nom_ar: string | null
-          nom_fr: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          id?: never
-          nom_ar?: string | null
-          nom_fr?: string | null
-        }
-        Update: {
-          created_at?: string
-          id?: never
-          nom_ar?: string | null
-          nom_fr?: string | null
-        }
-        Relationships: []
-      }
-      categories_librairie: {
-        Row: {
-          created_at: string
-          id: number
-          nom_ar: string | null
-          nom_fr: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          id?: never
-          nom_ar?: string | null
-          nom_fr?: string | null
-        }
-        Update: {
-          created_at?: string
-          id?: never
-          nom_ar?: string | null
-          nom_fr?: string | null
-        }
-        Relationships: []
-      }
       demandes_clients_librairie: {
         Row: {
           achat_id: number | null
@@ -534,7 +449,6 @@ export type Database = {
       livres_autres: {
         Row: {
           bibliotheque_id: number
-          categorie_id: number | null
           created_at: string
           edition: string | null
           id: number
@@ -546,7 +460,6 @@ export type Database = {
         ComputedFields: never
         Insert: {
           bibliotheque_id: number
-          categorie_id?: number | null
           created_at?: string
           edition?: string | null
           id?: never
@@ -557,7 +470,6 @@ export type Database = {
         }
         Update: {
           bibliotheque_id?: number
-          categorie_id?: number | null
           created_at?: string
           edition?: string | null
           id?: never
@@ -581,18 +493,10 @@ export type Database = {
             referencedRelation: "soldes_bibliotheques_autres"
             referencedColumns: ["bibliotheque_id"]
           },
-          {
-            foreignKeyName: "livres_autres_categorie_id_fkey"
-            columns: ["categorie_id"]
-            isOneToOne: false
-            referencedRelation: "categories_autres"
-            referencedColumns: ["id"]
-          },
         ]
       }
       livres_entrepot: {
         Row: {
-          categorie_id: number | null
           created_at: string
           edition: string | null
           id: number
@@ -603,7 +507,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          categorie_id?: number | null
           created_at?: string
           edition?: string | null
           id?: never
@@ -613,7 +516,6 @@ export type Database = {
           type: Database["public"]["Enums"]["type_livre"]
         }
         Update: {
-          categorie_id?: number | null
           created_at?: string
           edition?: string | null
           id?: never
@@ -622,19 +524,10 @@ export type Database = {
           prix_vente?: number
           type?: Database["public"]["Enums"]["type_livre"]
         }
-        Relationships: [
-          {
-            foreignKeyName: "livres_entrepot_categorie_id_fkey"
-            columns: ["categorie_id"]
-            isOneToOne: false
-            referencedRelation: "categories_entrepot"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       livres_librairie: {
         Row: {
-          categorie_id: number | null
           created_at: string
           edition: string | null
           id: number
@@ -647,7 +540,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          categorie_id?: number | null
           created_at?: string
           edition?: string | null
           id?: never
@@ -659,7 +551,6 @@ export type Database = {
           type: Database["public"]["Enums"]["type_livre"]
         }
         Update: {
-          categorie_id?: number | null
           created_at?: string
           edition?: string | null
           id?: never
@@ -670,15 +561,7 @@ export type Database = {
           reserve_client?: boolean
           type?: Database["public"]["Enums"]["type_livre"]
         }
-        Relationships: [
-          {
-            foreignKeyName: "livres_librairie_categorie_id_fkey"
-            columns: ["categorie_id"]
-            isOneToOne: false
-            referencedRelation: "categories_librairie"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       mouvements_stock: {
         Row: {
