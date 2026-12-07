@@ -5,9 +5,11 @@ import { sectionMetadata } from "@/components/layout/page-placeholder";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
 import { LivresManager } from "@/components/livres/livres-manager";
 import { StatCard } from "@/components/livres/stat-card";
-import { cheminLivres } from "@/components/livres/statistiques-librairie";
+import { cheminLivres } from "@/components/livres/chemins";
+import { RechercheLivres } from "@/components/livres/recherche-livres";
 import { listerLivresLibrairie, ventesParLivreLibrairie } from "@/lib/livres/librairie";
 import { calculerStatistiques } from "@/lib/livres/statistiques";
+import { nomCorrespond, normaliserRecherche, RECHERCHE_LONGUEUR_MAX } from "@/lib/livres/recherche";
 import { PROPRIETES_LIVRE, TYPES_LIVRE, estPropriete, type Livre, type ProprieteLivre, type TypeLivre } from "@/lib/livres/types";
 
 type Props = { searchParams: Promise<{ [cle: string]: string | string[] | undefined }> };
@@ -25,6 +27,11 @@ function lirePropriete(brut: string | string[] | undefined): ProprieteLivre {
 /** Un livre sans propriété précisée est rangé dans « Mes livres ». */
 const dansSection = (l: Livre, section: ProprieteLivre) => (l.propriete ?? "personnel") === section;
 
+/** Recherche par nom (?q=), nettoyée et bornée. */
+function lireRecherche(brut: string | string[] | undefined): string {
+  return typeof brut === "string" ? brut.replace(/\s+/g, " ").trim().slice(0, RECHERCHE_LONGUEUR_MAX) : "";
+}
+
 export const generateMetadata = () => sectionMetadata("myBooks");
 
 /**
@@ -35,6 +42,7 @@ export default async function MesLivresPage({ searchParams }: Props) {
   const parametres = await searchParams;
   const type = lireType(parametres.type);
   const propriete = lirePropriete(parametres.propriete);
+  const recherche = lireRecherche(parametres.q);
 
   let donnees;
   try {
@@ -52,12 +60,15 @@ export default async function MesLivresPage({ searchParams }: Props) {
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
   const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", maximumFractionDigits: 0, numberingSystem: "latn" });
 
-  // Section (propriété), puis type ; les livres sans propriété sont dans « Mes livres »
-  const section = livres.filter((l) => dansSection(l, propriete));
+  // Recherche par nom, puis section (propriété), puis type ; les livres sans propriété sont dans « Mes livres ».
+  // Les compteurs des onglets et du filtre suivent la recherche.
+  const rechercheNormalisee = normaliserRecherche(recherche);
+  const trouves = livres.filter((l) => nomCorrespond(l.nom, rechercheNormalisee));
+  const section = trouves.filter((l) => dansSection(l, propriete));
   const affiches = type ? section.filter((l) => l.type === type) : section;
   // Statistiques des livres affichés
   const stats = calculerStatistiques(affiches, ventes);
-  const sections = PROPRIETES_LIVRE.map((v) => ({ valeur: v, libelle: t(`ownership.${v}`), nombre: livres.filter((l) => dansSection(l, v)).length }));
+  const sections = PROPRIETES_LIVRE.map((v) => ({ valeur: v, libelle: t(`ownership.${v}`), nombre: trouves.filter((l) => dansSection(l, v)).length }));
   const filtres: { valeur: TypeLivre | null; libelle: string; nombre: number }[] = [
     { valeur: null, libelle: t("books.all"), nombre: section.length },
     ...TYPES_LIVRE.map((v) => ({ valeur: v, libelle: tTypes(v), nombre: section.filter((l) => l.type === v).length })),
@@ -70,7 +81,7 @@ export default async function MesLivresPage({ searchParams }: Props) {
       typeParDefaut={type ?? undefined}
       proprieteParDefaut={propriete}
       livres={affiches}
-      messageVide={type ? t("books.emptyFiltered") : t("books.emptyOwnership")}
+      messageVide={recherche ? t("books.noResults", { q: recherche }) : type ? t("books.emptyFiltered") : t("books.emptyOwnership")}
       entete={
         <>
           <h2 className="m-0 text-xl font-semibold text-page-fg">{t("books.title")}</h2>
@@ -86,7 +97,7 @@ export default async function MesLivresPage({ searchParams }: Props) {
             return (
               <li key={s.valeur}>
                 <Link
-                  href={cheminLivres(null, s.valeur)}
+                  href={cheminLivres(null, s.valeur, recherche)}
                   scroll={false}
                   aria-current={actif ? "page" : undefined}
                   data-section={s.valeur}
@@ -114,30 +125,34 @@ export default async function MesLivresPage({ searchParams }: Props) {
       </section>
 
       {/* Filtre par type : liens (URL partageable, conservée au rafraîchissement) */}
-      <nav aria-label={t("books.filterLabel")} className="flex flex-wrap items-center gap-3">
-        <span className="text-sm font-medium text-page-muted">{t("books.filterLabel")}</span>
-        <ul className="m-0 inline-flex max-w-full list-none gap-1 overflow-x-auto rounded-lg border border-card-border bg-white p-1">
-          {filtres.map((f) => {
-            const actif = f.valeur === type;
-            return (
-              <li key={f.valeur ?? "tous"}>
-                <Link
-                  href={cheminLivres(f.valeur, propriete)}
-                  scroll={false}
-                  aria-current={actif ? "page" : undefined}
-                  data-filtre={f.valeur ?? "tous"}
-                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 sm:gap-2 sm:px-3 text-sm font-medium no-underline transition-colors ${
-                    actif ? "bg-[#22804f] text-white" : "text-page-muted hover:bg-[#f4f6f9] hover:text-page-fg"
-                  }`}
-                >
-                  {f.libelle}
-                  <span className={`rounded-full px-1.5 text-xs tabular-nums ${actif ? "bg-white/20" : "bg-[#eef1f5]"}`}>{nombre(f.nombre)}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      {/* Filtre par type et, à côté, recherche par nom */}
+      <div className="flex flex-wrap items-center gap-3">
+        <nav aria-label={t("books.filterLabel")} className="flex flex-wrap items-center gap-3">
+          <span className="text-sm font-medium text-page-muted">{t("books.filterLabel")}</span>
+          <ul className="m-0 inline-flex max-w-full list-none gap-1 overflow-x-auto rounded-lg border border-card-border bg-white p-1">
+            {filtres.map((f) => {
+              const actif = f.valeur === type;
+              return (
+                <li key={f.valeur ?? "tous"}>
+                  <Link
+                    href={cheminLivres(f.valeur, propriete, recherche)}
+                    scroll={false}
+                    aria-current={actif ? "page" : undefined}
+                    data-filtre={f.valeur ?? "tous"}
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 sm:gap-2 sm:px-3 text-sm font-medium no-underline transition-colors ${
+                      actif ? "bg-[#22804f] text-white" : "text-page-muted hover:bg-[#f4f6f9] hover:text-page-fg"
+                    }`}
+                  >
+                    {f.libelle}
+                    <span className={`rounded-full px-1.5 text-xs tabular-nums ${actif ? "bg-white/20" : "bg-[#eef1f5]"}`}>{nombre(f.nombre)}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+        <RechercheLivres valeurInitiale={recherche} type={type} propriete={propriete} />
+      </div>
     </LivresManager>
   );
 }

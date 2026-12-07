@@ -1,16 +1,8 @@
 import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ChevronRight, CircleAlert, CircleCheck, TriangleAlert } from "lucide-react";
-import { SEUIL_STOCK_FAIBLE, TYPES_LIVRE, type Livre, type ProprieteLivre, type TypeLivre } from "@/lib/livres/types";
-
-/** « Mes livres », dans une section (Mes livres par défaut, ou livres de commerce) et éventuellement un type. */
-export function cheminLivres(type?: TypeLivre | null, propriete?: ProprieteLivre | null): string {
-  const params = new URLSearchParams();
-  if (propriete === "achete") params.set("propriete", propriete); // « Mes livres » = section par défaut
-  if (type) params.set("type", type);
-  const requete = params.toString();
-  return requete ? `/librairie/livres?${requete}` : "/librairie/livres";
-}
+import { SEUIL_STOCK_FAIBLE, TYPES_LIVRE, type Livre } from "@/lib/livres/types";
+import { cheminLivres } from "./chemins";
 
 /**
  * Livres par type : barres horizontales (une seule teinte), dans l'ordre fixe

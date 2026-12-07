@@ -40,15 +40,16 @@ export default async function LibrairiePage() {
         </Link>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-stats="librairie">
-        <StatCard icon={BookOpen} tone="green" value={nombre(stats.nombreLivres)} label={t("stats.books")} hint={t("stats.booksHint")} />
-        <StatCard icon={Layers} tone="green" value={nombre(stats.exemplaires)} label={t("stats.copies")}
+      {/* Même format compact que les statistiques de « Mes livres » */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3" data-stats="librairie">
+        <StatCard compact icon={BookOpen} tone="green" value={nombre(stats.nombreLivres)} label={t("stats.books")} hint={t("stats.booksHint")} />
+        <StatCard compact icon={Layers} tone="green" value={nombre(stats.exemplaires)} label={t("stats.copies")}
           hint={t("stats.copiesHint", { count: stats.enRupture, n: nombre(stats.enRupture) })} />
-        <StatCard icon={Coins} tone="slate" value={montant(stats.valeurStock)} label={t("stats.stockValue")} hint={t("stats.stockValueHint")} />
-        <StatCard icon={ShoppingCart} tone="blue" value={nombre(stats.nombreAchats)} label={t("stats.purchases")} hint={t("stats.purchasesHint")} />
-        <StatCard icon={ShoppingBag} tone="amber" value={nombre(stats.exemplairesVendus)} label={t("stats.sold")}
+        <StatCard compact icon={Coins} tone="slate" value={montant(stats.valeurStock)} label={t("stats.stockValue")} hint={t("stats.stockValueHint")} />
+        <StatCard compact icon={ShoppingCart} tone="blue" value={nombre(stats.nombreAchats)} label={t("stats.purchases")} hint={t("stats.purchasesHint")} />
+        <StatCard compact icon={ShoppingBag} tone="amber" value={nombre(stats.exemplairesVendus)} label={t("stats.sold")}
           hint={t("stats.soldHint", { count: stats.nombreVentes, n: nombre(stats.nombreVentes) })} />
-        <StatCard icon={Banknote} tone="amber" value={montant(stats.chiffreAffaires)} label={t("stats.revenue")} hint={t("stats.revenueHint")} />
+        <StatCard compact icon={Banknote} tone="amber" value={montant(stats.chiffreAffaires)} label={t("stats.revenue")} hint={t("stats.revenueHint")} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

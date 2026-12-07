@@ -9,7 +9,7 @@
     "bookstore": "مكتبتي",
     "otherLibraries": "مكتبات الغير",
     "movements": "الحركات",
-    "myBooks": "كتبي"
+    "myBooks": "العناوين"
   },
   "header": {
     "openMenu": "فتح القائمة",
@@ -85,7 +85,11 @@
       "all": "الكل",
       "emptyFiltered": "لا توجد كتب من هذا النوع.",
       "emptyOwnership": "لا توجد كتب في هذا القسم.",
-      "copiesCount": "{count, plural, =0 {لا نسخ} one {نسخة واحدة} two {نسختان} few {{n} نسخ} many {{n} نسخة} other {{n} نسخة}}"
+      "copiesCount": "{count, plural, =0 {لا نسخ} one {نسخة واحدة} two {نسختان} few {{n} نسخ} many {{n} نسخة} other {{n} نسخة}}",
+      "searchLabel": "البحث عن كتاب باسمه",
+      "searchPlaceholder": "ابحث عن كتاب…",
+      "searchClear": "مسح البحث",
+      "noResults": "لا يوجد كتاب يطابق «{q}»."
     },
     "empty": {
       "title": "لا توجد كتب حتى الآن",

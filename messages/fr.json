@@ -9,7 +9,7 @@
     "bookstore": "Ma librairie",
     "otherLibraries": "Bibliothèques des autres",
     "movements": "Mouvements",
-    "myBooks": "Mes livres"
+    "myBooks": "Les titres"
   },
   "header": {
     "openMenu": "Ouvrir le menu",
@@ -85,7 +85,11 @@
       "all": "Tous",
       "emptyFiltered": "Aucun livre de ce type.",
       "emptyOwnership": "Aucun livre dans cette section.",
-      "copiesCount": "{count, plural, =0 {aucun exemplaire} one {{n} exemplaire} other {{n} exemplaires}}"
+      "copiesCount": "{count, plural, =0 {aucun exemplaire} one {{n} exemplaire} other {{n} exemplaires}}",
+      "searchLabel": "Rechercher un livre par son nom",
+      "searchPlaceholder": "Rechercher un livre…",
+      "searchClear": "Effacer la recherche",
+      "noResults": "Aucun livre ne correspond à « {q} »."
     },
     "empty": {
       "title": "Aucun livre pour le moment",
