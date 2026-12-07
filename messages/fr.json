@@ -1,6 +1,7 @@
 {
   "brand": {
-    "tagline": "Édition et distribution"
+    "tagline": "Édition et distribution",
+    "welcome": "Bienvenue dans la gestion de votre maison d'édition : entrepôt, librairie, ventes et achats."
   },
   "metadata": {
     "description": "Gestion interne de la librairie {brand}"
@@ -453,7 +454,6 @@
     },
     "pdf": {
       "title": "Vente par groupe",
-      "reference": "Référence",
       "date": "Date",
       "client": "Client",
       "phone": "Téléphone",

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { BRAND_FULL_NAME_AR, BRAND_FULL_NAME_EN, BRAND_NAME } from "@/i18n/brand";
+import { BRAND_FULL_NAME_AR, BRAND_NAME } from "@/i18n/brand";
 import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
 import { AlertTriangle, CheckCircle2, Download, ExternalLink, FileText, Printer, RotateCcw, ShoppingBag, X } from "lucide-react";
@@ -124,9 +124,8 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide }: Ven
           dateTexte: format.dateTime(new Date(v.date), { dateStyle: "long", timeStyle: "short", numberingSystem: "latn" }),
           libelles: {
             marque: locale === "ar" ? BRAND_FULL_NAME_AR : BRAND_NAME,
-            marqueSecondaire: locale === "ar" ? BRAND_FULL_NAME_EN : BRAND_FULL_NAME_AR,
+            marqueSecondaire: locale === "ar" ? null : BRAND_FULL_NAME_AR,
             titre: t("pdf.title"),
-            reference: t("pdf.reference"),
             date: t("pdf.date"),
             client: t("pdf.client"),
             telephone: t("pdf.phone"),

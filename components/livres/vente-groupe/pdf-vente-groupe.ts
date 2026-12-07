@@ -8,12 +8,13 @@
  */
 
 import type { VenteGroupeEnregistree } from "@/lib/livres/vente-groupe-types";
+import { dessinerLogo, OR_LOGO, VERT_LOGO } from "@/lib/marque/logo";
 
 export type LibellesPdf = {
   marque: string;
-  marqueSecondaire: string;
+  /** Seconde ligne sous le nom (null : aucune) */
+  marqueSecondaire: string | null;
   titre: string;
-  reference: string;
   date: string;
   client: string;
   telephone: string;
@@ -42,7 +43,7 @@ const A4_L = 595.28, A4_H = 841.89;
 const ECHELLE = 2.5;
 const L = Math.round(A4_L * ECHELLE), H = Math.round(A4_H * ECHELLE);
 const MARGE = 40 * ECHELLE;
-const VERT = "#1d6b43", VERT_CLAIR = "#e8f5ee", GRIS = "#5b6675", TRAIT = "#d5dbe3", ENCRE = "#1b2430";
+const VERT = VERT_LOGO, OR = OR_LOGO, VERT_CLAIR = "#e8f5ee", GRIS = "#5b6675", TRAIT = "#d5dbe3", ENCRE = "#1b2430";
 
 const pt = (n: number) => n * ECHELLE;
 
@@ -51,8 +52,6 @@ const sensTexte = (texte: string, defaut: "rtl" | "ltr"): "rtl" | "ltr" => {
   const m = texte.match(/[A-Za-z\u00C0-\u024F]|[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/);
   return m ? (/[A-Za-z\u00C0-\u024F]/.test(m[0]) ? "ltr" : "rtl") : defaut;
 };
-/** Isole un texte gauche-à-droite (référence, téléphone) dans une phrase arabe. */
-const isolerLtr = (texte: string) => `\u2066${texte}\u2069`;
 
 function police(): string {
   if (typeof document === "undefined") return "sans-serif";
@@ -138,15 +137,19 @@ function dessiner({ vente, libelles, rtl, montant, nombre, dateTexte }: Options)
     ctx.textBaseline = "alphabetic";
     pages.push(canvas);
 
-    // Bandeau : marque, titre, référence
+    // Bandeau aux couleurs du logo : liseré vert et doré, logo, nom, titre
     rect(0, 0, L, pt(6), VERT);
-    y = MARGE + pt(6);
-    ecrire(libelles.marque, MARGE, y + pt(16), { taille: 20, gras: true, couleur: VERT });
-    ecrire(libelles.marqueSecondaire, MARGE, y + pt(34), { taille: 11, couleur: GRIS });
-    ecrire(libelles.titre, xFin, y + pt(16), { taille: 16, gras: true, align: "fin" });
-    ecrire(`${libelles.reference} : ${isolerLtr(vente.reference)}`, xFin, y + pt(34), { taille: 10, couleur: GRIS, align: "fin" });
-    y += pt(50);
-    trait(MARGE, xFin, y, TRAIT, 1);
+    rect(0, pt(6), L, pt(2), OR);
+    y = MARGE + pt(4);
+    const tailleLogo = pt(46);
+    dessinerLogo(ctx, rtl ? L - MARGE - tailleLogo : MARGE, y - pt(4), tailleLogo);
+    const xNom = MARGE + tailleLogo + pt(12);
+    const yNom = libelles.marqueSecondaire ? y + pt(20) : y + pt(28);
+    ecrire(libelles.marque, xNom, yNom, { taille: 20, gras: true, couleur: VERT, sens: "auto" });
+    if (libelles.marqueSecondaire) ecrire(libelles.marqueSecondaire, xNom, y + pt(38), { taille: 11, couleur: GRIS, sens: "auto" });
+    ecrire(libelles.titre, xFin, y + pt(28), { taille: 16, gras: true, align: "fin" });
+    y += pt(54);
+    trait(MARGE, xFin, y, OR, 1.2);
     y += pt(18);
 
     if (premiere) {
