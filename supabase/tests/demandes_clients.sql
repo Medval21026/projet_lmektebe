@@ -200,6 +200,138 @@ begin
   raise notice 'OK  D8 : annulation (en attente / achetée -> livre vers « Livres de commerce ») ; refusée après livraison';
 end $$;
 
+-- D11 : annulation -> exemplaires AJOUTÉS au livre de commerce existant du même nom (casse/espaces ignorés)
+do $$
+declare v_existant bigint; v_id bigint; r record; v_visibles bigint;
+begin
+  insert into public.livres_librairie (nom, type, prix_vente, propriete) values ('test   MERGE', 'petit', 90, 'achete') returning id into v_existant;
+  insert into public.mouvements_stock (systeme, livre_id, type_mouvement, quantite) values ('librairie', v_existant, 'ajustement', 2);
+  v_visibles := (select count(*) from public.livres_librairie where not reserve_client);
+  insert into public.demandes_clients_librairie (nom_livre, quantite_demandee) values ('TEST Merge', 2) returning id into v_id;
+  perform public.enregistrer_achat_demande_client_librairie(v_id, 2, 60, 'petit');
+  perform public.annuler_demande_client_librairie(v_id);
+  select * into r from public.suivi_demandes_clients_librairie where id = v_id;
+  assert r.statut = 'annule' and r.livre_libere_id = v_existant and r.quantite_liberee = 2, 'D11 demande : ' || coalesce(r.livre_libere_id::text, 'null');
+  assert (select quantite from public.stocks_librairie where livre_id = v_existant) = 4, 'D11 stock du livre existant (2 + 2)';
+  assert (select quantite from public.stocks_librairie where livre_id = r.livre_id) = 0, 'D11 livre réservé vidé';
+  assert (select reserve_client from public.livres_librairie where id = r.livre_id), 'D11 livre réservé reste masqué';
+  assert (select count(*) from public.livres_librairie where not reserve_client) = v_visibles, 'D11 un doublon a été créé';
+  assert (select count(*) from public.mouvements_stock where type_mouvement = 'ajustement' and livre_librairie_id in (v_existant, r.livre_id)
+            and date_mouvement = now()) = 3, 'D11 mouvements de transfert (-2 / +2)';
+  raise notice 'OK  D11 : annulation -> 2 exemplaires ajoutés au livre existant « test   MERGE » (4), aucun doublon';
+end $$;
+
+-- D12 : supplément confirmé -> ligne d'achat sur le livre de commerce existant (pas de nouveau livre)
+do $$
+declare v_existant bigint; v_id bigint; v_achat bigint; r record; v_visibles bigint;
+begin
+  v_existant := (select id from public.livres_librairie where nom = 'test   MERGE');
+  v_visibles := (select count(*) from public.livres_librairie where not reserve_client);
+  insert into public.demandes_clients_librairie (nom_livre, quantite_demandee) values ('Test Merge', 1) returning id into v_id;
+  v_achat := public.enregistrer_achat_demande_client_librairie(v_id, 3, 70, 'petit', null, null, true);
+  select * into r from public.suivi_demandes_clients_librairie where id = v_id;
+  assert r.supplement_ajoute and r.livre_supplement_id = v_existant and r.quantite_supplementaire = 2, 'D12 demande';
+  assert (select quantite = 2 and prix_achat_unitaire = 70 from public.details_achats_librairie where achat_id = v_achat and livre_id = v_existant), 'D12 ligne d''achat sur le livre existant';
+  assert (select quantite from public.stocks_librairie where livre_id = v_existant) = 6, 'D12 stock existant (4 + 2)';
+  assert (select count(*) from public.livres_librairie where not reserve_client) = v_visibles, 'D12 un doublon a été créé';
+  -- Libérer le reste sans aucune vente : refusé (c'est une annulation)
+  begin
+    perform public.liberer_reste_demande_client_librairie(v_id);
+    raise exception 'ECHEC D12 : libération sans vente acceptée';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+  raise notice 'OK  D12 : supplément ajouté au livre existant (ligne d''achat, stock 6) ; libération sans vente refusée';
+end $$;
+
+-- D13 : livraison partielle puis « libérer le reste » (aucun livre du même nom -> le réservé devient livre de commerce)
+do $$
+declare v_id bigint; r record; v_n integer;
+begin
+  insert into public.demandes_clients_librairie (nom_livre, quantite_demandee) values ('TEST Libere', 3) returning id into v_id;
+  perform public.enregistrer_achat_demande_client_librairie(v_id, 3, 100, 'grand', 150);
+  select * into r from public.suivi_demandes_clients_librairie where id = v_id;
+  perform public.enregistrer_vente_librairie(jsonb_build_array(jsonb_build_object('livre_id', r.livre_id, 'quantite', 1, 'prix_unitaire', 150)));
+  assert (select statut from public.suivi_demandes_clients_librairie where id = v_id) = 'partiellement_livre', 'D13 avant';
+  v_n := public.liberer_reste_demande_client_librairie(v_id);
+  select * into r from public.suivi_demandes_clients_librairie where id = v_id;
+  assert v_n = 2 and r.statut = 'termine' and r.date_cloture is not null and r.quantite_liberee = 2 and r.livre_libere_id = r.livre_id, 'D13 clôture : ' || r.statut;
+  assert (select not reserve_client and propriete = 'achete' from public.livres_librairie where id = r.livre_id), 'D13 livre dans « Les livres de commerce »';
+  assert (select quantite from public.stocks_librairie where livre_id = r.livre_id) = 2, 'D13 stock';
+  -- Vente ultérieure : vente normale, ne compte plus pour la demande
+  perform pg_sleep(0.01);
+  perform public.enregistrer_vente_librairie(jsonb_build_array(jsonb_build_object('livre_id', r.livre_id, 'quantite', 1)), clock_timestamp());
+  assert (select quantite_vendue from public.suivi_demandes_clients_librairie where id = v_id) = 1, 'D13 vente après clôture comptée';
+  begin
+    perform public.liberer_reste_demande_client_librairie(v_id);
+    raise exception 'ECHEC D13 : double libération acceptée';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+  begin
+    perform public.annuler_demande_client_librairie(v_id);
+    raise exception 'ECHEC D13 : annulation après clôture acceptée';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+  raise notice 'OK  D13 : 1 livré sur 3, reste (2) libéré -> « Terminé », vente ultérieure non comptée, double libération/annulation refusées';
+end $$;
+
+-- D14 : supplément gardé + livraison complète, puis libération -> ajouté au livre existant du même nom
+do $$
+declare v_existant bigint; v_id bigint; r record;
+begin
+  v_existant := (select id from public.livres_librairie where nom = 'test   MERGE');
+  insert into public.demandes_clients_librairie (nom_livre, quantite_demandee) values ('TEST merge', 1) returning id into v_id;
+  perform public.enregistrer_achat_demande_client_librairie(v_id, 3, 80, 'petit', null, null, false);
+  select * into r from public.suivi_demandes_clients_librairie where id = v_id;
+  perform public.enregistrer_vente_librairie(jsonb_build_array(jsonb_build_object('livre_id', r.livre_id, 'quantite', 1)));
+  assert (select statut from public.suivi_demandes_clients_librairie where id = v_id) = 'termine', 'D14 livrée';
+  assert public.liberer_reste_demande_client_librairie(v_id) = 2, 'D14 quantité libérée';
+  assert (select quantite from public.stocks_librairie where livre_id = v_existant) = 8, 'D14 stock existant (6 + 2)';
+  assert (select livre_libere_id from public.demandes_clients_librairie where id = v_id) = v_existant, 'D14 destination';
+  assert (select reserve_client from public.livres_librairie where id = r.livre_id), 'D14 réservé masqué';
+  raise notice 'OK  D14 : supplément gardé puis libéré -> ajouté au livre existant (8)';
+end $$;
+
+-- D15 : suppression — seulement Annulée / Terminée sans exemplaire réservé ; achats et ventes conservés
+do $$
+declare v_id bigint; v_achat bigint; v_livre bigint; v_achats bigint; v_ventes bigint;
+begin
+  v_achats := (select count(*) from public.achats_librairie);
+  v_ventes := (select count(*) from public.ventes_librairie);
+  -- En attente : refusée
+  insert into public.demandes_clients_librairie (nom_livre, quantite_demandee) values ('TEST a supprimer', 1) returning id into v_id;
+  begin
+    perform public.supprimer_demande_client_librairie(v_id);
+    raise exception 'ECHEC D15 : suppression d''une demande en attente acceptée';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+  -- Annulée : supprimée
+  perform public.annuler_demande_client_librairie(v_id);
+  perform public.supprimer_demande_client_librairie(v_id);
+  assert not exists (select 1 from public.demandes_clients_librairie where id = v_id), 'D15 annulée non supprimée';
+  -- Terminée mais 3 exemplaires encore réservés (supplément gardé, D2/D4) : refusée, puis acceptée après libération
+  select id, achat_id, livre_id into v_id, v_achat, v_livre from public.demandes_clients_librairie where nom_livre = 'TEST ألفية ابن مالك';
+  assert (select statut from public.suivi_demandes_clients_librairie where id = v_id) = 'termine', 'D15 précondition terminée';
+  begin
+    perform public.supprimer_demande_client_librairie(v_id);
+    raise exception 'ECHEC D15 : suppression avec exemplaires réservés acceptée';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+  perform public.liberer_reste_demande_client_librairie(v_id);
+  perform public.supprimer_demande_client_librairie(v_id);
+  assert not exists (select 1 from public.demandes_clients_librairie where id = v_id), 'D15 terminée non supprimée';
+  assert exists (select 1 from public.achats_librairie where id = v_achat), 'D15 achat supprimé';
+  assert (select count(*) from public.achats_librairie) = v_achats and (select count(*) from public.ventes_librairie) = v_ventes, 'D15 achats/ventes modifiés';
+  assert (select count(*) from public.details_ventes_librairie where livre_id = v_livre) = 2, 'D15 ventes du livre conservées';
+  -- Achetée (en cours) : refusée
+  select id into v_id from public.demandes_clients_librairie where nom_livre = 'Test Merge';
+  begin
+    perform public.supprimer_demande_client_librairie(v_id);
+    raise exception 'ECHEC D15 : suppression d''une demande achetée acceptée';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+  raise notice 'OK  D15 : suppression refusée (en attente, achetée, exemplaires réservés), acceptée (annulée, terminée) ; achats et ventes conservés';
+end $$;
+
 -- D9 : historique et droits
 do $$
 begin
@@ -223,6 +355,16 @@ begin
   begin
     perform public.annuler_demande_client_librairie(1);
     raise exception 'ECHEC D10 : anon exécute la fonction';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.liberer_reste_demande_client_librairie(1);
+    raise exception 'ECHEC D10 : anon exécute la libération';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.supprimer_demande_client_librairie(1);
+    raise exception 'ECHEC D10 : anon exécute la suppression';
   exception when insufficient_privilege then null;
   end;
   raise notice 'OK  D10 : rôle anonyme sans accès (table, vue, fonctions)';

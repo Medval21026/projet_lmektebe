@@ -79,15 +79,18 @@ export type Database = {
           achat_id: number | null
           date_achat: string | null
           date_annulation: string | null
+          date_cloture: string | null
           date_demande: string
           id: number
           livre_id: number | null
+          livre_libere_id: number | null
           livre_supplement_id: number | null
           nom_livre: string
           prix_achat_unitaire: number | null
           prix_convenu: number | null
           quantite_achetee: number | null
           quantite_demandee: number
+          quantite_liberee: number | null
           quantite_reservee: number | null
           quantite_supplementaire: number | null
           supplement_ajoute: boolean | null
@@ -99,15 +102,18 @@ export type Database = {
           achat_id?: number | null
           date_achat?: string | null
           date_annulation?: string | null
+          date_cloture?: string | null
           date_demande?: string
           id?: never
           livre_id?: number | null
+          livre_libere_id?: number | null
           livre_supplement_id?: number | null
           nom_livre: string
           prix_achat_unitaire?: number | null
           prix_convenu?: number | null
           quantite_achetee?: number | null
           quantite_demandee: number
+          quantite_liberee?: number | null
           quantite_reservee?: number | null
           quantite_supplementaire?: number | null
           supplement_ajoute?: boolean | null
@@ -118,15 +124,18 @@ export type Database = {
           achat_id?: number | null
           date_achat?: string | null
           date_annulation?: string | null
+          date_cloture?: string | null
           date_demande?: string
           id?: never
           livre_id?: number | null
+          livre_libere_id?: number | null
           livre_supplement_id?: number | null
           nom_livre?: string
           prix_achat_unitaire?: number | null
           prix_convenu?: number | null
           quantite_achetee?: number | null
           quantite_demandee?: number
+          quantite_liberee?: number | null
           quantite_reservee?: number | null
           quantite_supplementaire?: number | null
           supplement_ajoute?: boolean | null
@@ -149,9 +158,16 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "demandes_clients_librairie_livre_libere_id_fkey"
+            columns: ["livre_libere_id"]
+            isOneToOne: false
+            referencedRelation: "livres_librairie"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "demandes_clients_librairie_livre_supplement_id_fkey"
             columns: ["livre_supplement_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "livres_librairie"
             referencedColumns: ["id"]
           },
@@ -808,10 +824,12 @@ export type Database = {
           achat_id: number | null
           date_achat: string | null
           date_annulation: string | null
+          date_cloture: string | null
           date_demande: string | null
           derniere_vente: string | null
           id: number | null
           livre_id: number | null
+          livre_libere_id: number | null
           livre_supplement_id: number | null
           montant_vendu: number | null
           nom_livre: string | null
@@ -819,6 +837,7 @@ export type Database = {
           prix_convenu: number | null
           quantite_achetee: number | null
           quantite_demandee: number | null
+          quantite_liberee: number | null
           quantite_reservee: number | null
           quantite_supplementaire: number | null
           quantite_vendue: number | null
@@ -844,9 +863,16 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "demandes_clients_librairie_livre_libere_id_fkey"
+            columns: ["livre_libere_id"]
+            isOneToOne: false
+            referencedRelation: "livres_librairie"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "demandes_clients_librairie_livre_supplement_id_fkey"
             columns: ["livre_supplement_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "livres_librairie"
             referencedColumns: ["id"]
           },
@@ -897,6 +923,23 @@ export type Database = {
       enregistrer_vente_livres_autres: {
         Args: { p_date_vente?: string; p_lignes: Json }
         Returns: number
+      }
+      liberer_reste_demande_client_librairie: {
+        Args: { p_demande_id: number }
+        Returns: number
+      }
+      livre_commerce_existant_librairie: {
+        Args: { p_exclure?: number; p_nom: string }
+        Returns: number
+      }
+      normaliser_nom_livre: { Args: { p_nom: string }; Returns: string }
+      supprimer_demande_client_librairie: {
+        Args: { p_demande_id: number }
+        Returns: undefined
+      }
+      transferer_reserve_vers_commerce_librairie: {
+        Args: { p_livre_reserve: number; p_nom: string }
+        Returns: Record<string, unknown>
       }
       verifier_lignes: { Args: { p_lignes: Json }; Returns: undefined }
     }
