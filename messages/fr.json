@@ -51,8 +51,6 @@
     "stats": {
       "books": "Livres",
       "booksHint": "dans ma librairie",
-      "purchases": "Achats",
-      "purchasesHint": "achats enregistrés",
       "copies": "Exemplaires en stock",
       "copiesHint": "{count, plural, =0 {aucun livre en rupture} one {dont {n} livre en rupture} other {dont {n} livres en rupture}}",
       "stockValue": "Valeur du stock",
@@ -64,19 +62,7 @@
       "soldHintSince": "depuis le début"
     },
     "dashboard": {
-      "intro": "Les chiffres importants de ma librairie.",
-      "openBooks": "Voir les livres",
-      "byType": "Livres par type",
-      "byTypeHint": "Nombre de livres de chaque type",
-      "typeRow": "{name} — livres : {books} · exemplaires : {copies}",
-      "watch": "À réapprovisionner",
-      "watchHint": "Rupture, ou moins de {mine} exemplaires (mes livres) / {bought} ou moins (livres achetés)",
-      "outOfStock": "Rupture",
-      "lowStock": "Stock faible",
-      "allGood": "Aucun livre en rupture ni en stock faible.",
-      "noBooks": "Aucun livre pour le moment.",
-      "copiesLeft": "{n} ex.",
-      "more": "et {n} autres livres…"
+      "openBooks": "Voir les livres"
     },
     "books": {
       "title": "Livres",

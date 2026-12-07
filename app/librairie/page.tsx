@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { BookCopy, BookOpen, Banknote, Coins, Layers, ShoppingBag, ShoppingCart } from "lucide-react";
+import { BookCopy, BookOpen, Banknote, Coins, Layers, ShoppingBag } from "lucide-react";
 import { sectionMetadata } from "@/components/layout/page-placeholder";
 import { StatCard } from "@/components/livres/stat-card";
-import { LivresAReapprovisionner, RepartitionTypes } from "@/components/livres/statistiques-librairie";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
 import { BoutonVenteGroupe } from "@/components/livres/vente-groupe/bouton-vente-groupe";
 import { enregistrerPdfVenteGroupe, vendreParGroupe } from "./paiements/actions";
@@ -34,9 +33,8 @@ export default async function LibrairiePage() {
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="m-0 max-w-2xl text-sm leading-6 text-page-muted">{t("dashboard.intro")}</p>
-        <div className="flex flex-wrap gap-2 self-start sm:self-auto">
+      <div className="flex justify-end">
+        <div className="flex flex-wrap gap-2">
           <BoutonVenteGroupe
             livres={livres.map((l) => ({ id: l.id, nom: l.nom, prixVente: l.prixVente, stock: l.stock }))}
             vendre={vendreParGroupe}
@@ -49,21 +47,15 @@ export default async function LibrairiePage() {
         </div>
       </div>
 
-      {/* Même format compact que les statistiques de « Mes livres » */}
+      {/* 5 tuiles compactes : stock (livres, exemplaires, valeur) puis ventes (exemplaires vendus, chiffre d'affaires) */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3" data-stats="librairie">
         <StatCard compact icon={BookOpen} tone="green" value={nombre(stats.nombreLivres)} label={t("stats.books")} hint={t("stats.booksHint")} />
         <StatCard compact icon={Layers} tone="green" value={nombre(stats.exemplaires)} label={t("stats.copies")}
           hint={t("stats.copiesHint", { count: stats.enRupture, n: nombre(stats.enRupture) })} />
         <StatCard compact icon={Coins} tone="slate" value={montant(stats.valeurStock)} label={t("stats.stockValue")} hint={t("stats.stockValueHint")} />
-        <StatCard compact icon={ShoppingCart} tone="blue" value={nombre(stats.nombreAchats)} label={t("stats.purchases")} hint={t("stats.purchasesHint")} />
         <StatCard compact icon={ShoppingBag} tone="amber" value={nombre(stats.exemplairesVendus)} label={t("stats.sold")}
           hint={t("stats.soldHint", { count: stats.nombreVentes, n: nombre(stats.nombreVentes) })} />
         <StatCard compact icon={Banknote} tone="amber" value={montant(stats.chiffreAffaires)} label={t("stats.revenue")} hint={t("stats.revenueHint")} />
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <RepartitionTypes livres={livres} />
-        <LivresAReapprovisionner livres={livres} />
       </div>
     </section>
   );
