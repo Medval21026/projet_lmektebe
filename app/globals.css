@@ -6,6 +6,8 @@
 /* ------------------------------------------------------------------
    Variables de couleur centralisées
    Palette : sidebar bleu nuit, header blanc, accent vert.
+   Couleurs du logo de Dar Al-Tayseer (relevées sur le logo) : vert profond
+   #008038 et doré #c8a858, à côté du vert existant de l'application.
    ------------------------------------------------------------------ */
 :root {
   /* Sidebar */
@@ -17,7 +19,8 @@
   --sidebar-hover-bg: rgb(255 255 255 / 0.05);
   --sidebar-active-bg: #183032;
   --accent: #45a468; /* barre de la rubrique active */
-  --brand-logo: #22804f;
+  --brand-logo: #008038; /* vert profond du logo */
+  --brand-gold: #c8a858; /* doré du nom « دار التيسير » sur le logo */
 
   /* Header */
   --header-bg: #ffffff;
@@ -45,6 +48,7 @@
   --color-sidebar-active: var(--sidebar-active-bg);
   --color-accent: var(--accent);
   --color-brand-logo: var(--brand-logo);
+  --color-brand-gold: var(--brand-gold);
 
   --color-header: var(--header-bg);
   --color-header-border: var(--header-border);

@@ -227,7 +227,7 @@ function assemblerPdf(jpegs: Uint8Array[], titre: string): Blob {
   objet(1, ["<< /Type /Catalog /Pages 2 0 R >>"]);
   objet(2, [`<< /Type /Pages /Count ${nbPages} /Kids [${jpegs.map((_, i) => `${numPage(i)} 0 R`).join(" ")}] >>`]);
   const titreAscii = titre.replace(/[^\x20-\x7e]/g, "").replace(/[()\\]/g, "");
-  objet(3, [`<< /Title (${titreAscii}) /Producer (DAR AL-TAYSIR) >>`]);
+  objet(3, [`<< /Title (${titreAscii}) /Producer (Dar Al-Tayseer) >>`]);
   jpegs.forEach((jpeg, i) => {
     const p = numPage(i);
     const flux = `q ${A4_L} 0 0 ${A4_H} 0 0 cm /Im0 Do Q`;

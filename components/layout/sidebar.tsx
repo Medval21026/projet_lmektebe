@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { BookOpen, X } from "lucide-react";
 import { BRAND_NAME, BRAND_NAME_AR } from "@/i18n/brand";
 import { isActive, isCurrent, navigation } from "./navigation";
@@ -15,6 +15,7 @@ type SidebarProps = {
 export function Sidebar({ open, onClose }: SidebarProps) {
   const pathname = usePathname();
   const t = useTranslations();
+  const arabe = useLocale() === "ar";
 
   return (
     <aside
@@ -27,15 +28,15 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         open ? "translate-x-0 shadow-2xl lg:shadow-none" : "-translate-x-full rtl:translate-x-full",
       ].join(" ")}
     >
-      {/* Marque (nom propre, non traduit) */}
+      {/* Marque : nom de la maison (doré du logo) et « للنشر والتوزيع » / « Édition et distribution » */}
       <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-sidebar-border px-5">
         <Link href="/" onClick={onClose} className="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-accent">
           <span className="flex size-9 items-center justify-center rounded-lg bg-brand-logo text-white">
             <BookOpen className="size-5" aria-hidden="true" />
           </span>
           <span className="leading-tight">
-            <span className="block text-sm font-semibold tracking-wide" dir="ltr">{BRAND_NAME}</span>
-            <span className="block text-start text-xs text-sidebar-subtle" lang="ar">{BRAND_NAME_AR}</span>
+            <span className="block text-base font-bold text-brand-gold" dir={arabe ? "rtl" : "ltr"} lang={arabe ? "ar" : "en"} data-nom-marque>{arabe ? BRAND_NAME_AR : BRAND_NAME}</span>
+            <span className="block text-start text-xs text-sidebar-subtle" data-slogan-marque>{t("brand.tagline")}</span>
           </span>
         </Link>
         <button
@@ -72,7 +73,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                   ].join(" ")}
                 >
                   {courant && (
-                    <span className="absolute inset-y-2 start-0 w-1 rounded-e-full bg-accent" aria-hidden="true" />
+                    <span className="absolute inset-y-2 start-0 w-1 rounded-e-full bg-brand-gold" aria-hidden="true" />
                   )}
                   <Icon
                     className={[
@@ -104,7 +105,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                             ].join(" ")}
                           >
                             {actif && (
-                              <span className="absolute inset-y-2 start-0 w-1 rounded-e-full bg-accent" aria-hidden="true" />
+                              <span className="absolute inset-y-2 start-0 w-1 rounded-e-full bg-brand-gold" aria-hidden="true" />
                             )}
                             <IconEnfant
                               className={["size-4 shrink-0 transition-colors", actif ? "text-sidebar-fg" : "text-sidebar-muted group-hover:text-sidebar-fg"].join(" ")}

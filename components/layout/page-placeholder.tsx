@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { BRAND_NAME } from "@/i18n/brand";
 import type { SectionKey } from "./navigation";
 
-/** Titre d'onglet traduit d'une rubrique : « <Rubrique> · DAR AL-TAYSIR ». */
+/** Titre d'onglet traduit d'une rubrique : « <Rubrique> · Dar Al-Tayseer ». */
 export async function sectionMetadata(section: SectionKey): Promise<Metadata> {
   const t = await getTranslations("nav");
   return { title: { absolute: `${t(section)} · ${BRAND_NAME}` } };

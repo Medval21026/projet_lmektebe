@@ -1,4 +1,7 @@
 {
+  "brand": {
+    "tagline": "Édition et distribution"
+  },
   "metadata": {
     "description": "Gestion interne de la librairie {brand}"
   },
@@ -460,7 +463,7 @@
       "unitPrice": "Prix unitaire",
       "total": "Total",
       "grandTotal": "Total général",
-      "thanks": "DAR AL-TAYSIR — Merci pour votre confiance.",
+      "thanks": "Dar Al-Tayseer — Merci pour votre confiance.",
       "page": "Page {n} / {total}"
     }
   },
