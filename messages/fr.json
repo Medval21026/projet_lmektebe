@@ -9,7 +9,7 @@
     "bookstore": "Ma librairie",
     "otherLibraries": "Ma library",
     "movements": "Mouvements",
-    "myBooks": "Mes livres",
+    "myBooks": "Livres",
     "clientOrders": "Achats pour clients"
   },
   "header": {
@@ -25,7 +25,7 @@
     "bookstore": "Livres, achats, ventes et stock propres à ma librairie.",
     "otherLibraries": "Livres confiés par d'autres bibliothèques : dépôts, ventes, commissions et règlements.",
     "movements": "Historique des entrées, sorties et ajustements de stock des trois espaces.",
-    "myBooks": "Mes livres, classés par type.",
+    "myBooks": "Les livres, classés par type.",
     "clientOrders": "Demandes des clients, achats effectués et ventes correspondantes."
   },
   "common": {
@@ -65,7 +65,7 @@
     },
     "dashboard": {
       "intro": "Les chiffres importants de ma librairie.",
-      "openBooks": "Voir mes livres",
+      "openBooks": "Voir les livres",
       "byType": "Livres par type",
       "byTypeHint": "Nombre de livres de chaque type",
       "typeRow": "{name} — livres : {books} · exemplaires : {copies}",
@@ -79,7 +79,7 @@
       "more": "et {n} autres livres…"
     },
     "books": {
-      "title": "Mes livres",
+      "title": "Livres",
       "intro": "Tous les livres de ma librairie, classés par type.",
       "statsLabel": "Statistiques des livres",
       "filterLabel": "Filtrer par type",
@@ -378,7 +378,7 @@
       "updated": "Demande « {name} » modifiée.",
       "deleted": "Demande « {name} » supprimée.",
       "addedToCommerce": "« {name} » ajouté à « Les livres de commerce ».",
-      "addedToCommerceDetail": "Stock 0 : ajustez la quantité depuis « Mes livres »."
+      "addedToCommerceDetail": "Stock 0 : ajustez la quantité depuis « Livres »."
     },
     "errors": {
       "bookNameRequired": "Le nom du livre est obligatoire (200 caractères au plus).",
