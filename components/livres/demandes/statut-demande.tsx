@@ -29,7 +29,7 @@ export function useFormats() {
   const format = useFormatter();
   return {
     nombre: (n: number) => format.number(n, { numberingSystem: "latn" }),
-    montant: (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 2, maximumFractionDigits: 2, numberingSystem: "latn" }),
+    montant: (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" }),
     date: (iso: string) => format.dateTime(new Date(iso), { day: "numeric", month: "short", year: "numeric", numberingSystem: "latn" }),
     dateHeure: (iso: string) => format.dateTime(new Date(iso), { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", numberingSystem: "latn" }),
   };

@@ -149,7 +149,7 @@ export function AchatDemandeModal({ demande, acheter, onHide, onSuccess }: Achat
               <label htmlFor="achat-prix-vente" className="form-label mb-1 text-sm">{t("purchase.salePrice")}</label>
               <div dir="ltr" className="relative">
                 <input id="achat-prix-vente" type="text" inputMode="decimal" autoComplete="off" value={saisie.prixVente} disabled={enCours}
-                  placeholder={demande.prixConvenu !== null ? demande.prixConvenu.toFixed(2) : undefined}
+                  placeholder={demande.prixConvenu !== null ? String(demande.prixConvenu) : undefined}
                   onChange={(e) => changer("prixVente", e.target.value.replace(/[^\d.,]/g, ""), "prixVente")}
                   aria-invalid={!!champs.prixVente || undefined} aria-describedby="achat-prix-vente-aide"
                   className={`form-control h-10 pe-12 bg-none! tabular-nums ${champs.prixVente ? "is-invalid" : ""}`} />

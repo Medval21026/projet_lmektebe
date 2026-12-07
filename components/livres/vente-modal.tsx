@@ -32,12 +32,12 @@ export function VenteModal({ livre, vendre, onHide, onSuccess, quantiteInitiale 
   const format = useFormatter();
   const [stock, setStock] = useState(livre.stock);
   const [quantite, setQuantite] = useState(livre.stock > 0 ? String(Math.max(1, Math.min(quantiteInitiale, livre.stock))) : "0");
-  const [prix, setPrix] = useState(livre.prixVente.toFixed(2));
+  const [prix, setPrix] = useState(String(livre.prixVente));
   const [erreur, setErreur] = useState<{ cle: CleErreur; n?: number } | null>(null);
   const [enCours, startTransition] = useTransition();
 
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
-  const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 2, maximumFractionDigits: 2, numberingSystem: "latn" });
+  const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" });
 
   const qte = /^\d+$/.test(quantite) ? Number(quantite) : NaN;
   const quantiteValide = Number.isInteger(qte) && qte >= 1 && qte <= stock;
