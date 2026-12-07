@@ -7,19 +7,22 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+/** Clé de rubrique : sert pour les traductions (nav.* et pages.*). */
+export type SectionKey = "dashboard" | "warehouse" | "bookstore" | "otherLibraries" | "movements";
+
 export type NavigationItem = {
+  key: SectionKey;
   href: string;
-  label: string;
   icon: LucideIcon;
 };
 
 /** Rubriques principales de l'application (sans sous-menus). */
 export const navigation: NavigationItem[] = [
-  { href: "/", label: "Tableau de bord", icon: LayoutDashboard },
-  { href: "/entrepot", label: "Entrepôt", icon: Warehouse },
-  { href: "/librairie", label: "Ma librairie", icon: Store },
-  { href: "/bibliotheques-autres", label: "Bibliothèques des autres", icon: Library },
-  { href: "/mouvements", label: "Mouvements", icon: ArrowLeftRight },
+  { key: "dashboard", href: "/", icon: LayoutDashboard },
+  { key: "warehouse", href: "/entrepot", icon: Warehouse },
+  { key: "bookstore", href: "/librairie", icon: Store },
+  { key: "otherLibraries", href: "/bibliotheques-autres", icon: Library },
+  { key: "movements", href: "/mouvements", icon: ArrowLeftRight },
 ];
 
 export function isActive(pathname: string, href: string): boolean {

@@ -1,5 +1,35 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Variables de couleur centralisées
+   « shell » = Header + Sidebar (noir à 65 % d'opacité, flou léger)
+   ------------------------------------------------------------------ */
+:root {
+  --shell-bg: rgb(0 0 0 / 0.65); /* #000000A6 */
+  --shell-blur: 14px;
+  --shell-border: rgb(255 255 255 / 0.1);
+  --shell-fg: #ffffff;
+  --shell-fg-muted: rgb(255 255 255 / 0.78);
+  --shell-fg-subtle: rgb(255 255 255 / 0.72); /* contraste >= 4,5:1 sur le fond composite */
+  --shell-hover-bg: rgb(255 255 255 / 0.08);
+  --shell-active-bg: rgb(255 255 255 / 0.16);
+  --shell-accent: #6ee7b7;
+
+  --page-bg: #fafaf9;
+  --page-fg: #1c1917;
+}
+
+@theme inline {
+  --color-shell: var(--shell-bg);
+  --color-shell-border: var(--shell-border);
+  --color-shell-fg: var(--shell-fg);
+  --color-shell-muted: var(--shell-fg-muted);
+  --color-shell-subtle: var(--shell-fg-subtle);
+  --color-shell-hover: var(--shell-hover-bg);
+  --color-shell-active: var(--shell-active-bg);
+  --color-shell-accent: var(--shell-accent);
+}
+
 @theme {
   --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Arabic", sans-serif;
 
@@ -16,5 +46,13 @@ html {
 }
 
 body {
-  @apply bg-stone-50 text-stone-900;
+  background-color: var(--page-bg);
+  color: var(--page-fg);
+}
+
+/* Fond translucide commun au Header et à la Sidebar */
+.shell-surface {
+  background-color: var(--shell-bg);
+  -webkit-backdrop-filter: blur(var(--shell-blur));
+  backdrop-filter: blur(var(--shell-blur));
 }

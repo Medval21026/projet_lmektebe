@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components/layout/page-placeholder";
+import { PagePlaceholder, sectionMetadata } from "@/components/layout/page-placeholder";
 
-export const metadata: Metadata = { title: "Mouvements" };
+export const generateMetadata = () => sectionMetadata("movements");
 
 export default function MouvementsPage() {
-  return <PagePlaceholder description="Historique des entrées, sorties et ajustements de stock des trois espaces." />;
+  return <PagePlaceholder section="movements" />;
 }

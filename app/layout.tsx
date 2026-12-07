@@ -1,21 +1,30 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { AppShell } from "@/components/layout/app-shell";
+import { BRAND_NAME } from "@/i18n/brand";
+import { localeDirection } from "@/i18n/config";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: {
-    default: "DAR AL-TAYSIR",
-    template: "%s · DAR AL-TAYSIR",
-  },
-  description: "Gestion interne de la librairie DAR AL-TAYSIR",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("metadata");
+  return {
+    title: BRAND_NAME,
+    description: t("description", { brand: BRAND_NAME }),
+  };
+}
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const locale = await getLocale();
+
+  // lang et dir sont fixés côté serveur : bonne direction dès le premier affichage.
   return (
-    <html lang="fr">
+    <html lang={locale} dir={localeDirection[locale]}>
       <body>
-        <AppShell>{children}</AppShell>
+        <NextIntlClientProvider>
+          <AppShell>{children}</AppShell>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

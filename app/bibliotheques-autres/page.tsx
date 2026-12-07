@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components/layout/page-placeholder";
+import { PagePlaceholder, sectionMetadata } from "@/components/layout/page-placeholder";
 
-export const metadata: Metadata = { title: "Bibliothèques des autres" };
+export const generateMetadata = () => sectionMetadata("otherLibraries");
 
 export default function BibliothequesAutresPage() {
-  return <PagePlaceholder description="Livres confiés par d'autres bibliothèques : dépôts, ventes, commissions et règlements." />;
+  return <PagePlaceholder section="otherLibraries" />;
 }
