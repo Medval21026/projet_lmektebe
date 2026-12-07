@@ -54,11 +54,20 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
               <bdi className="truncate">{livre.edition}</bdi>
             </p>
           )}
-          {/* Type de livre : seul classement (petit / moyen / grand) */}
-          <span className="mt-1.5 self-start rounded-full bg-[#e8f5ee] px-2 py-0.5 text-xs font-medium text-[#1d6b43]" data-type={livre.type}>
-            <span className="sr-only">{t("librairie.card.type")} : </span>
-            {t(`common.bookTypes.${livre.type}`)}
-          </span>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {/* Type de livre : seul classement (petit / moyen / grand) */}
+            <span className="rounded-full bg-[#e8f5ee] px-2 py-0.5 text-xs font-medium text-[#1d6b43]" data-type={livre.type}>
+              <span className="sr-only">{t("librairie.card.type")} : </span>
+              {t(`common.bookTypes.${livre.type}`)}
+            </span>
+            {/* Propriété (facultative) : Mes livres / Livres achetés */}
+            {livre.propriete && (
+              <span className="rounded-full bg-[#e8f0fb] px-2 py-0.5 text-xs font-medium text-[#1f4f99]" data-propriete={livre.propriete}>
+                <span className="sr-only">{t("librairie.card.ownership")} : </span>
+                {t(`librairie.ownership.${livre.propriete}`)}
+              </span>
+            )}
+          </div>
 
           <dl className="m-0 mt-auto space-y-1.5 pt-3 text-sm">
             <div className="flex items-center gap-2">

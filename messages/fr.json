@@ -58,7 +58,8 @@
       "revenue": "Chiffre d’affaires",
       "revenueHint": "total des ventes",
       "soldHintSince": "depuis le début",
-      "booksHintType": "de type {type}"
+      "booksHintType": "de type {type}",
+      "booksHintSection": "dans « {section} »"
     },
     "dashboard": {
       "intro": "Les chiffres importants de ma librairie.",
@@ -80,9 +81,11 @@
       "intro": "Tous les livres de ma librairie, classés par type.",
       "statsLabel": "Statistiques des livres",
       "filterLabel": "Filtrer par type",
+      "ownershipLabel": "Propriété",
       "all": "Tous",
       "empty": "Aucun livre pour le moment. Ajoutez votre premier livre.",
       "emptyFiltered": "Aucun livre de ce type.",
+      "emptyOwnership": "Aucun livre dans cette section.",
       "copiesCount": "{count, plural, =0 {aucun exemplaire} one {{n} exemplaire} other {{n} exemplaires}}"
     },
     "empty": {
@@ -93,6 +96,7 @@
       "stock": "Quantité",
       "price": "Prix de vente",
       "type": "Type",
+      "ownership": "Propriété",
       "edition": "Édition",
       "edit": "Modifier « {name} »",
       "delete": "Supprimer « {name} »",
@@ -115,6 +119,8 @@
       "edition": "Édition du livre",
       "optional": "facultatif",
       "editionPlaceholder": "ex. : 2e édition, Dar Al-Fikr, 2024",
+      "ownership": "Propriété du livre",
+      "ownershipClear": "Effacer le choix",
       "price": "Prix de vente",
       "image": "Image de couverture",
       "imageHint": "JPEG, PNG ou WebP, 10 Mo maximum.",
@@ -175,6 +181,7 @@
       "nameRequired": "Le nom du livre est obligatoire.",
       "typeInvalid": "Choisissez un type valide.",
       "editionTooLong": "L’édition ne doit pas dépasser 200 caractères.",
+      "ownershipInvalid": "Choisissez une propriété valide.",
       "priceInvalid": "Saisissez un prix valide (0 ou plus).",
       "imageType": "Format d’image non pris en charge (JPEG, PNG ou WebP).",
       "imageSize": "L’image dépasse 10 Mo.",
@@ -187,6 +194,10 @@
       "saleQuantityInvalid": "Saisissez une quantité entière d’au moins 1.",
       "salePriceInvalid": "Saisissez un prix valide.",
       "stockInsufficient": "Stock insuffisant : la quantité disponible a été mise à jour ({n})."
+    },
+    "ownership": {
+      "personnel": "Mes livres",
+      "achete": "Livres achetés"
     }
   }
 }

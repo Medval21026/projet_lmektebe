@@ -558,6 +558,7 @@ export type Database = {
           image_url: string | null
           nom: string
           prix_vente: number
+          propriete: string | null
           type: Database["public"]["Enums"]["type_livre"]
         }
         ComputedFields: never
@@ -569,6 +570,7 @@ export type Database = {
           image_url?: string | null
           nom: string
           prix_vente: number
+          propriete?: string | null
           type: Database["public"]["Enums"]["type_livre"]
         }
         Update: {
@@ -579,6 +581,7 @@ export type Database = {
           image_url?: string | null
           nom?: string
           prix_vente?: number
+          propriete?: string | null
           type?: Database["public"]["Enums"]["type_livre"]
         }
         Relationships: [

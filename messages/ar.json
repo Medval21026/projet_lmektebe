@@ -58,7 +58,8 @@
       "revenue": "رقم المبيعات",
       "revenueHint": "مجموع المبيعات",
       "soldHintSince": "منذ البداية",
-      "booksHintType": "من نوع {type}"
+      "booksHintType": "من نوع {type}",
+      "booksHintSection": "في «{section}»"
     },
     "dashboard": {
       "intro": "أهم أرقام مكتبتي.",
@@ -80,9 +81,11 @@
       "intro": "كل كتب مكتبتي، مصنفة حسب النوع.",
       "statsLabel": "إحصائيات الكتب",
       "filterLabel": "تصفية حسب النوع",
+      "ownershipLabel": "الملكية",
       "all": "الكل",
       "empty": "لا توجد كتب حاليًا. أضف كتابك الأول.",
       "emptyFiltered": "لا توجد كتب من هذا النوع.",
+      "emptyOwnership": "لا توجد كتب في هذا القسم.",
       "copiesCount": "{count, plural, =0 {لا نسخ} one {نسخة واحدة} two {نسختان} few {{n} نسخ} many {{n} نسخة} other {{n} نسخة}}"
     },
     "empty": {
@@ -93,6 +96,7 @@
       "stock": "الكمية",
       "price": "سعر البيع",
       "type": "النوع",
+      "ownership": "الملكية",
       "edition": "الطبعة",
       "edit": "تعديل «{name}»",
       "delete": "حذف «{name}»",
@@ -115,6 +119,8 @@
       "edition": "الطبعة",
       "optional": "اختياري",
       "editionPlaceholder": "مثال: الطبعة الثانية، دار الفكر، 2024",
+      "ownership": "ملكية الكتاب",
+      "ownershipClear": "إلغاء الاختيار",
       "price": "سعر البيع",
       "image": "صورة الغلاف",
       "imageHint": "JPEG أو PNG أو WebP، بحد أقصى 10 ميغابايت.",
@@ -175,6 +181,7 @@
       "nameRequired": "اسم الكتاب مطلوب.",
       "typeInvalid": "اختر نوعًا صالحًا.",
       "editionTooLong": "يجب ألا تتجاوز الطبعة 200 حرف.",
+      "ownershipInvalid": "اختر ملكية صالحة.",
       "priceInvalid": "أدخل سعرًا صالحًا (0 أو أكثر).",
       "imageType": "صيغة الصورة غير مدعومة (JPEG أو PNG أو WebP).",
       "imageSize": "حجم الصورة يتجاوز 10 ميغابايت.",
@@ -187,6 +194,10 @@
       "saleQuantityInvalid": "أدخل كمية صحيحة لا تقل عن 1.",
       "salePriceInvalid": "أدخل سعرًا صالحًا.",
       "stockInsufficient": "المخزون غير كافٍ: تم تحديث الكمية المتوفرة ({n})."
+    },
+    "ownership": {
+      "personnel": "كتبي",
+      "achete": "الكتب التي اشتريتها"
     }
   }
 }

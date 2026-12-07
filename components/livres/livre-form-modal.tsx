@@ -4,16 +4,18 @@ import { startTransition, useActionState, useEffect, useId, useState } from "rea
 import { useTranslations } from "next-intl";
 import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
-import { ImageUp } from "lucide-react";
+import { ImageUp, X } from "lucide-react";
 import {
   EDITION_LONGUEUR_MAX,
   ETAT_INITIAL,
   IMAGE_TAILLE_MAX,
   IMAGE_TYPES_ACCEPTES,
+  PROPRIETES_LIVRE,
   TYPES_LIVRE,
   type CleErreur,
   type EtatAction,
   type Livre,
+  type ProprieteLivre,
   type TypeLivre,
 } from "@/lib/livres/types";
 
@@ -25,18 +27,23 @@ type LivreFormModalProps = {
   livre?: Livre;
   /** Type présélectionné pour un nouveau livre (filtre actif de la page) */
   typeParDefaut?: TypeLivre;
+  /** Affiche le champ « Propriété du livre » (Ma librairie uniquement) */
+  avecPropriete?: boolean;
+  /** Propriété présélectionnée pour un nouveau livre (section active de la page) */
+  proprieteParDefaut?: ProprieteLivre;
   action: ActionFormulaire;
   onHide: () => void;
   onSuccess: (nom: string) => void;
 };
 
 /** Modale Bootstrap d'ajout / de modification d'un livre. */
-export function LivreFormModal({ show, livre, typeParDefaut, action, onHide, onSuccess }: LivreFormModalProps) {
+export function LivreFormModal({ show, livre, typeParDefaut, avecPropriete, proprieteParDefaut, action, onHide, onSuccess }: LivreFormModalProps) {
   const t = useTranslations();
   const [etat, soumettre, enCours] = useActionState(action, ETAT_INITIAL);
   const [apercu, setApercu] = useState<string | null>(livre?.imageUrl ?? null);
   const [erreurImage, setErreurImage] = useState<CleErreur | null>(null);
   const [nomFichier, setNomFichier] = useState<string | null>(null);
+  const [propriete, setPropriete] = useState<ProprieteLivre | null>(livre ? livre.propriete ?? null : proprieteParDefaut ?? null);
   const id = useId();
 
   useEffect(() => {
@@ -129,6 +136,37 @@ export function LivreFormModal({ show, livre, typeParDefaut, action, onHide, onS
               className={`form-control ${erreurs.edition ? "is-invalid" : ""}`} />
             {erreurChamp("edition") && <div className="invalid-feedback">{erreurChamp("edition")}</div>}
           </div>
+
+          {avecPropriete && (
+            // Choix unique et facultatif : boutons radio, avec « Effacer le choix » pour revenir à « non précisée »
+            <fieldset aria-describedby={erreurChamp("propriete") ? champ("propriete-erreur") : undefined}>
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <legend className="form-label float-none m-0 w-auto p-0 text-base">
+                  {t("librairie.form.ownership")} <span className="text-page-muted">({t("librairie.form.optional")})</span>
+                </legend>
+                {propriete && (
+                  <button type="button" onClick={() => setPropriete(null)} data-propriete-effacer
+                    className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-page-muted transition-colors hover:bg-[#f4f6f9] hover:text-page-fg">
+                    <X className="size-3.5" aria-hidden="true" />
+                    {t("librairie.form.ownershipClear")}
+                  </button>
+                )}
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {PROPRIETES_LIVRE.map((valeur) => (
+                  <label key={valeur} htmlFor={champ(`propriete-${valeur}`)}
+                    className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 text-sm transition-colors has-[:focus-visible]:shadow-[0_0_0_0.25rem_rgba(69,164,104,0.25)] ${
+                      propriete === valeur ? "border-[#45a468] bg-[#f1faf4] font-medium text-page-fg" : "border-[#dee2e6] text-page-fg hover:bg-[#f8f9fb]"
+                    }`}>
+                    <input type="radio" id={champ(`propriete-${valeur}`)} name="propriete" value={valeur}
+                      checked={propriete === valeur} onChange={() => setPropriete(valeur)} className="form-check-input m-0 shrink-0" />
+                    {t(`librairie.ownership.${valeur}`)}
+                  </label>
+                ))}
+              </div>
+              {erreurChamp("propriete") && <div id={champ("propriete-erreur")} className="mt-1 text-sm text-[#c2413a]">{erreurChamp("propriete")}</div>}
+            </fieldset>
+          )}
 
           <div>
             <label htmlFor={champ("image")} className="form-label">{t("librairie.form.image")}</label>

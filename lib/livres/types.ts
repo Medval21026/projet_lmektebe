@@ -3,6 +3,11 @@ import type { Database } from "@/lib/supabase/database.types";
 export type TypeLivre = Database["public"]["Enums"]["type_livre"];
 export const TYPES_LIVRE: readonly TypeLivre[] = ["petit", "moyen", "grand"];
 
+/** Propriété d'un livre de « Ma librairie » : Mes livres / Livres achetés (facultative). */
+export type ProprieteLivre = "personnel" | "achete";
+export const PROPRIETES_LIVRE: readonly ProprieteLivre[] = ["personnel", "achete"];
+export const estPropriete = (v: unknown): v is ProprieteLivre => (PROPRIETES_LIVRE as readonly unknown[]).includes(v);
+
 /** Livre tel qu'affiché dans l'interface (données prêtes pour le client). */
 export type Livre = {
   id: number;
@@ -11,6 +16,8 @@ export type Livre = {
   type: TypeLivre;
   /** Édition (الطبعة), texte libre facultatif */
   edition: string | null;
+  /** Propriété (Ma librairie uniquement) ; null = non précisée */
+  propriete?: ProprieteLivre | null;
   prixVente: number;
   imageUrl: string | null;
   stock: number;
@@ -43,6 +50,7 @@ export type CleErreur =
   | "nameRequired"
   | "typeInvalid"
   | "editionTooLong"
+  | "ownershipInvalid"
   | "priceInvalid"
   | "imageType"
   | "imageSize"
@@ -55,7 +63,7 @@ export type CleErreur =
   | "notFound"
   | "generic";
 
-export type ChampFormulaire = "nom" | "type" | "edition" | "prixVente" | "image";
+export type ChampFormulaire = "nom" | "type" | "edition" | "propriete" | "prixVente" | "image";
 
 /** Longueur maximale de l'édition (même limite que la contrainte SQL). */
 export const EDITION_LONGUEUR_MAX = 200;

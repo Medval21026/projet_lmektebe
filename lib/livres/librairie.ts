@@ -1,7 +1,7 @@
 import "server-only";
 import { supabaseServer, urlPubliqueImage } from "@/lib/supabase/server";
 import { calculerStatistiques } from "./statistiques";
-import type { Livre, StatistiquesEspace, TypeLivre, VentesLivre } from "./types";
+import { estPropriete, type Livre, type ProprieteLivre, type StatistiquesEspace, type TypeLivre, type VentesLivre } from "./types";
 
 /*
  * Requêtes de l'espace « Ma librairie ».
@@ -9,14 +9,15 @@ import type { Livre, StatistiquesEspace, TypeLivre, VentesLivre } from "./types"
  * l'entrepôt ou des bibliothèques des autres ne peut s'y mélanger.
  */
 
-type FiltreLivres = { type?: TypeLivre };
+type FiltreLivres = { type?: TypeLivre; propriete?: ProprieteLivre };
 
 export async function listerLivresLibrairie(filtre: FiltreLivres = {}): Promise<Livre[]> {
   let requete = supabaseServer()
     .from("livres_librairie")
-    .select("id, nom, type, edition, prix_vente, image_url, stock:stocks_librairie(quantite)")
+    .select("id, nom, type, edition, propriete, prix_vente, image_url, stock:stocks_librairie(quantite)")
     .order("created_at", { ascending: false });
   if (filtre.type !== undefined) requete = requete.eq("type", filtre.type);
+  if (filtre.propriete !== undefined) requete = requete.eq("propriete", filtre.propriete);
   const { data, error } = await requete;
   if (error) throw error;
 
@@ -25,6 +26,7 @@ export async function listerLivresLibrairie(filtre: FiltreLivres = {}): Promise<
     nom: l.nom,
     type: l.type,
     edition: l.edition,
+    propriete: estPropriete(l.propriete) ? l.propriete : null,
     prixVente: Number(l.prix_vente),
     imageUrl: urlPubliqueImage(l.image_url),
     stock: l.stock?.quantite ?? 0,

@@ -8,7 +8,7 @@ import { StatCard } from "@/components/livres/stat-card";
 import { cheminLivres } from "@/components/livres/statistiques-librairie";
 import { listerLivresLibrairie, ventesParLivreLibrairie } from "@/lib/livres/librairie";
 import { calculerStatistiques } from "@/lib/livres/statistiques";
-import { TYPES_LIVRE, type TypeLivre } from "@/lib/livres/types";
+import { PROPRIETES_LIVRE, TYPES_LIVRE, estPropriete, type ProprieteLivre, type TypeLivre } from "@/lib/livres/types";
 
 type Props = { searchParams: Promise<{ [cle: string]: string | string[] | undefined }> };
 
@@ -17,11 +17,21 @@ function lireType(brut: string | string[] | undefined): TypeLivre | null {
   return typeof brut === "string" && (TYPES_LIVRE as readonly string[]).includes(brut) ? (brut as TypeLivre) : null;
 }
 
+/** Propriété demandée dans l'URL (?propriete=personnel) ; toute autre valeur = tous les livres. */
+function lirePropriete(brut: string | string[] | undefined): ProprieteLivre | null {
+  return estPropriete(brut) ? brut : null;
+}
+
 export const generateMetadata = () => sectionMetadata("myBooks");
 
-/** « Mes livres » : statistiques du type affiché, filtre par type et livres de ma librairie. */
+/**
+ * « Mes livres » : sections par propriété (Tous / Mes livres / Livres achetés),
+ * statistiques des livres affichés, filtre par type et livres de ma librairie.
+ */
 export default async function MesLivresPage({ searchParams }: Props) {
-  const type = lireType((await searchParams).type);
+  const parametres = await searchParams;
+  const type = lireType(parametres.type);
+  const propriete = lirePropriete(parametres.propriete);
 
   let donnees;
   try {
@@ -39,19 +49,28 @@ export default async function MesLivresPage({ searchParams }: Props) {
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
   const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", maximumFractionDigits: 0, numberingSystem: "latn" });
 
-  const affiches = type ? livres.filter((l) => l.type === type) : livres;
-  // Statistiques des livres affichés (tous, ou ceux du type choisi)
+  // Section (propriété), puis type : les livres sans propriété restent dans « Tous »
+  const section = propriete ? livres.filter((l) => l.propriete === propriete) : livres;
+  const affiches = type ? section.filter((l) => l.type === type) : section;
+  // Statistiques des livres affichés
   const stats = calculerStatistiques(affiches, ventes);
-  const filtres: { valeur: TypeLivre | null; libelle: string; nombre: number }[] = [
+  const sections: { valeur: ProprieteLivre | null; libelle: string; nombre: number }[] = [
     { valeur: null, libelle: t("books.all"), nombre: livres.length },
-    ...TYPES_LIVRE.map((v) => ({ valeur: v, libelle: tTypes(v), nombre: livres.filter((l) => l.type === v).length })),
+    ...PROPRIETES_LIVRE.map((v) => ({ valeur: v, libelle: t(`ownership.${v}`), nombre: livres.filter((l) => l.propriete === v).length })),
   ];
+  const filtres: { valeur: TypeLivre | null; libelle: string; nombre: number }[] = [
+    { valeur: null, libelle: t("books.all"), nombre: section.length },
+    ...TYPES_LIVRE.map((v) => ({ valeur: v, libelle: tTypes(v), nombre: section.filter((l) => l.type === v).length })),
+  ];
+  const indiceLivres = [propriete && t("stats.booksHintSection", { section: t(`ownership.${propriete}`) }), type && t("stats.booksHintType", { type: tTypes(type) })]
+    .filter(Boolean).join(" · ") || t("stats.booksHint");
 
   return (
     <LivresManager
       typeParDefaut={type ?? undefined}
+      proprieteParDefaut={propriete ?? undefined}
       livres={affiches}
-      messageVide={type ? t("books.emptyFiltered") : t("books.empty")}
+      messageVide={type ? t("books.emptyFiltered") : propriete ? t("books.emptyOwnership") : t("books.empty")}
       entete={
         <>
           <h2 className="m-0 text-xl font-semibold text-page-fg">{t("books.title")}</h2>
@@ -59,10 +78,35 @@ export default async function MesLivresPage({ searchParams }: Props) {
         </>
       }
     >
+      {/* Sections par propriété : onglets (URL partageable ; le filtre par type est réinitialisé) */}
+      <nav aria-label={t("books.ownershipLabel")} className="border-b border-card-border">
+        <ul className="-mb-px m-0 flex list-none gap-1 overflow-x-auto p-0">
+          {sections.map((s) => {
+            const actif = s.valeur === propriete;
+            return (
+              <li key={s.valeur ?? "tous"}>
+                <Link
+                  href={cheminLivres(null, s.valeur)}
+                  scroll={false}
+                  aria-current={actif ? "page" : undefined}
+                  data-section={s.valeur ?? "tous"}
+                  className={`inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium no-underline transition-colors ${
+                    actif ? "border-[#22804f] text-[#1d6b43]" : "border-transparent text-page-muted hover:border-[#c9d1da] hover:text-page-fg"
+                  }`}
+                >
+                  {s.libelle}
+                  <span className={`rounded-full px-1.5 text-xs tabular-nums ${actif ? "bg-[#e8f5ee]" : "bg-[#eef1f5]"}`}>{nombre(s.nombre)}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
       {/* Statistiques : bandeau du haut, 4 tuiles d'un quart de largeur */}
       <section aria-label={t("books.statsLabel")} className="grid grid-cols-2 gap-4 lg:grid-cols-4" data-stats="livres">
         <StatCard compact icon={BookOpen} tone="green" value={nombre(stats.nombreLivres)} label={t("stats.books")}
-          hint={type ? t("stats.booksHintType", { type: tTypes(type) }) : t("stats.booksHint")} />
+          hint={indiceLivres} />
         <StatCard compact icon={Layers} tone="green" value={nombre(stats.exemplaires)} label={t("stats.copies")}
           hint={t("stats.copiesHint", { count: stats.enRupture, n: nombre(stats.enRupture) })} />
         <StatCard compact icon={Coins} tone="slate" value={montant(stats.valeurStock)} label={t("stats.stockValue")} hint={t("stats.stockValueHint")} />
@@ -78,7 +122,7 @@ export default async function MesLivresPage({ searchParams }: Props) {
             return (
               <li key={f.valeur ?? "tous"}>
                 <Link
-                  href={cheminLivres(f.valeur)}
+                  href={cheminLivres(f.valeur, propriete)}
                   scroll={false}
                   aria-current={actif ? "page" : undefined}
                   data-filtre={f.valeur ?? "tous"}

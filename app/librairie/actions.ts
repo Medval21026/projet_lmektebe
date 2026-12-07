@@ -8,7 +8,9 @@ import {
   IMAGE_TYPES_ACCEPTES,
   QUANTITE_MAX,
   TYPES_LIVRE,
+  estPropriete,
   type ChampFormulaire,
+  type ProprieteLivre,
   type ResultatQuantite,
   type ResultatVente,
   type CleErreur,
@@ -28,7 +30,7 @@ function rafraichirPages() {
   revalidatePath("/librairie/livres");
 }
 
-type DonneesLivre = { nom: string; type: TypeLivre; edition: string | null; prixVente: number; image: File | null };
+type DonneesLivre = { nom: string; type: TypeLivre; edition: string | null; propriete: ProprieteLivre | null; prixVente: number; image: File | null };
 
 function erreur(erreurGlobale?: CleErreur, champs?: Partial<Record<ChampFormulaire, CleErreur>>): EtatAction {
   return { statut: "erreur", erreur: erreurGlobale, champs, jeton: Date.now() };
@@ -41,6 +43,8 @@ function lireFormulaire(form: FormData): { donnees?: DonneesLivre; champs?: Part
   const type = String(form.get("type") ?? "");
   // Facultative : vide = null ; espaces multiples réduits
   const edition = String(form.get("edition") ?? "").replace(/\s+/g, " ").trim() || null;
+  // Facultative : absente ou vide = non précisée (null)
+  const proprieteBrute = String(form.get("propriete") ?? "");
   const prixBrut = String(form.get("prixVente") ?? "").replace(",", ".").trim();
   const prixVente = Number(prixBrut);
   const fichier = form.get("image");
@@ -49,12 +53,13 @@ function lireFormulaire(form: FormData): { donnees?: DonneesLivre; champs?: Part
   if (!nom) champs.nom = "nameRequired";
   if (!TYPES_LIVRE.includes(type as TypeLivre)) champs.type = "typeInvalid";
   if (edition && edition.length > EDITION_LONGUEUR_MAX) champs.edition = "editionTooLong";
+  if (proprieteBrute !== "" && !estPropriete(proprieteBrute)) champs.propriete = "ownershipInvalid";
   if (prixBrut === "" || !Number.isFinite(prixVente) || prixVente < 0 || prixVente > 9_999_999_999) champs.prixVente = "priceInvalid";
   if (image && !(IMAGE_TYPES_ACCEPTES as readonly string[]).includes(image.type)) champs.image = "imageType";
   else if (image && image.size > IMAGE_TAILLE_MAX) champs.image = "imageSize";
 
   if (Object.keys(champs).length) return { champs };
-  return { donnees: { nom, type: type as TypeLivre, edition, prixVente: Math.round(prixVente * 100) / 100, image } };
+  return { donnees: { nom, type: type as TypeLivre, edition, propriete: estPropriete(proprieteBrute) ? proprieteBrute : null, prixVente: Math.round(prixVente * 100) / 100, image } };
 }
 
 async function envoyerImage(image: File): Promise<string> {
@@ -84,6 +89,7 @@ export async function creerLivreLibrairie(_etat: EtatAction, form: FormData): Pr
       nom: donnees.nom,
       type: donnees.type,
       edition: donnees.edition,
+      propriete: donnees.propriete,
       prix_vente: donnees.prixVente,
       image_url: cheminImage,
     });
@@ -116,6 +122,7 @@ export async function modifierLivreLibrairie(id: number, _etat: EtatAction, form
         nom: donnees.nom,
         type: donnees.type,
         edition: donnees.edition,
+        propriete: donnees.propriete,
         prix_vente: donnees.prixVente,
         ...(nouvelleImage ? { image_url: nouvelleImage } : {}),
       })

@@ -11,7 +11,7 @@ import {
   supprimerLivreLibrairie,
   vendreLivreLibrairie,
 } from "@/app/librairie/actions";
-import type { Livre, TypeLivre } from "@/lib/livres/types";
+import type { Livre, ProprieteLivre, TypeLivre } from "@/lib/livres/types";
 import { ConfirmDeleteModal } from "./confirm-delete-modal";
 import { LivreCard } from "./livre-card";
 import { LivreFormModal } from "./livre-form-modal";
@@ -31,6 +31,8 @@ type LivresManagerProps = {
   children?: ReactNode;
   /** Type présélectionné à l'ajout (filtre actif) */
   typeParDefaut?: TypeLivre;
+  /** Propriété présélectionnée à l'ajout (section active : Mes livres / Livres achetés) */
+  proprieteParDefaut?: ProprieteLivre;
   /** Livres à afficher en cartes */
   livres?: Livre[];
   /** Message si `livres` est vide */
@@ -41,7 +43,7 @@ type LivresManagerProps = {
  * Gestion des livres de « Ma librairie » : bouton d'ajout, cartes et modales
  * (ajout / modification, suppression, quantité) + notifications.
  */
-export function LivresManager({ entete, children, typeParDefaut, livres, messageVide }: LivresManagerProps) {
+export function LivresManager({ entete, children, typeParDefaut, proprieteParDefaut, livres, messageVide }: LivresManagerProps) {
   const t = useTranslations();
   const format = useFormatter();
   const [formulaire, setFormulaire] = useState<Formulaire | null>(null);
@@ -95,6 +97,8 @@ export function LivresManager({ entete, children, typeParDefaut, livres, message
           show
           livre={formulaire.mode === "modification" ? formulaire.livre : undefined}
           typeParDefaut={typeParDefaut}
+          avecPropriete
+          proprieteParDefaut={proprieteParDefaut}
           action={formulaire.mode === "modification" ? modifierLivreLibrairie.bind(null, formulaire.livre.id) : creerLivreLibrairie}
           onHide={() => setFormulaire(null)}
           onSuccess={(nom) => {
