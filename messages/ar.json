@@ -59,8 +59,7 @@
       "soldHint": "{count, plural, =0 {لا مبيعات مسجلة} one {في عملية بيع واحدة} two {في عمليتي بيع} few {في {n} عمليات بيع} many {في {n} عملية بيع} other {في {n} عملية بيع}}",
       "revenue": "رقم المبيعات",
       "revenueHint": "مجموع المبيعات",
-      "soldHintSince": "منذ البداية",
-      "booksHintSplit": "{mine} لي · {bought} مشتراة"
+      "soldHintSince": "منذ البداية"
     },
     "dashboard": {
       "intro": "أهم أرقام المكتبة.",
@@ -79,7 +78,6 @@
     },
     "books": {
       "title": "الكتب",
-      "statsLabel": "إحصائيات الكتب",
       "filterLabel": "تصفية حسب النوع",
       "ownershipLabel": "الملكية",
       "all": "الكل",

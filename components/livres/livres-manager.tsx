@@ -25,8 +25,6 @@ type Message = { cle: CleToast; valeurs: Record<string, string | number> };
 type Notification = { id: number; titre: Message; detail?: Message };
 
 type LivresManagerProps = {
-  /** Haut de la page (statistiques) */
-  statistiques?: ReactNode;
   /** Onglets des sections, avec à côté le petit bouton « Ajouter un livre » */
   onglets?: ReactNode;
   /** Contenu entre l'en-tête et les livres (statistiques, filtre par type…) */
@@ -45,7 +43,7 @@ type LivresManagerProps = {
  * Gestion des livres de « Ma librairie » : bouton d'ajout, cartes et modales
  * (ajout / modification, suppression, quantité) + notifications.
  */
-export function LivresManager({ statistiques, onglets, children, typeParDefaut, proprieteParDefaut, livres, messageVide }: LivresManagerProps) {
+export function LivresManager({ onglets, children, typeParDefaut, proprieteParDefaut, livres, messageVide }: LivresManagerProps) {
   const t = useTranslations();
   const format = useFormatter();
   const [formulaire, setFormulaire] = useState<Formulaire | null>(null);
@@ -63,8 +61,6 @@ export function LivresManager({ statistiques, onglets, children, typeParDefaut, 
 
   return (
     <section className="space-y-6">
-      {statistiques}
-
       <div className="flex items-center gap-2 border-b border-card-border">
         {onglets}
         <button type="button" className="btn btn-primary btn-sm mb-1 inline-flex size-8 shrink-0 items-center justify-center p-0"

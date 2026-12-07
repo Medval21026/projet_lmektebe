@@ -59,8 +59,7 @@
       "soldHint": "{count, plural, =0 {aucune vente enregistrée} one {en {n} vente} other {en {n} ventes}}",
       "revenue": "Chiffre d’affaires",
       "revenueHint": "total des ventes",
-      "soldHintSince": "depuis le début",
-      "booksHintSplit": "{mine} à moi · {bought} achetés"
+      "soldHintSince": "depuis le début"
     },
     "dashboard": {
       "intro": "Les chiffres importants de ma librairie.",
@@ -79,7 +78,6 @@
     },
     "books": {
       "title": "Livres",
-      "statsLabel": "Statistiques des livres",
       "filterLabel": "Filtrer par type",
       "ownershipLabel": "Propriété",
       "all": "Tous",

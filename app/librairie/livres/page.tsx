@@ -1,14 +1,11 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { BookOpen, Coins, Layers, ShoppingBag } from "lucide-react";
 import { sectionMetadata } from "@/components/layout/page-placeholder";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
 import { LivresManager } from "@/components/livres/livres-manager";
-import { StatCard } from "@/components/livres/stat-card";
 import { cheminLivres } from "@/components/livres/chemins";
 import { ChampRecherche } from "@/components/livres/champ-recherche";
-import { listerLivresLibrairie, ventesParLivreLibrairie } from "@/lib/livres/librairie";
-import { calculerStatistiques } from "@/lib/livres/statistiques";
+import { listerLivresLibrairie } from "@/lib/livres/librairie";
 import { nomCorrespond, normaliserRecherche, RECHERCHE_LONGUEUR_MAX } from "@/lib/livres/recherche";
 import { ETATS_STOCK, PROPRIETES_LIVRE, TYPES_LIVRE, aEtatStock, estEtatStock, estPropriete, type EtatStock, type Livre, type ProprieteLivre, type TypeLivre } from "@/lib/livres/types";
 
@@ -36,7 +33,7 @@ export const generateMetadata = () => sectionMetadata("myBooks");
 
 /**
  * « Mes livres » : deux sections par propriété (Mes livres / Les livres de commerce),
- * statistiques de toute la librairie (fixes, sans filtre), filtres par type et par stock, recherche.
+ * filtres par type et par stock, recherche (les statistiques sont sur « Ma librairie »).
  */
 export default async function MesLivresPage({ searchParams }: Props) {
   const parametres = await searchParams;
@@ -45,21 +42,18 @@ export default async function MesLivresPage({ searchParams }: Props) {
   const recherche = lireRecherche(parametres.q);
   const etatStock: EtatStock | null = estEtatStock(parametres.stock) ? parametres.stock : null;
 
-  let donnees;
+  let livres: Livre[];
   try {
-    const [livres, ventes] = await Promise.all([listerLivresLibrairie(), ventesParLivreLibrairie()]);
-    donnees = { livres, ventes };
+    livres = await listerLivresLibrairie();
   } catch (e) {
     console.error("Chargement de « Mes livres » :", e);
     return <ErreurChargement />;
   }
-  const { livres, ventes } = donnees;
 
   const t = await getTranslations("librairie");
   const tTypes = await getTranslations("common.bookTypes");
   const format = await getFormatter();
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
-  const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", maximumFractionDigits: 0, numberingSystem: "latn" });
 
   // Recherche par nom, puis section (propriété), puis type et état du stock ; les livres sans propriété
   // sont dans « Mes livres ». Les compteurs suivent la recherche ; ceux des types suivent le filtre de stock
@@ -70,16 +64,12 @@ export default async function MesLivresPage({ searchParams }: Props) {
   const parType = type ? section.filter((l) => l.type === type) : section;
   const parStock = etatStock ? section.filter((l) => aEtatStock(l, etatStock)) : section;
   const affiches = etatStock ? parType.filter((l) => aEtatStock(l, etatStock)) : parType;
-  // Statistiques de tous les livres de la librairie (mes livres + livres achetés) : aucun filtre ne les change
-  const stats = calculerStatistiques(livres, ventes);
-  const nombreParSection = (v: ProprieteLivre) => livres.filter((l) => dansSection(l, v)).length;
   const sections = PROPRIETES_LIVRE.map((v) => ({ valeur: v, libelle: t(`ownership.${v}`), nombre: trouves.filter((l) => dansSection(l, v)).length }));
   const filtres: { valeur: TypeLivre | null; libelle: string; nombre: number }[] = [
     { valeur: null, libelle: t("books.all"), nombre: parStock.length },
     ...TYPES_LIVRE.map((v) => ({ valeur: v, libelle: tTypes(v), nombre: parStock.filter((l) => l.type === v).length })),
   ];
   const filtresStock = ETATS_STOCK.map((v) => ({ valeur: v, libelle: t(`books.stockFilter.${v}`), nombre: parType.filter((l) => aEtatStock(l, v)).length }));
-  const indiceLivres = t("stats.booksHintSplit", { mine: nombre(nombreParSection("personnel")), bought: nombre(nombreParSection("achete")) });
 
   return (
     <LivresManager
@@ -87,19 +77,6 @@ export default async function MesLivresPage({ searchParams }: Props) {
       proprieteParDefaut={propriete}
       livres={affiches}
       messageVide={recherche ? t("books.noResults", { q: recherche }) : etatStock ? t(`books.emptyStock.${etatStock}`) : type ? t("books.emptyFiltered") : t("books.emptyOwnership")}
-      statistiques={
-        <>
-          {/* Statistiques de toute la librairie : 4 tuiles, indépendantes des onglets, filtres et recherche */}
-          <section aria-label={t("books.statsLabel")} className="grid grid-cols-2 gap-4 lg:grid-cols-4" data-stats="livres">
-            <StatCard compact icon={BookOpen} tone="green" value={nombre(stats.nombreLivres)} label={t("stats.books")}
-              hint={indiceLivres} />
-            <StatCard compact icon={Layers} tone="green" value={nombre(stats.exemplaires)} label={t("stats.copies")}
-              hint={t("stats.copiesHint", { count: stats.enRupture, n: nombre(stats.enRupture) })} />
-            <StatCard compact icon={Coins} tone="slate" value={montant(stats.valeurStock)} label={t("stats.stockValue")} hint={t("stats.stockValueHint")} />
-            <StatCard compact icon={ShoppingBag} tone="amber" value={nombre(stats.exemplairesVendus)} label={t("stats.sold")} hint={t("stats.soldHintSince")} />
-          </section>
-        </>
-      }
       onglets={
         <>
           {/* Sections par propriété : onglets (URL partageable ; le filtre par type est réinitialisé) */}
