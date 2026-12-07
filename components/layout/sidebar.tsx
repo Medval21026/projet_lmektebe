@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { BookOpen, X } from "lucide-react";
 import { BRAND_NAME, BRAND_NAME_AR } from "@/i18n/brand";
-import { isActive, navigation } from "./navigation";
+import { isActive, isCurrent, navigation } from "./navigation";
 
 type SidebarProps = {
   open: boolean;
@@ -51,32 +51,72 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       {/* Rubriques */}
       <nav className="flex-1 overflow-y-auto px-3 py-4">
         <ul className="space-y-1">
-          {navigation.map(({ key, href, icon: Icon }) => {
-            const active = isActive(pathname, href);
+          {navigation.map((item) => {
+            const { key, href, icon: Icon, children } = item;
+            const courant = isCurrent(pathname, item); // la page affichée est cette rubrique
+            const dansRubrique = isActive(pathname, href); // ou l'une de ses sous-rubriques
             return (
               <li key={href}>
                 <Link
                   href={href}
                   onClick={onClose}
-                  aria-current={active ? "page" : undefined}
+                  aria-current={courant ? "page" : undefined}
                   className={[
                     "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium",
                     "transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-accent",
-                    active ? "bg-sidebar-active text-sidebar-fg" : "text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg",
+                    courant
+                      ? "bg-sidebar-active text-sidebar-fg"
+                      : dansRubrique
+                        ? "text-sidebar-fg hover:bg-sidebar-hover"
+                        : "text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg",
                   ].join(" ")}
                 >
-                  {active && (
+                  {courant && (
                     <span className="absolute inset-y-2 start-0 w-1 rounded-e-full bg-accent" aria-hidden="true" />
                   )}
                   <Icon
                     className={[
                       "size-5 shrink-0 transition-colors",
-                      active ? "text-sidebar-fg" : "text-sidebar-muted group-hover:text-sidebar-fg",
+                      dansRubrique ? "text-sidebar-fg" : "text-sidebar-muted group-hover:text-sidebar-fg",
                     ].join(" ")}
                     aria-hidden="true"
                   />
                   <span className="truncate">{t(`nav.${key}`)}</span>
                 </Link>
+
+                {children && (
+                  <ul className="relative mt-1 space-y-1 ps-6">
+                    {/* filet vertical reliant les sous-rubriques à leur rubrique */}
+                    <span className="absolute inset-y-1 start-5 w-px bg-sidebar-border" aria-hidden="true" />
+                    {children.map((enfant) => {
+                      const actif = isActive(pathname, enfant.href);
+                      const IconEnfant = enfant.icon;
+                      return (
+                        <li key={enfant.href}>
+                          <Link
+                            href={enfant.href}
+                            onClick={onClose}
+                            aria-current={actif ? "page" : undefined}
+                            className={[
+                              "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium",
+                              "transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-accent",
+                              actif ? "bg-sidebar-active text-sidebar-fg" : "text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg",
+                            ].join(" ")}
+                          >
+                            {actif && (
+                              <span className="absolute inset-y-2 start-0 w-1 rounded-e-full bg-accent" aria-hidden="true" />
+                            )}
+                            <IconEnfant
+                              className={["size-4 shrink-0 transition-colors", actif ? "text-sidebar-fg" : "text-sidebar-muted group-hover:text-sidebar-fg"].join(" ")}
+                              aria-hidden="true"
+                            />
+                            <span className="truncate">{t(`nav.${enfant.key}`)}</span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </li>
             );
           })}

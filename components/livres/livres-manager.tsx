@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import Toast from "react-bootstrap/Toast";
-import { BookOpen, CircleCheck, Plus, ShoppingCart } from "lucide-react";
+import { BookOpen, CircleCheck, Plus } from "lucide-react";
 import {
   ajusterQuantiteLibrairie,
   creerCategorieLibrairie,
@@ -11,24 +11,40 @@ import {
   modifierLivreLibrairie,
   supprimerLivreLibrairie,
 } from "@/app/librairie/actions";
-import type { Categorie, Livre, StatistiquesEspace } from "@/lib/livres/types";
+import type { Categorie, Livre } from "@/lib/livres/types";
 import { ConfirmDeleteModal } from "./confirm-delete-modal";
 import { LivreCard } from "./livre-card";
 import { LivreFormModal } from "./livre-form-modal";
 import { QuantiteModal } from "./quantite-modal";
-import { StatCard } from "./stat-card";
 
 type Formulaire = { mode: "ajout" } | { mode: "modification"; livre: Livre };
 /** Message stocké par clé : traduit à l'affichage, donc suit un changement de langue. */
-type Notification = { id: number; cle: "created" | "updated" | "deleted" | "quantity" | "quantityUnchanged"; nom: string; quantite?: number };
-
-type LibrairieViewProps = {
-  livres: Livre[];
-  categories: Categorie[];
-  statistiques: StatistiquesEspace;
+type Notification = {
+  id: number;
+  cle: "created" | "updated" | "deleted" | "quantity" | "quantityUnchanged";
+  nom: string;
+  quantite?: number;
 };
 
-export function LibrairieView({ livres, categories, statistiques }: LibrairieViewProps) {
+type LivresManagerProps = {
+  /** Titre (et retour) de la page, à côté du bouton « Ajouter un livre » */
+  entete: ReactNode;
+  /** Contenu entre l'en-tête et les livres (statistiques, filtres, catégories…) */
+  children?: ReactNode;
+  categories: Categorie[];
+  /** Catégorie présélectionnée à l'ajout (page d'une catégorie) */
+  categorieParDefaut?: number;
+  /** Livres à afficher en cartes ; absent = pas de grille (page des catégories) */
+  livres?: Livre[];
+  /** Message si `livres` est vide */
+  messageVide?: string;
+};
+
+/**
+ * Gestion des livres de « Ma librairie » : bouton d'ajout, cartes et modales
+ * (ajout / modification, suppression, quantité) + notifications.
+ */
+export function LivresManager({ entete, children, categories, categorieParDefaut, livres, messageVide }: LivresManagerProps) {
   const t = useTranslations();
   const format = useFormatter();
   const [formulaire, setFormulaire] = useState<Formulaire | null>(null);
@@ -43,28 +59,22 @@ export function LibrairieView({ livres, categories, statistiques }: LibrairieVie
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="m-0 max-w-2xl text-sm leading-6 text-page-muted">{t("pages.bookstore")}</p>
-        <button type="button" className="btn btn-primary inline-flex shrink-0 items-center gap-2 self-start sm:self-auto"
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">{entete}</div>
+        <button type="button" className="btn btn-primary inline-flex shrink-0 items-center gap-2 self-start"
           onClick={() => ouvrir({ mode: "ajout" })}>
           <Plus className="size-4" aria-hidden="true" />
           {t("librairie.addBook")}
         </button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <StatCard icon={BookOpen} tone="green" value={nombre(statistiques.nombreLivres)}
-          label={t("librairie.stats.books")} hint={t("librairie.stats.booksHint")} />
-        <StatCard icon={ShoppingCart} tone="blue" value={nombre(statistiques.nombreAchats)}
-          label={t("librairie.stats.purchases")} hint={t("librairie.stats.purchasesHint")} />
-      </div>
+      {children}
 
-      {livres.length === 0 ? (
+      {livres && (livres.length === 0 ? (
         <div className="card">
           <div className="card-body flex flex-col items-center gap-2 py-14 text-center">
             <BookOpen className="size-10 text-page-subtle" aria-hidden="true" />
-            <p className="m-0 font-semibold text-page-fg">{t("librairie.empty.title")}</p>
-            <p className="m-0 text-sm text-page-muted">{t("librairie.empty.text")}</p>
+            <p className="m-0 text-sm text-page-muted">{messageVide}</p>
           </div>
         </div>
       ) : (
@@ -76,13 +86,14 @@ export function LibrairieView({ livres, categories, statistiques }: LibrairieVie
               onAdjust={setAAjuster} />
           ))}
         </div>
-      )}
+      ))}
 
       {formulaire && (
         <LivreFormModal
           key={ouvertures}
           show
           livre={formulaire.mode === "modification" ? formulaire.livre : undefined}
+          categorieParDefaut={categorieParDefaut}
           categories={categories}
           creerCategorie={creerCategorieLibrairie}
           action={formulaire.mode === "modification" ? modifierLivreLibrairie.bind(null, formulaire.livre.id) : creerLivreLibrairie}

@@ -24,6 +24,8 @@ type LivreFormModalProps = {
   show: boolean;
   /** Livre à modifier ; absent = ajout. */
   livre?: Livre;
+  /** Catégorie présélectionnée pour un nouveau livre */
+  categorieParDefaut?: number;
   /** Catégories de l'espace concerné uniquement */
   categories: Categorie[];
   action: ActionFormulaire;
@@ -33,7 +35,7 @@ type LivreFormModalProps = {
 };
 
 /** Modale Bootstrap d'ajout / de modification d'un livre. */
-export function LivreFormModal({ show, livre, categories, action, creerCategorie, onHide, onSuccess }: LivreFormModalProps) {
+export function LivreFormModal({ show, livre, categorieParDefaut, categories, action, creerCategorie, onHide, onSuccess }: LivreFormModalProps) {
   const t = useTranslations();
   const [etat, soumettre, enCours] = useActionState(action, ETAT_INITIAL);
   const [apercu, setApercu] = useState<string | null>(livre?.imageUrl ?? null);
@@ -107,7 +109,7 @@ export function LivreFormModal({ show, livre, categories, action, creerCategorie
               id={champ("categorie")}
               name="categorieId"
               categories={categories}
-              defaultValue={livre?.categorie.id}
+              defaultValue={livre?.categorie.id ?? categorieParDefaut}
               invalid={!!erreurs.categorie}
               describedBy={champ("categorie-aide")}
               creerCategorie={creerCategorie}

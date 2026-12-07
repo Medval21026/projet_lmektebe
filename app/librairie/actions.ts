@@ -22,7 +22,12 @@ import { normaliserNom, trouverCategorie } from "@/lib/livres/categories";
  */
 
 const DOSSIER_IMAGES = "librairie";
-const CHEMIN_PAGE = "/librairie";
+/** Pages de l'espace à rafraîchir après une modification (statistiques, catégories, livres). */
+function rafraichirPages() {
+  revalidatePath("/librairie");
+  revalidatePath("/librairie/livres");
+  revalidatePath("/librairie/livres/[categorieId]", "page");
+}
 
 type DonneesLivre = { nom: string; categorieId: number; type: TypeLivre; prixVente: number; image: File | null };
 
@@ -96,7 +101,7 @@ export async function creerCategorieLibrairie(nomArBrut: string, nomFrBrut: stri
       }
       throw error;
     }
-    revalidatePath(CHEMIN_PAGE);
+    rafraichirPages();
     return { statut: "succes", categorie: { id: data.id, nomAr: data.nom_ar, nomFr: data.nom_fr }, existait: false };
   } catch (e) {
     console.error("creerCategorieLibrairie :", e);
@@ -142,7 +147,7 @@ export async function creerLivreLibrairie(_etat: EtatAction, form: FormData): Pr
     return erreur("generic");
   }
 
-  revalidatePath(CHEMIN_PAGE);
+  rafraichirPages();
   return { statut: "succes", nom: donnees.nom, jeton: Date.now() };
 }
 
@@ -177,7 +182,7 @@ export async function modifierLivreLibrairie(id: number, _etat: EtatAction, form
   }
 
   if (nouvelleImage) await supprimerImage(actuel.image_url); // l'ancienne image n'est plus utilisée
-  revalidatePath(CHEMIN_PAGE);
+  rafraichirPages();
   return { statut: "succes", nom: donnees.nom, jeton: Date.now() };
 }
 
@@ -205,7 +210,7 @@ export async function ajusterQuantiteLibrairie(id: number, quantiteAttendue: num
 
   const actuelle = livre.stock?.quantite ?? 0;
   if (actuelle !== quantiteAttendue) {
-    revalidatePath(CHEMIN_PAGE);
+    rafraichirPages();
     return { statut: "erreur", erreur: "stockChanged", quantiteActuelle: actuelle };
   }
   const delta = nouvelle - actuelle;
@@ -221,7 +226,7 @@ export async function ajusterQuantiteLibrairie(id: number, quantiteAttendue: num
     return { statut: "erreur", erreur: "generic" };
   }
 
-  revalidatePath(CHEMIN_PAGE);
+  rafraichirPages();
   return { statut: "succes", nom: livre.nom, quantite: nouvelle, modifiee: true };
 }
 
@@ -242,6 +247,6 @@ export async function supprimerLivreLibrairie(id: number): Promise<EtatAction> {
   if (!data) return erreur("notFound");
 
   await supprimerImage(data.image_url);
-  revalidatePath(CHEMIN_PAGE);
+  rafraichirPages();
   return { statut: "succes", nom: data.nom, jeton: Date.now() };
 }

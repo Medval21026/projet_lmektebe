@@ -17,10 +17,27 @@ export type Livre = {
   stock: number;
 };
 
-export type StatistiquesEspace = {
+/** Ventes cumulées d'un livre (lignes de vente de son espace). */
+export type VentesLivre = { exemplaires: number; montant: number };
+
+/** Chiffres d'un ensemble de livres (un espace entier ou une catégorie). */
+export type StatistiquesLivres = {
   nombreLivres: number;
-  nombreAchats: number;
+  exemplaires: number;
+  valeurStock: number;
+  enRupture: number;
+  exemplairesVendus: number;
+  chiffreAffaires: number;
 };
+
+/** Tableau de bord de l'espace : chiffres des livres + opérations. */
+export type StatistiquesEspace = StatistiquesLivres & {
+  nombreAchats: number;
+  nombreVentes: number;
+};
+
+/** Seuil « stock faible » (inclus) pour le tableau de bord. */
+export const SEUIL_STOCK_FAIBLE = 5;
 
 /** Clés de messages d'erreur (traduites dans messages/*.json, librairie.errors.*). */
 export type CleErreur =

@@ -8,7 +8,8 @@
     "warehouse": "المستودع",
     "bookstore": "مكتبتي",
     "otherLibraries": "مكتبات الغير",
-    "movements": "الحركات"
+    "movements": "الحركات",
+    "myBooks": "كتبي"
   },
   "header": {
     "openMenu": "فتح القائمة",
@@ -22,7 +23,8 @@
     "warehouse": "كتب المستودع ومشترياته ومبيعاته ومخزونه.",
     "bookstore": "كتب مكتبتي ومشترياتها ومبيعاتها ومخزونها.",
     "otherLibraries": "الكتب التي أودعتها مكتبات أخرى: الإيداعات والمبيعات والعمولات والتسديدات.",
-    "movements": "سجل حركات الدخول والخروج وتعديلات المخزون في الفضاءات الثلاثة."
+    "movements": "سجل حركات الدخول والخروج وتعديلات المخزون في الفضاءات الثلاثة.",
+    "myBooks": "كتبي مرتبة حسب التصنيف."
   },
   "common": {
     "comingSoon": "المحتوى قيد الإعداد",
@@ -46,7 +48,47 @@
       "books": "الكتب",
       "booksHint": "في مكتبتي",
       "purchases": "المشتريات",
-      "purchasesHint": "عمليات شراء مسجلة"
+      "purchasesHint": "عمليات شراء مسجلة",
+      "copies": "النسخ في المخزون",
+      "copiesHint": "{count, plural, =0 {لا كتاب نافد} one {منها كتاب واحد نافد} two {منها كتابان نافدان} few {منها {n} كتب نافدة} many {منها {n} كتابًا نافدًا} other {منها {n} كتاب نافد}}",
+      "stockValue": "قيمة المخزون",
+      "stockValueHint": "بسعر البيع",
+      "sold": "النسخ المباعة",
+      "soldHint": "{count, plural, =0 {لا مبيعات مسجلة} one {في عملية بيع واحدة} two {في عمليتي بيع} few {في {n} عمليات بيع} many {في {n} عملية بيع} other {في {n} عملية بيع}}",
+      "soldHintCategory": "منذ البداية",
+      "revenue": "رقم المبيعات",
+      "revenueHint": "مجموع المبيعات",
+      "booksHintCategory": "في هذا التصنيف"
+    },
+    "dashboard": {
+      "intro": "أهم أرقام مكتبتي.",
+      "openBooks": "عرض كتبي",
+      "byCategory": "الكتب حسب التصنيف",
+      "byCategoryHint": "عدد الكتب في كل تصنيف",
+      "categoryRow": "{name} — الكتب: {books} · النسخ: {copies}",
+      "watch": "بحاجة إلى تموين",
+      "watchHint": "كتب نفدت أو بقي منها {threshold} نسخ أو أقل",
+      "outOfStock": "نفد",
+      "lowStock": "مخزون منخفض",
+      "allGood": "كل الكتب لديها أكثر من {threshold} نسخ.",
+      "noBooks": "لا توجد كتب حاليًا.",
+      "copiesLeft": "{n} نسخ",
+      "more": "و{n} كتب أخرى…"
+    },
+    "books": {
+      "title": "كتبي",
+      "intro": "اختر تصنيفًا لعرض كتبه.",
+      "categoriesLabel": "التصنيفات",
+      "booksCount": "{count, plural, =0 {لا كتب} one {كتاب واحد} two {كتابان} few {{n} كتب} many {{n} كتابًا} other {{n} كتاب}}",
+      "copiesCount": "{count, plural, =0 {لا نسخ} one {نسخة واحدة} two {نسختان} few {{n} نسخ} many {{n} نسخة} other {{n} نسخة}}"
+    },
+    "category": {
+      "back": "كتبي",
+      "statsLabel": "إحصائيات التصنيف",
+      "filterLabel": "تصفية حسب النوع",
+      "all": "الكل",
+      "empty": "لا توجد كتب في هذا التصنيف.",
+      "emptyFiltered": "لا توجد كتب من هذا النوع في هذا التصنيف."
     },
     "empty": {
       "title": "لا توجد كتب حتى الآن",

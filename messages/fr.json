@@ -8,7 +8,8 @@
     "warehouse": "Entrepôt",
     "bookstore": "Ma librairie",
     "otherLibraries": "Bibliothèques des autres",
-    "movements": "Mouvements"
+    "movements": "Mouvements",
+    "myBooks": "Mes livres"
   },
   "header": {
     "openMenu": "Ouvrir le menu",
@@ -22,7 +23,8 @@
     "warehouse": "Livres, achats, ventes et stock propres à l'entrepôt.",
     "bookstore": "Livres, achats, ventes et stock propres à ma librairie.",
     "otherLibraries": "Livres confiés par d'autres bibliothèques : dépôts, ventes, commissions et règlements.",
-    "movements": "Historique des entrées, sorties et ajustements de stock des trois espaces."
+    "movements": "Historique des entrées, sorties et ajustements de stock des trois espaces.",
+    "myBooks": "Mes livres classés par catégorie."
   },
   "common": {
     "comingSoon": "Contenu à venir",
@@ -46,7 +48,47 @@
       "books": "Livres",
       "booksHint": "dans ma librairie",
       "purchases": "Achats",
-      "purchasesHint": "achats enregistrés"
+      "purchasesHint": "achats enregistrés",
+      "copies": "Exemplaires en stock",
+      "copiesHint": "{count, plural, =0 {aucun livre en rupture} one {dont {n} livre en rupture} other {dont {n} livres en rupture}}",
+      "stockValue": "Valeur du stock",
+      "stockValueHint": "au prix de vente",
+      "sold": "Exemplaires vendus",
+      "soldHint": "{count, plural, =0 {aucune vente enregistrée} one {en {n} vente} other {en {n} ventes}}",
+      "soldHintCategory": "depuis le début",
+      "revenue": "Chiffre d’affaires",
+      "revenueHint": "total des ventes",
+      "booksHintCategory": "dans cette catégorie"
+    },
+    "dashboard": {
+      "intro": "Les chiffres importants de ma librairie.",
+      "openBooks": "Voir mes livres",
+      "byCategory": "Livres par catégorie",
+      "byCategoryHint": "Nombre de livres dans chaque catégorie",
+      "categoryRow": "{name} — livres : {books} · exemplaires : {copies}",
+      "watch": "À réapprovisionner",
+      "watchHint": "Livres en rupture ou avec {threshold} exemplaires ou moins",
+      "outOfStock": "Rupture",
+      "lowStock": "Stock faible",
+      "allGood": "Tous les livres ont plus de {threshold} exemplaires.",
+      "noBooks": "Aucun livre pour le moment.",
+      "copiesLeft": "{n} ex.",
+      "more": "et {n} autres livres…"
+    },
+    "books": {
+      "title": "Mes livres",
+      "intro": "Choisissez une catégorie pour voir ses livres.",
+      "categoriesLabel": "Catégories",
+      "booksCount": "{count, plural, =0 {Aucun livre} one {{n} livre} other {{n} livres}}",
+      "copiesCount": "{count, plural, =0 {aucun exemplaire} one {{n} exemplaire} other {{n} exemplaires}}"
+    },
+    "category": {
+      "back": "Mes livres",
+      "statsLabel": "Statistiques de la catégorie",
+      "filterLabel": "Filtrer par type",
+      "all": "Tous",
+      "empty": "Aucun livre dans cette catégorie.",
+      "emptyFiltered": "Aucun livre de ce type dans cette catégorie."
     },
     "empty": {
       "title": "Aucun livre pour le moment",
