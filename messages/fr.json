@@ -7,9 +7,9 @@
     "dashboard": "Tableau de bord",
     "warehouse": "Entrepôt",
     "bookstore": "Ma librairie",
-    "otherLibraries": "Bibliothèques des autres",
+    "otherLibraries": "Ma library",
     "movements": "Mouvements",
-    "myBooks": "Les titres",
+    "myBooks": "Mes livres",
     "clientOrders": "Achats pour clients"
   },
   "header": {
@@ -378,7 +378,7 @@
       "updated": "Demande « {name} » modifiée.",
       "deleted": "Demande « {name} » supprimée.",
       "addedToCommerce": "« {name} » ajouté à « Les livres de commerce ».",
-      "addedToCommerceDetail": "Stock 0 : ajustez la quantité depuis « Les titres »."
+      "addedToCommerceDetail": "Stock 0 : ajustez la quantité depuis « Mes livres »."
     },
     "errors": {
       "bookNameRequired": "Le nom du livre est obligatoire (200 caractères au plus).",
