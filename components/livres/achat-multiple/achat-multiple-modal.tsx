@@ -23,7 +23,7 @@ type Ligne = { cle: number; nom: string; quantite: string; prix: string; type: T
 type Succes = Extract<ResultatAchatMultiple, { statut: "succes" }>;
 
 type Props = {
-  /** Livres de Ma librairie (hors réservés) : suggestions de noms et information « même nom » */
+  /** Livres de Ma librairie (hors réservés) : information « même nom » seulement (aucune suggestion de nom) */
   livres: Livre[];
   enregistrer: (saisie: SaisieAchatMultiple) => Promise<ResultatAchatMultiple>;
   onHide: () => void;
@@ -138,9 +138,6 @@ export function AchatMultipleModal({ livres, enregistrer, onHide }: Props) {
         <>
           <Modal.Body className="space-y-3 px-3 py-3 sm:px-4" ref={zone}>
             <p className="m-0 text-sm text-page-muted">{t("hint")}</p>
-            <datalist id={`${id}-livres`}>
-              {livres.map((l) => <option key={l.id} value={l.nom} />)}
-            </datalist>
 
             {/* En-têtes de colonnes (ordinateur) */}
             <div className="hidden grid-cols-[minmax(0,1fr)_6rem_8rem_8rem_2rem] gap-2 px-1 text-xs font-semibold text-page-muted md:grid" aria-hidden="true">
@@ -162,7 +159,7 @@ export function AchatMultipleModal({ livres, enregistrer, onHide }: Props) {
                     <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 md:grid-cols-[minmax(0,1fr)_6rem_8rem_8rem_2rem] md:items-start">
                       <div className="col-span-2 md:col-span-1">
                         <label htmlFor={`${id}-nom-${l.cle}`} className="form-label mb-1 text-xs font-medium md:sr-only">{t("bookN", { n })}</label>
-                        <input id={`${id}-nom-${l.cle}`} type="text" list={`${id}-livres`} autoComplete="off" maxLength={NOM_LIVRE_MAX} dir="auto"
+                        <input id={`${id}-nom-${l.cle}`} type="text" autoComplete="off" maxLength={NOM_LIVRE_MAX} dir="auto"
                           className={`form-control h-10 text-sm ${errNom ? "is-invalid" : ""}`} placeholder={t("namePlaceholder")} value={l.nom}
                           aria-label={t("bookN", { n })} aria-invalid={!!errNom || undefined} disabled={enCours}
                           onChange={(e) => modifier(l.cle, "nom", e.target.value)} data-nom />
