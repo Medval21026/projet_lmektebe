@@ -638,6 +638,46 @@ export type Database = {
           },
         ]
       }
+      rapports_librairie: {
+        Row: {
+          chiffre_affaires: number
+          date_debut: string
+          date_fin: string
+          date_generation: string
+          date_regeneration: string | null
+          id: number
+          nombre_generations: number
+          nombre_transactions: number
+          pdf_chemin: string
+          quantite_vendue: number
+        }
+        ComputedFields: never
+        Insert: {
+          chiffre_affaires?: number
+          date_debut: string
+          date_fin: string
+          date_generation?: string
+          date_regeneration?: string | null
+          id?: never
+          nombre_generations?: number
+          nombre_transactions?: number
+          pdf_chemin: string
+          quantite_vendue?: number
+        }
+        Update: {
+          chiffre_affaires?: number
+          date_debut?: string
+          date_fin?: string
+          date_generation?: string
+          date_regeneration?: string | null
+          id?: never
+          nombre_generations?: number
+          nombre_transactions?: number
+          pdf_chemin?: string
+          quantite_vendue?: number
+        }
+        Relationships: []
+      }
       reglements_bibliotheques_autres: {
         Row: {
           bibliotheque_id: number

@@ -15,7 +15,8 @@
     "movements": "الحركات",
     "myBooks": "الكتب",
     "clientOrders": "الشراء حسب طلب الزبون",
-    "payments": "سجل المدفوعات"
+    "payments": "سجل المدفوعات",
+    "reports": "التقارير"
   },
   "header": {
     "openMenu": "فتح القائمة",
@@ -32,7 +33,8 @@
     "movements": "سجل حركات الدخول والخروج وتعديلات المخزون في الفضاءات الثلاثة.",
     "myBooks": "الكتب، مصنفة حسب النوع.",
     "clientOrders": "طلبات الزبائن والمشتريات المنجزة والمبيعات المقابلة لها.",
-    "payments": "ملفات PDF لمبيعات مجموعات الكتب، باسم كل زبون."
+    "payments": "ملفات PDF لمبيعات مجموعات الكتب، باسم كل زبون.",
+    "reports": "تقارير PDF لمبيعات مكتبتي، حسب الشهر أو الفترة."
   },
   "common": {
     "comingSoon": "المحتوى قيد الإعداد",
@@ -483,6 +485,69 @@
     "removeErrors": {
       "notFound": "هذا المستند محذوف بالفعل.",
       "generic": "تعذّر الحذف. حاول مرة أخرى."
+    }
+  },
+  "reports": {
+    "newReport": "تقرير جديد",
+    "newReportHint": "اختر شهرًا أو فترة: يشمل التقرير كل المبيعات المسجلة فعلًا في مكتبتي.",
+    "periodType": "نوع الفترة",
+    "byMonth": "شهر",
+    "customPeriod": "فترة مخصصة",
+    "month": "الشهر",
+    "year": "السنة",
+    "startDate": "تاريخ البداية",
+    "endDate": "تاريخ النهاية",
+    "periodPreview": "من {start} إلى {end}",
+    "generate": "إنشاء تقرير PDF",
+    "computing": "حساب المبيعات…",
+    "generating": "إنشاء ملف PDF…",
+    "saving": "جارٍ الحفظ…",
+    "saved": "تم حفظ التقرير <b>{name}</b>.",
+    "openNow": "فتح",
+    "downloadNow": "تنزيل",
+    "replaceTitle": "التقرير موجود مسبقًا",
+    "replaceMessage": "يوجد تقرير لهذه الفترة: <b>{name}</b>. هل تريد إعادة إنشائه بالمبيعات الحالية؟",
+    "replaceNote": "سيُستبدل الملف القديم لهذه الفترة. لا تتغير التقارير الأخرى ولا المبيعات.",
+    "replaceConfirm": "إعادة الإنشاء",
+    "cancel": "إلغاء",
+    "listTitle": "التقارير المُنشأة",
+    "empty": "لا توجد تقارير بعد. ستظهر التقارير المُنشأة هنا.",
+    "transactionsCount": "{n, plural, one {عملية واحدة} two {عمليتان} few {{formatted} عمليات} many {{formatted} عملية} other {{formatted} عملية}}",
+    "generatedOn": "أُنشئ في {date}",
+    "open": "فتح «{name}»",
+    "download": "تنزيل «{name}»",
+    "print": "طباعة «{name}»",
+    "errors": {
+      "periodInvalid": "اختر تاريخ بداية وتاريخ نهاية صحيحين.",
+      "periodOrder": "يجب أن يكون تاريخ النهاية بعد تاريخ البداية.",
+      "periodTooLong": "لا يمكن أن تتجاوز الفترة 10 سنوات.",
+      "exists": "يوجد تقرير لهذه الفترة مسبقًا.",
+      "pdfInvalid": "ملف PDF غير صالح.",
+      "pdfTooLarge": "ملف PDF كبير جدًا (20 ميغابايت كحد أقصى).",
+      "pdfGeneration": "تعذّر إنشاء ملف PDF. حاول مرة أخرى.",
+      "generic": "تعذّر حفظ التقرير. حاول مرة أخرى."
+    },
+    "pdf": {
+      "title": "تقرير المبيعات",
+      "period": "من {start} إلى {end}",
+      "generatedOn": "أُنشئ في {date}",
+      "summary": "الملخص",
+      "revenue": "إجمالي المبيعات",
+      "transactions": "عدد العمليات",
+      "quantity": "الكتب المباعة",
+      "distinctBooks": "عدد العناوين المختلفة",
+      "averagePrice": "متوسط سعر الكتاب",
+      "profit": "الربح التقديري",
+      "profitUnavailable": "غير محسوب",
+      "profitNote": "لم يُحسب الربح: سعر الشراء غير معروف لـ {n, plural, one {كتاب مبيع واحد} two {كتابين مبيعين} few {# كتب مبيعة} many {# كتابًا مبيعًا} other {# كتاب مبيع}}.",
+      "detail": "تفاصيل الكتب المباعة",
+      "number": "رقم",
+      "book": "الكتاب",
+      "totalQuantity": "الكمية الإجمالية",
+      "averagePriceColumn": "متوسط السعر",
+      "revenueColumn": "قيمة المبيعات",
+      "noSales": "لا توجد مبيعات في هذه الفترة.",
+      "page": "صفحة {n} / {total}"
     }
   }
 }

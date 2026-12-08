@@ -15,7 +15,8 @@
     "movements": "Mouvements",
     "myBooks": "Livres",
     "clientOrders": "Achats pour clients",
-    "payments": "Historique des paiements"
+    "payments": "Historique des paiements",
+    "reports": "Rapports"
   },
   "header": {
     "openMenu": "Ouvrir le menu",
@@ -32,7 +33,8 @@
     "movements": "Historique des entrées, sorties et ajustements de stock des trois espaces.",
     "myBooks": "Les livres, classés par type.",
     "clientOrders": "Demandes des clients, achats effectués et ventes correspondantes.",
-    "payments": "Les PDF des ventes par groupe, au nom de chaque client."
+    "payments": "Les PDF des ventes par groupe, au nom de chaque client.",
+    "reports": "Rapports PDF des ventes de ma librairie, par mois ou par période."
   },
   "common": {
     "comingSoon": "Contenu à venir",
@@ -483,6 +485,69 @@
     "removeErrors": {
       "notFound": "Ce document a déjà été supprimé.",
       "generic": "La suppression a échoué. Réessayez."
+    }
+  },
+  "reports": {
+    "newReport": "Nouveau rapport",
+    "newReportHint": "Choisissez un mois ou une période : le rapport reprend toutes les ventes réellement enregistrées de Ma librairie.",
+    "periodType": "Type de période",
+    "byMonth": "Mois",
+    "customPeriod": "Période personnalisée",
+    "month": "Mois",
+    "year": "Année",
+    "startDate": "Date de début",
+    "endDate": "Date de fin",
+    "periodPreview": "Du {start} au {end}",
+    "generate": "Générer le rapport PDF",
+    "computing": "Calcul des ventes…",
+    "generating": "Création du PDF…",
+    "saving": "Enregistrement…",
+    "saved": "Rapport <b>{name}</b> enregistré.",
+    "openNow": "Ouvrir",
+    "downloadNow": "Télécharger",
+    "replaceTitle": "Rapport déjà généré",
+    "replaceMessage": "Un rapport existe déjà pour cette période : <b>{name}</b>. Le régénérer avec les ventes actuelles ?",
+    "replaceNote": "L'ancien fichier de cette période sera remplacé. Les autres rapports et les ventes ne changent pas.",
+    "replaceConfirm": "Régénérer",
+    "cancel": "Annuler",
+    "listTitle": "Rapports générés",
+    "empty": "Aucun rapport pour l’instant. Les rapports générés apparaîtront ici.",
+    "transactionsCount": "{n, plural, one {{formatted} transaction} other {{formatted} transactions}}",
+    "generatedOn": "Généré le {date}",
+    "open": "Ouvrir « {name} »",
+    "download": "Télécharger « {name} »",
+    "print": "Imprimer « {name} »",
+    "errors": {
+      "periodInvalid": "Choisissez une date de début et une date de fin valides.",
+      "periodOrder": "La date de fin doit être après la date de début.",
+      "periodTooLong": "La période ne peut pas dépasser 10 ans.",
+      "exists": "Un rapport existe déjà pour cette période.",
+      "pdfInvalid": "Le fichier PDF est invalide.",
+      "pdfTooLarge": "Le PDF est trop volumineux (20 Mo maximum).",
+      "pdfGeneration": "Le PDF n'a pas pu être créé. Réessayez.",
+      "generic": "Le rapport n'a pas pu être enregistré. Réessayez."
+    },
+    "pdf": {
+      "title": "Rapport des ventes",
+      "period": "Du {start} au {end}",
+      "generatedOn": "Généré le {date}",
+      "summary": "Résumé",
+      "revenue": "Chiffre d'affaires total",
+      "transactions": "Transactions",
+      "quantity": "Livres vendus",
+      "distinctBooks": "Livres différents",
+      "averagePrice": "Prix moyen par livre",
+      "profit": "Bénéfice estimé",
+      "profitUnavailable": "Non calculé",
+      "profitNote": "Bénéfice non calculé : le coût d'achat est inconnu pour {n, plural, one {# livre vendu} other {# livres vendus}}.",
+      "detail": "Détail des livres vendus",
+      "number": "N°",
+      "book": "Livre",
+      "totalQuantity": "Quantité totale",
+      "averagePriceColumn": "Prix moyen",
+      "revenueColumn": "Chiffre d'affaires",
+      "noSales": "Aucune vente sur cette période.",
+      "page": "Page {n} / {total}"
     }
   }
 }

@@ -2,6 +2,7 @@ import {
   ArrowLeftRight,
   BookCopy,
   ClipboardList,
+  FileChartColumn,
   FileText,
   LayoutDashboard,
   Library,
@@ -11,7 +12,7 @@ import {
 } from "lucide-react";
 
 /** Clé de rubrique : sert pour les traductions (nav.* et pages.*). */
-export type SectionKey = "dashboard" | "warehouse" | "bookstore" | "myBooks" | "clientOrders" | "payments" | "otherLibraries" | "movements";
+export type SectionKey = "dashboard" | "warehouse" | "bookstore" | "myBooks" | "clientOrders" | "payments" | "reports" | "otherLibraries" | "movements";
 
 export type NavigationItem = {
   key: SectionKey;
@@ -21,7 +22,7 @@ export type NavigationItem = {
   children?: NavigationItem[];
 };
 
-/** Rubriques de l'application. « Ma librairie » a trois sous-rubriques : livres, achats pour clients, historique des paiements. */
+/** Rubriques de l'application. « Ma librairie » a quatre sous-rubriques : livres, achats pour clients, historique des paiements, rapports. */
 export const navigation: NavigationItem[] = [
   { key: "dashboard", href: "/", icon: LayoutDashboard },
   { key: "warehouse", href: "/entrepot", icon: Warehouse },
@@ -33,6 +34,7 @@ export const navigation: NavigationItem[] = [
       { key: "myBooks", href: "/librairie/livres", icon: BookCopy },
       { key: "clientOrders", href: "/librairie/demandes-clients", icon: ClipboardList },
       { key: "payments", href: "/librairie/paiements", icon: FileText },
+      { key: "reports", href: "/librairie/rapports", icon: FileChartColumn },
     ],
   },
   { key: "otherLibraries", href: "/bibliotheques-autres", icon: Library },
