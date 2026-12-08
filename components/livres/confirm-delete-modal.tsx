@@ -57,6 +57,11 @@ export function ConfirmDeleteModal({ livre, supprimer, onHide, onDeleted }: Conf
             </p>
           </div>
         )}
+        {livre?.ajoutGroupe && (
+          <p className="m-0 rounded-lg bg-[#fff6e0] px-3 py-2 text-xs leading-5 text-[#7a5600]" data-note-ajout-groupe>
+            {t("librairie.delete.groupNote")}
+          </p>
+        )}
         {erreur && (
           <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
             {t(`librairie.errors.${erreur}`)}
@@ -68,7 +73,7 @@ export function ConfirmDeleteModal({ livre, supprimer, onHide, onDeleted }: Conf
         <button type="button" className="btn btn-outline-secondary btn-sm" onClick={fermer} disabled={enCours}>
           {t("common.cancel")}
         </button>
-        <button type="button" className="btn btn-danger btn-sm inline-flex items-center gap-1.5" onClick={confirmer} disabled={enCours || erreur === "bookInUse"}>
+        <button type="button" className="btn btn-danger btn-sm inline-flex items-center gap-1.5" onClick={confirmer} disabled={enCours || erreur === "bookInUse" || erreur === "bookSold"}>
           {enCours ? <Spinner animation="border" size="sm" aria-hidden="true" /> : <Trash2 className="size-4" aria-hidden="true" />}
           {enCours ? t("librairie.delete.deleting") : t("librairie.delete.confirm")}
         </button>

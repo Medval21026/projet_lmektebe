@@ -544,6 +544,7 @@ export type Database = {
       }
       livres_librairie: {
         Row: {
+          ajout_groupe: boolean
           created_at: string
           edition: string | null
           id: number
@@ -556,6 +557,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          ajout_groupe?: boolean
           created_at?: string
           edition?: string | null
           id?: never
@@ -567,6 +569,7 @@ export type Database = {
           type: Database["public"]["Enums"]["type_livre"]
         }
         Update: {
+          ajout_groupe?: boolean
           created_at?: string
           edition?: string | null
           id?: never
@@ -1037,6 +1040,10 @@ export type Database = {
       supprimer_demande_client_librairie: {
         Args: { p_demande_id: number }
         Returns: undefined
+      }
+      supprimer_livre_ajout_groupe_librairie: {
+        Args: { p_livre_id: number }
+        Returns: string
       }
       transferer_reserve_vers_commerce_librairie: {
         Args: { p_livre_reserve: number; p_nom: string }

@@ -201,7 +201,27 @@ export async function vendreLivreLibrairie(id: number, quantiteBrute: string, pr
 }
 
 export async function supprimerLivreLibrairie(id: number): Promise<EtatAction> {
-  const { data, error } = await supabaseServer()
+  // Livre ajouté par groupe : supprimé AVEC son achat (fonction SQL contrôlée,
+  // migration 20261219090000), refusé s'il a déjà été vendu
+  const db = supabaseServer();
+  const { data: livre, error: lecture } = await db.from("livres_librairie").select("nom, ajout_groupe").eq("id", id).maybeSingle();
+  if (lecture) { console.error("supprimerLivreLibrairie :", lecture); return erreur("generic"); }
+  if (!livre) return erreur("notFound");
+  if (livre.ajout_groupe) {
+    const { data: image, error: suppression } = await db.rpc("supprimer_livre_ajout_groupe_librairie", { p_livre_id: id });
+    if (suppression) {
+      if (suppression.code === "DT002") return erreur("bookSold");
+      if (suppression.code === "P0002") return erreur("notFound");
+      console.error("supprimerLivreLibrairie (ajout par groupe) :", suppression);
+      return erreur("generic");
+    }
+    await supprimerImage(image);
+    rafraichirPages();
+    revalidatePath("/mouvements");
+    return { statut: "succes", nom: livre.nom, jeton: Date.now() };
+  }
+
+  const { data, error } = await db
     .from("livres_librairie")
     .delete()
     .eq("id", id)

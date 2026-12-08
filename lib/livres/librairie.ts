@@ -14,7 +14,7 @@ type FiltreLivres = { type?: TypeLivre; propriete?: ProprieteLivre };
 export async function listerLivresLibrairie(filtre: FiltreLivres = {}): Promise<Livre[]> {
   let requete = supabaseServer()
     .from("livres_librairie")
-    .select("id, nom, type, edition, propriete, prix_vente, image_url, stock:stocks_librairie(quantite)")
+    .select("id, nom, type, edition, propriete, prix_vente, image_url, ajout_groupe, stock:stocks_librairie(quantite)")
     .eq("reserve_client", false) // exemplaires réservés aux clients : hors « Mes livres » / « Livres de commerce »
     .order("created_at", { ascending: false });
   if (filtre.type !== undefined) requete = requete.eq("type", filtre.type);
@@ -31,6 +31,7 @@ export async function listerLivresLibrairie(filtre: FiltreLivres = {}): Promise<
     prixVente: Number(l.prix_vente),
     imageUrl: urlPubliqueImage(l.image_url),
     stock: l.stock?.quantite ?? 0,
+    ajoutGroupe: l.ajout_groupe,
   }));
 }
 

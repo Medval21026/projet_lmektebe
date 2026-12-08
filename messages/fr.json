@@ -168,7 +168,8 @@
       "title": "Supprimer le livre",
       "message": "Voulez-vous vraiment supprimer « {name} » ? Cette action est irréversible.",
       "confirm": "Supprimer",
-      "deleting": "Suppression…"
+      "deleting": "Suppression…",
+      "groupNote": "Livre ajouté par groupe : son achat (quantité et prix) et son stock seront aussi retirés de l'historique. Les ventes ne sont jamais supprimées."
     },
     "toast": {
       "title": "Ma librairie",
@@ -197,7 +198,8 @@
       "stockChanged": "La quantité a été modifiée entre-temps : la valeur actuelle a été mise à jour, vérifiez votre saisie.",
       "saleQuantityInvalid": "Saisissez une quantité entière d’au moins 1.",
       "salePriceInvalid": "Saisissez un prix valide.",
-      "stockInsufficient": "Stock insuffisant : la quantité disponible a été mise à jour ({n})."
+      "stockInsufficient": "Stock insuffisant : la quantité disponible a été mise à jour ({n}).",
+      "bookSold": "Ce livre a déjà été vendu : il ne peut plus être supprimé."
     },
     "ownership": {
       "personnel": "Mes livres",

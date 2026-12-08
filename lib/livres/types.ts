@@ -21,6 +21,8 @@ export type Livre = {
   prixVente: number;
   imageUrl: string | null;
   stock: number;
+  /** Créé par « Ajouter plusieurs livres » : supprimable avec son achat tant qu'il n'est pas vendu */
+  ajoutGroupe?: boolean;
 };
 
 /** Ventes cumulées d'un livre (lignes de vente de son espace). */
@@ -74,6 +76,7 @@ export type CleErreur =
   | "stockInsufficient"
   | "stockChanged"
   | "bookInUse"
+  | "bookSold"
   | "notFound"
   | "generic";
 
