@@ -139,7 +139,6 @@ export default async function MesLivresPage({ searchParams }: Props) {
         </nav>
         {/* Filtre par état du stock (même seuils que les badges des cartes) ; un 2e clic retire le filtre */}
         <nav aria-label={t("books.stockFilterLabel")} className="flex min-w-0 max-w-full flex-wrap items-center gap-3">
-          <span className="text-sm font-medium text-page-muted">{t("books.stockFilterShort")}</span>
           <ul className="m-0 inline-flex max-w-full list-none gap-1 overflow-x-auto p-0 scrollbar-none">
             {filtresStock.map((f) => {
               const actif = f.valeur === etatStock;

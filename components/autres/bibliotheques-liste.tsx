@@ -4,12 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { BookOpen, ChevronRight, Download, Library, Pencil, Percent, Phone, Plus, TrendingUp } from "lucide-react";
+import { BookOpen, ChevronRight, Library, Pencil, Percent, Phone, Plus, TrendingUp } from "lucide-react";
 import { creerBibliothequeAutres, modifierBibliothequeAutres } from "@/app/bibliotheques-autres/actions";
 import type { BibliothequeAutre } from "@/lib/livres/autres-types";
 import { ChampRecherche } from "@/components/livres/champ-recherche";
 import { StatCard } from "@/components/livres/stat-card";
-import { PageHeader } from "@/components/ui/page-header";
 import { EtatVide } from "@/components/ui/etat-vide";
 import { BibliothequeFormModal } from "./bibliotheque-form-modal";
 
@@ -69,18 +68,6 @@ export function BibliothequesListe({ bibliotheques, toutes, recherche, commissio
     return r ? `/bibliotheques-autres?${r}` : "/bibliotheques-autres";
   };
 
-  /** Export CSV (lisible par Excel) des bibliothèques affichées */
-  const exporter = () => {
-    const echapper = (v: string) => `"${v.replace(/"/g, '""')}"`;
-    const lignes = [[t("csv.name"), t("csv.phone"), t("csv.commission"), t("csv.books")].map(echapper).join(";"),
-      ...bibliotheques.map((b) => [b.nom, b.telephone ?? "", String(b.commission), String(b.nombreLivres)].map(echapper).join(";"))];
-    const blob = new Blob(["﻿" + lignes.join("\r\n")], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = Object.assign(document.createElement("a"), { href: url, download: `${t("csv.file")}.csv` });
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-
   const filtres = [
     { valeur: null, libelle: t("filters.all"), n: compteurs.tous },
     { valeur: "haute" as const, libelle: t("filters.high", { value: `${seuil}%` }), n: compteurs.haute },
@@ -89,17 +76,7 @@ export function BibliothequesListe({ bibliotheques, toutes, recherche, commissio
 
   return (
     <section className="space-y-6">
-      <PageHeader titre={tn("otherLibraries")} description={t("listHint")}
-        actions={
-          <>
-            <button type="button" className="btn btn-outline-secondary inline-flex h-11 items-center gap-2 px-4" onClick={exporter} disabled={bibliotheques.length === 0} data-exporter>
-              <Download className="size-4" aria-hidden="true" />{t("export")}
-            </button>
-            <button type="button" className="btn btn-primary inline-flex h-11 items-center gap-2 px-5" onClick={() => setAjout(Date.now())} data-ajouter-bibliotheque>
-              <Plus className="size-4" aria-hidden="true" />{t("addLibrary")}
-            </button>
-          </>
-        } />
+      <h1 className="sr-only">{tn("otherLibraries")}</h1>
 
       {toutes.length > 0 && (
         <>
@@ -111,12 +88,12 @@ export function BibliothequesListe({ bibliotheques, toutes, recherche, commissio
           </div>
 
           {/* Recherche (nom ou téléphone) et filtre par commission */}
-          <div className="card flex-col gap-3 p-2.5 sm:flex-row sm:items-center" data-barre-filtres>
-            <div className="min-w-0 flex-1 [&_form]:w-full! [&_form]:sm:w-full!">
+          <div className="card flex-row flex-wrap items-center gap-3 p-2.5" data-barre-filtres>
+            <div className="order-1 min-w-0 flex-1 sm:w-72 sm:flex-none [&_form]:w-full! [&_form]:sm:ms-0!">
               <ChampRecherche valeurInitiale={recherche} chemin="/bibliotheques-autres" parametres={commission ? { commission } : {}}
                 libelle={t("searchLabel")} placeholder={t("searchPlaceholder")} libelleEffacer={t("searchClear")} />
             </div>
-            <nav aria-label={t("filters.label")}>
+            <nav aria-label={t("filters.label")} className="order-3 w-full min-w-0 sm:order-2 sm:w-auto">
               <ul className="m-0 flex list-none gap-2 overflow-x-auto p-0 scrollbar-none">
                 {filtres.map((f) => {
                   const actif = f.valeur === commission;
@@ -132,9 +109,24 @@ export function BibliothequesListe({ bibliotheques, toutes, recherche, commissio
                 })}
               </ul>
             </nav>
+            <div className="order-2 sm:order-3 sm:ms-auto">
+              <button type="button" className="btn btn-primary flex size-11 shrink-0 items-center justify-center rounded-xl p-0" onClick={() => setAjout(Date.now())}
+              aria-label={t("addLibrary")} title={t("addLibrary")} data-ajouter-bibliotheque>
+              <Plus className="size-5" aria-hidden="true" />
+            </button>
+            </div>
           </div>
           {recherche && <p className="m-0 text-sm text-page-muted" data-resultats>{t("searchResults", { n: bibliotheques.length, formatted: nombre(bibliotheques.length) })}</p>}
         </>
+      )}
+
+      {toutes.length === 0 && (
+        <div className="flex justify-end">
+          <button type="button" className="btn btn-primary flex size-11 shrink-0 items-center justify-center rounded-xl p-0" onClick={() => setAjout(Date.now())}
+              aria-label={t("addLibrary")} title={t("addLibrary")} data-ajouter-bibliotheque>
+              <Plus className="size-5" aria-hidden="true" />
+            </button>
+        </div>
       )}
 
       {bibliotheques.length === 0 ? (

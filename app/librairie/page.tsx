@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Banknote, BookCopy, BookOpen, ChevronRight, ClipboardList, Coins, FileChartColumn, FileText, Layers, Plus } from "lucide-react";
+import { Banknote, BookOpen, ChevronRight, ClipboardList, Coins, FileText, Layers, Plus } from "lucide-react";
 import { sectionMetadata } from "@/components/layout/page-placeholder";
-import { PageHeader } from "@/components/ui/page-header";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
 import { LivresPlusVendus } from "@/components/livres/livres-plus-vendus";
 import {
@@ -28,7 +27,6 @@ export default async function LibrairiePage() {
 
   const t = await getTranslations("librairie");
   const tn = await getTranslations("nav");
-  const tp = await getTranslations("pages");
   const format = await getFormatter();
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
 
@@ -57,18 +55,7 @@ export default async function LibrairiePage() {
 
   return (
     <section className="space-y-6">
-      <PageHeader titre={tn("bookstore")} description={tp("bookstore")}
-        actions={
-          <>
-            <Link href="/librairie/rapports" className="btn btn-outline-secondary inline-flex h-11 shrink-0 items-center gap-2 px-4 no-underline" data-rapport-ventes>
-              <FileChartColumn className="size-4" aria-hidden="true" />{t("dashboard.salesReport")}
-            </Link>
-            <Link href="/librairie/livres" className="btn btn-primary inline-flex h-11 shrink-0 items-center gap-2 px-5">
-              <BookCopy className="size-4" aria-hidden="true" />
-              {t("dashboard.openBooks")}
-            </Link>
-          </>
-        } />
+      <h1 className="sr-only">{tn("bookstore")}</h1>
 
       {/* Chiffre d'affaires (carte verte) et stock (3 tuiles) */}
       <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-[1.45fr_1fr_1fr_1fr]" data-stats="librairie">

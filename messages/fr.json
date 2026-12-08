@@ -75,7 +75,6 @@
     },
     "dashboard": {
       "openBooks": "Voir les livres",
-      "salesReport": "Rapport des ventes",
       "salesCount": "Ventes",
       "averageSale": "Vente moyenne",
       "booksTitles": "titres dans ma librairie",
@@ -742,7 +741,6 @@
       }
     },
     "title": "Bibliothèques des autres",
-    "export": "Exporter",
     "filters": {
       "label": "Filtrer par commission",
       "all": "Toutes",
@@ -758,33 +756,13 @@
       "edit": "Modifier « {name} »",
       "call": "Appeler « {name} »"
     },
-    "csv": {
-      "file": "bibliotheques-partenaires",
-      "name": "Nom",
-      "phone": "Téléphone",
-      "commission": "Commission (%)",
-      "books": "Livres"
-    },
     "detail": {
       "call": "Appeler",
       "stock": "Stock",
       "finance": "Finances",
       "sellRate": "Taux de vente de la quantité déposée",
       "owed": "Dû à la bibliothèque",
-      "owedDetail": "{paid} déjà payés sur {total}",
-      "recordPayment": "Enregistrer un paiement à la bibliothèque",
-      "paymentTitle": "Paiement à la bibliothèque",
-      "paymentMessage": "Payer <b>{name}</b> : reste à payer {rest}.",
-      "paymentAmount": "Montant payé",
-      "paymentNote": "Le paiement est enregistré à la date d'aujourd'hui et déduit du montant dû.",
-      "paymentConfirm": "Enregistrer le paiement",
-      "cancel": "Annuler",
-      "paymentErrors": {
-        "amountInvalid": "Saisissez un montant supérieur à 0.",
-        "amountTooHigh": "Le montant dépasse le reste à payer ({rest}).",
-        "notFound": "Cette bibliothèque n'existe plus.",
-        "generic": "Le paiement n'a pas pu être enregistré. Réessayez."
-      }
+      "owedDetail": "{paid} déjà payés sur {total}"
     }
   },
   "dashboard": {

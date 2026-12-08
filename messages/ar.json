@@ -75,7 +75,6 @@
     },
     "dashboard": {
       "openBooks": "عرض الكتب",
-      "salesReport": "تقرير المبيعات",
       "salesCount": "عمليات البيع",
       "averageSale": "متوسط العملية",
       "booksTitles": "عنوانًا في المكتبة",
@@ -742,7 +741,6 @@
       }
     },
     "title": "مكتبات الغير",
-    "export": "تصدير",
     "filters": {
       "label": "التصفية حسب العمولة",
       "all": "الكل",
@@ -758,33 +756,13 @@
       "edit": "تعديل «{name}»",
       "call": "الاتصال بـ «{name}»"
     },
-    "csv": {
-      "file": "المكتبات-الشريكة",
-      "name": "الاسم",
-      "phone": "الهاتف",
-      "commission": "العمولة (%)",
-      "books": "الكتب"
-    },
     "detail": {
       "call": "اتصال",
       "stock": "المخزون",
       "finance": "المالية",
       "sellRate": "نسبة البيع من الكمية المودعة",
       "owed": "المستحق للمكتبة",
-      "owedDetail": "دُفع {paid} من {total}",
-      "recordPayment": "تسجيل دفعة للمكتبة",
-      "paymentTitle": "دفعة للمكتبة",
-      "paymentMessage": "الدفع لـ <b>{name}</b>: المتبقي {rest}.",
-      "paymentAmount": "المبلغ المدفوع",
-      "paymentNote": "تُسجَّل الدفعة بتاريخ اليوم وتُخصم من المبلغ المستحق.",
-      "paymentConfirm": "تسجيل الدفعة",
-      "cancel": "إلغاء",
-      "paymentErrors": {
-        "amountInvalid": "أدخل مبلغًا أكبر من 0.",
-        "amountTooHigh": "المبلغ يتجاوز المتبقي ({rest}).",
-        "notFound": "هذه المكتبة لم تعد موجودة.",
-        "generic": "تعذّر تسجيل الدفعة. حاول مرة أخرى."
-      }
+      "owedDetail": "دُفع {paid} من {total}"
     }
   },
   "dashboard": {

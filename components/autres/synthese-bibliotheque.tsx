@@ -1,27 +1,19 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import Modal from "react-bootstrap/Modal";
-import Spinner from "react-bootstrap/Spinner";
-import { AlertTriangle, ChevronRight, HandCoins } from "lucide-react";
-import { enregistrerReglementAutres } from "@/app/bibliotheques-autres/actions";
-import type { ResultatReglement, StatistiquesBibliotheque } from "@/lib/livres/autres-types";
+import type { StatistiquesBibliotheque } from "@/lib/livres/autres-types";
 
 type Props = { bibliothequeId: number; nom: string; stats: StatistiquesBibliotheque };
 
 /**
  * Synthèse d'une bibliothèque (maquette) : carte « Stock » (titres, déposé,
  * vendu, restant, taux de vente) et carte « Finances » (ventes, commission,
- * montant dû à la bibliothèque, paiement).
+ * montant dû à la bibliothèque).
  */
-export function SyntheseBibliotheque({ bibliothequeId, nom, stats }: Props) {
+export function SyntheseBibliotheque({ stats }: Props) {
   const t = useTranslations("autres.detail");
   const ts = useTranslations("autres.stats");
   const format = useFormatter();
-  const router = useRouter();
-  const [paiement, setPaiement] = useState(0);
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
   const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" });
   const taux = stats.quantiteDeposee > 0 ? Math.round((stats.quantiteVendue / stats.quantiteDeposee) * 1000) / 10 : 0;
@@ -66,64 +58,8 @@ export function SyntheseBibliotheque({ bibliothequeId, nom, stats }: Props) {
           <Case libelle={t("owed")} valeur={montant(reste)} classe="bg-[#fbf1dc]" texte="text-[#7a5200]"
             detail={stats.totalRegle > 0 ? t("owedDetail", { paid: montant(stats.totalRegle), total: montant(stats.montantBibliotheque) }) : undefined} data-reste-a-payer={String(reste)} />
         </div>
-        <button type="button" className="mt-4 inline-flex items-center gap-1 border-0 bg-transparent p-0 text-sm font-semibold text-[#17533a] hover:underline disabled:text-page-subtle disabled:no-underline"
-          onClick={() => setPaiement(Date.now())} disabled={reste <= 0} data-enregistrer-paiement>
-          {t("recordPayment")}<ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
-        </button>
       </section>
 
-      {paiement > 0 && (
-        <PaiementModal key={paiement} nom={nom} reste={reste} montant={montant}
-          enregistrer={(m) => enregistrerReglementAutres(bibliothequeId, m)}
-          onHide={() => setPaiement(0)} onSuccess={() => { setPaiement(0); router.refresh(); }} />
-      )}
     </div>
-  );
-}
-
-function PaiementModal({ nom, reste, montant, enregistrer, onHide, onSuccess }: {
-  nom: string; reste: number; montant: (n: number) => string;
-  enregistrer: (m: string) => Promise<ResultatReglement>; onHide: () => void; onSuccess: () => void;
-}) {
-  const t = useTranslations("autres.detail");
-  const [valeur, setValeur] = useState(String(reste));
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [enCours, demarrer] = useTransition();
-  const confirmer = () => {
-    setErreur(null);
-    demarrer(async () => {
-      const r: ResultatReglement = await enregistrer(valeur).catch(() => ({ statut: "erreur", erreur: "generic" }));
-      if (r.statut === "succes") onSuccess();
-      else setErreur(r.erreur === "amountTooHigh" ? t("paymentErrors.amountTooHigh", { rest: montant(r.reste ?? reste) }) : t(`paymentErrors.${r.erreur}`));
-    });
-  };
-  return (
-    <Modal show onHide={enCours ? undefined : onHide} centered backdrop={enCours ? "static" : true} dialogClassName="sm:max-w-[26rem]" aria-labelledby="paiement-titre" data-modale-paiement>
-      <Modal.Header closeButton={!enCours} closeLabel={t("cancel")} className="px-4 py-3">
-        <Modal.Title id="paiement-titre" className="flex items-center gap-2.5 text-base">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-[#fbf1dc] text-[#7a5200]"><HandCoins className="size-4" aria-hidden="true" /></span>
-          {t("paymentTitle")}
-        </Modal.Title>
-      </Modal.Header>
-      <Modal.Body className="space-y-3 px-4 py-4 text-sm">
-        <p className="m-0 text-page-fg">{t.rich("paymentMessage", { name: nom, rest: montant(reste), b: (c) => <strong><bdi>{c}</bdi></strong> })}</p>
-        <div>
-          <label htmlFor="paiement-montant" className="form-label mb-1.5">{t("paymentAmount")}</label>
-          <div className="relative" dir="ltr">
-            <input id="paiement-montant" type="text" inputMode="decimal" className={`form-control h-11 pe-14 tabular-nums ${erreur ? "is-invalid bg-none!" : ""}`}
-              value={valeur} onChange={(e) => { setValeur(e.target.value); setErreur(null); }} disabled={enCours} data-montant-paiement />
-            <span className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-sm text-page-subtle">MRU</span>
-          </div>
-        </div>
-        <p className="m-0 text-xs text-page-muted">{t("paymentNote")}</p>
-        {erreur && <p className="m-0 flex items-center gap-1.5 rounded-md bg-red-50 px-3 py-2 text-[#a3302a]" role="alert" data-erreur-paiement><AlertTriangle className="size-4 shrink-0" aria-hidden="true" />{erreur}</p>}
-      </Modal.Body>
-      <Modal.Footer className="gap-2 px-4 py-3">
-        <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onHide} disabled={enCours}>{t("cancel")}</button>
-        <button type="button" className="btn btn-primary btn-sm inline-flex items-center gap-2" onClick={confirmer} disabled={enCours} data-confirmer-paiement>
-          {enCours && <Spinner animation="border" size="sm" aria-hidden="true" />}{t("paymentConfirm")}
-        </button>
-      </Modal.Footer>
-    </Modal>
   );
 }

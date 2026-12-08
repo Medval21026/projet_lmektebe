@@ -61,10 +61,6 @@ export type EtatBibliotheque =
 
 export const ETAT_BIBLIOTHEQUE_INITIAL: EtatBibliotheque = { statut: "inactif" };
 
-/** Paiement (règlement) à une bibliothèque */
-export type CleErreurReglement = "amountInvalid" | "amountTooHigh" | "notFound" | "generic";
-export type ResultatReglement = { statut: "succes"; montant: number } | { statut: "erreur"; erreur: CleErreurReglement; reste?: number };
-
 /** Vente par groupe dans UNE bibliothèque : plusieurs livres en une seule vente. */
 export type LigneVenteGroupeAutres = { livreId: number; quantite: string; prix: string };
 export type CleErreurVenteGroupeAutres = "noBooks" | "duplicateBook" | "quantityInvalid" | "priceInvalid" | "bookNotFound" | "stockInsufficient" | "generic";

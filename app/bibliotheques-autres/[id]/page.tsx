@@ -106,7 +106,6 @@ export default async function BibliothequePage({ params, searchParams }: Props) 
               </ul>
             </nav>
             <nav aria-label={tl("books.stockFilterLabel")} className="flex min-w-0 max-w-full flex-wrap items-center gap-3">
-              <span className="text-sm font-medium text-page-muted">{tl("books.stockFilterShort")}</span>
               <ul className="m-0 inline-flex max-w-full list-none gap-1 overflow-x-auto p-0 scrollbar-none">
                 {filtresStock.map((f) => {
                   const actif = f.valeur === etatStock;
