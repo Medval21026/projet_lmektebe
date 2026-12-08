@@ -199,7 +199,9 @@
       "saleQuantityInvalid": "Saisissez une quantité entière d’au moins 1.",
       "salePriceInvalid": "Saisissez un prix valide.",
       "stockInsufficient": "Stock insuffisant : la quantité disponible a été mise à jour ({n}).",
-      "bookSold": "Ce livre a déjà été vendu : il ne peut plus être supprimé."
+      "bookSold": "Ce livre a déjà été vendu : il ne peut plus être supprimé.",
+      "depositQuantityInvalid": "Quantité déposée : nombre entier de 1 à 1 000 000.",
+      "dateInvalid": "Date invalide (pas de date future)."
     },
     "ownership": {
       "personnel": "Mes livres",
@@ -597,5 +599,69 @@
       "generic": "L'enregistrement a échoué : rien n'a été enregistré. Réessayez."
     },
     "sameName": "Un livre du même nom existe déjà (stock {stock}, {price}) : il ne change pas."
+  },
+  "autres": {
+    "listHint": "Bibliothèques partenaires dont DAR AL-TAYSIR vend les livres, en gardant une commission.",
+    "addLibrary": "Ajouter une bibliothèque",
+    "empty": "Aucune bibliothèque pour l’instant. Ajoutez la première avec « Ajouter une bibliothèque ».",
+    "listLabel": "Bibliothèques partenaires",
+    "commissionBadge": "Commission {value}",
+    "booksCount": "{n, plural, =0 {Aucun livre} one {{formatted} livre} other {{formatted} livres}}",
+    "back": "Toutes les bibliothèques",
+    "currentCommission": "Commission actuelle : {value}",
+    "edit": "Modifier",
+    "cancel": "Annuler",
+    "booksTitle": "{n, plural, =0 {Livres de la bibliothèque} one {Livres de la bibliothèque ({formatted})} other {Livres de la bibliothèque ({formatted})}}",
+    "addBook": "Ajouter un livre",
+    "noBooks": "Aucun livre dans cette bibliothèque. Ajoutez-en avec « Ajouter un livre ».",
+    "depositRecorded": "enregistré comme nouveau dépôt de la bibliothèque",
+    "form": {
+      "addTitle": "Ajouter une bibliothèque",
+      "editTitle": "Modifier la bibliothèque",
+      "name": "Nom de la bibliothèque",
+      "phone": "Téléphone (facultatif)",
+      "commission": "Commission de DAR AL-TAYSIR",
+      "commissionHint": "Le nouveau taux s'applique aux ventes futures ; les ventes déjà enregistrées gardent leur taux.",
+      "logo": "Logo (facultatif)",
+      "chooseLogo": "Choisir une image",
+      "noFile": "Aucun fichier",
+      "logoHint": "JPEG, PNG ou WebP, 10 Mo maximum.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "depositQuantity": "Quantité déposée",
+      "depositDate": "Date de dépôt"
+    },
+    "errors": {
+      "nameRequired": "Saisissez le nom de la bibliothèque.",
+      "nameTooLong": "Nom trop long (120 caractères maximum).",
+      "phoneInvalid": "Numéro de téléphone invalide.",
+      "commissionInvalid": "Commission : un nombre de 0 à 100.",
+      "imageType": "Format d'image non accepté (JPEG, PNG ou WebP).",
+      "imageSize": "Image trop lourde (10 Mo maximum).",
+      "notFound": "Cette bibliothèque n'existe plus.",
+      "generic": "L'enregistrement a échoué. Réessayez."
+    },
+    "stats": {
+      "books": "Livres différents",
+      "deposited": "Quantité déposée",
+      "sold": "Quantité vendue",
+      "remaining": "Quantité restante",
+      "revenue": "Chiffre d'affaires",
+      "commission": "Commission DAR AL-TAYSIR",
+      "library": "Montant revenant à la bibliothèque"
+    },
+    "charts": {
+      "splitTitle": "Répartition des ventes",
+      "splitSubtitle": "Commission de DAR AL-TAYSIR et montant revenant à la bibliothèque",
+      "commission": "Commission DAR AL-TAYSIR",
+      "library": "Bibliothèque",
+      "total": "Total",
+      "noSales": "Aucune vente enregistrée",
+      "splitAria": "Commission {commission}, bibliothèque {library}"
+    },
+    "sale": {
+      "commissionInfo": "Commission {rate} : sur {price}, {commission} pour DAR AL-TAYSIR et {library} pour la bibliothèque.",
+      "soldDetail": "Total {total} · commission {rate} : {commission} · bibliothèque : {library}"
+    }
   }
 }

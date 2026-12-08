@@ -51,6 +51,7 @@ export type Database = {
           adresse: string | null
           created_at: string
           id: number
+          logo_url: string | null
           nom: string
           pourcentage_commission: number
           telephone: string | null
@@ -60,6 +61,7 @@ export type Database = {
           adresse?: string | null
           created_at?: string
           id?: never
+          logo_url?: string | null
           nom: string
           pourcentage_commission: number
           telephone?: string | null
@@ -68,6 +70,7 @@ export type Database = {
           adresse?: string | null
           created_at?: string
           id?: never
+          logo_url?: string | null
           nom?: string
           pourcentage_commission?: number
           telephone?: string | null
@@ -972,6 +975,22 @@ export type Database = {
         Args: { p_demande_id: number }
         Returns: undefined
       }
+      creer_livre_depot_autres: {
+        Args: {
+          p_bibliotheque_id: number
+          p_date_depot?: string
+          p_edition: string
+          p_image_url: string
+          p_nom: string
+          p_prix_vente: number
+          p_quantite: number
+          p_type: Database["public"]["Enums"]["type_livre"]
+        }
+        Returns: {
+          depot_id: number
+          livre_id: number
+        }[]
+      }
       enregistrer_achat_demande_client_librairie: {
         Args: {
           p_ajouter_supplement?: boolean
@@ -1045,6 +1064,7 @@ export type Database = {
         Args: { p_livre_id: number }
         Returns: string
       }
+      supprimer_livre_autres: { Args: { p_livre_id: number }; Returns: string }
       transferer_reserve_vers_commerce_librairie: {
         Args: { p_livre_reserve: number; p_nom: string }
         Returns: Record<string, unknown>

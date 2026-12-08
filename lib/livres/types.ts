@@ -77,10 +77,12 @@ export type CleErreur =
   | "stockChanged"
   | "bookInUse"
   | "bookSold"
+  | "depositQuantityInvalid"
+  | "dateInvalid"
   | "notFound"
   | "generic";
 
-export type ChampFormulaire = "nom" | "type" | "edition" | "propriete" | "prixVente" | "image";
+export type ChampFormulaire = "nom" | "type" | "edition" | "propriete" | "prixVente" | "image" | "quantiteDepot" | "dateDepot";
 
 /** Longueur maximale de l'édition (même limite que la contrainte SQL). */
 export const EDITION_LONGUEUR_MAX = 200;
@@ -100,7 +102,11 @@ export type ResultatQuantite =
 
 /** Résultat d'une vente d'un livre (une ligne, prix unitaire libre, figé sur la ligne). */
 export type ResultatVente =
-  | { statut: "succes"; nom: string; quantite: number; prixUnitaire: number; total: number; stockRestant: number }
+  | {
+      statut: "succes"; nom: string; quantite: number; prixUnitaire: number; total: number; stockRestant: number;
+      /** Bibliothèques des autres : taux figé sur la vente, commission et part de la bibliothèque */
+      commission?: { taux: number; montant: number; bibliotheque: number };
+    }
   | { statut: "erreur"; erreur: CleErreur; stockActuel?: number };
 
 /** Quantité maximale saisissable pour un livre (évite les fautes de frappe énormes). */

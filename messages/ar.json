@@ -199,7 +199,9 @@
       "saleQuantityInvalid": "أدخل كمية صحيحة لا تقل عن 1.",
       "salePriceInvalid": "أدخل سعرًا صالحًا.",
       "stockInsufficient": "المخزون غير كافٍ: تم تحديث الكمية المتوفرة ({n}).",
-      "bookSold": "تم بيع هذا الكتاب: لا يمكن حذفه."
+      "bookSold": "تم بيع هذا الكتاب: لا يمكن حذفه.",
+      "depositQuantityInvalid": "الكمية المودعة: عدد صحيح من 1 إلى 1000000.",
+      "dateInvalid": "تاريخ غير صالح (لا تاريخ مستقبلي)."
     },
     "ownership": {
       "personnel": "المنشورات",
@@ -597,5 +599,69 @@
       "generic": "فشل التسجيل: لم يُسجَّل أي شيء. حاول مرة أخرى."
     },
     "sameName": "يوجد كتاب بالاسم نفسه (المخزون {stock}، {price}): لن يتغير."
+  },
+  "autres": {
+    "listHint": "المكتبات الشريكة التي تبيع دار التيسير كتبها مقابل عمولة.",
+    "addLibrary": "إضافة مكتبة",
+    "empty": "لا توجد مكتبات بعد. أضف أول مكتبة عبر «إضافة مكتبة».",
+    "listLabel": "المكتبات الشريكة",
+    "commissionBadge": "العمولة {value}",
+    "booksCount": "{n, plural, =0 {لا توجد كتب} one {كتاب واحد} two {كتابان} few {{formatted} كتب} many {{formatted} كتابًا} other {{formatted} كتاب}}",
+    "back": "كل المكتبات",
+    "currentCommission": "العمولة الحالية: {value}",
+    "edit": "تعديل",
+    "cancel": "إلغاء",
+    "booksTitle": "{n, plural, =0 {كتب المكتبة} other {كتب المكتبة ({formatted})}}",
+    "addBook": "إضافة كتاب",
+    "noBooks": "لا توجد كتب في هذه المكتبة. أضف كتبًا عبر «إضافة كتاب».",
+    "depositRecorded": "سُجّلت كإيداع جديد من المكتبة",
+    "form": {
+      "addTitle": "إضافة مكتبة",
+      "editTitle": "تعديل المكتبة",
+      "name": "اسم المكتبة",
+      "phone": "الهاتف (اختياري)",
+      "commission": "عمولة دار التيسير",
+      "commissionHint": "تُطبَّق النسبة الجديدة على المبيعات القادمة فقط؛ تحتفظ المبيعات المسجلة بنسبتها.",
+      "logo": "الشعار (اختياري)",
+      "chooseLogo": "اختيار صورة",
+      "noFile": "لا يوجد ملف",
+      "logoHint": "JPEG أو PNG أو WebP، بحد أقصى 10 ميغابايت.",
+      "save": "حفظ",
+      "saving": "جارٍ الحفظ…",
+      "depositQuantity": "الكمية المودعة",
+      "depositDate": "تاريخ الإيداع"
+    },
+    "errors": {
+      "nameRequired": "أدخل اسم المكتبة.",
+      "nameTooLong": "الاسم طويل جدًا (120 حرفًا كحد أقصى).",
+      "phoneInvalid": "رقم الهاتف غير صالح.",
+      "commissionInvalid": "العمولة: رقم من 0 إلى 100.",
+      "imageType": "صيغة الصورة غير مقبولة (JPEG أو PNG أو WebP).",
+      "imageSize": "الصورة كبيرة جدًا (10 ميغابايت كحد أقصى).",
+      "notFound": "هذه المكتبة لم تعد موجودة.",
+      "generic": "فشل الحفظ. حاول مرة أخرى."
+    },
+    "stats": {
+      "books": "عدد العناوين",
+      "deposited": "الكمية المودعة",
+      "sold": "الكمية المباعة",
+      "remaining": "الكمية المتبقية",
+      "revenue": "قيمة المبيعات",
+      "commission": "عمولة دار التيسير",
+      "library": "المبلغ المستحق للمكتبة"
+    },
+    "charts": {
+      "splitTitle": "توزيع المبيعات",
+      "splitSubtitle": "عمولة دار التيسير والمبلغ المستحق للمكتبة",
+      "commission": "عمولة دار التيسير",
+      "library": "المكتبة",
+      "total": "المجموع",
+      "noSales": "لا توجد مبيعات مسجلة",
+      "splitAria": "العمولة {commission}، المكتبة {library}"
+    },
+    "sale": {
+      "commissionInfo": "العمولة {rate}: من {price}، {commission} لدار التيسير و{library} للمكتبة.",
+      "soldDetail": "المجموع {total} · العمولة {rate}: {commission} · المكتبة: {library}"
+    }
   }
 }

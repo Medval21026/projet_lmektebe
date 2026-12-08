@@ -21,6 +21,9 @@ import {
 
 export type ActionFormulaire = (etat: EtatAction, form: FormData) => Promise<EtatAction>;
 
+/** Aujourd'hui (AAAA-MM-JJ) à l'heure de Nouakchott */
+const aujourdhui = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Nouakchott", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+
 type LivreFormModalProps = {
   show: boolean;
   /** Livre à modifier ; absent = ajout. */
@@ -31,13 +34,15 @@ type LivreFormModalProps = {
   avecPropriete?: boolean;
   /** Propriété présélectionnée pour un nouveau livre (section active de la page) */
   proprieteParDefaut?: ProprieteLivre;
+  /** Ajout d'un livre d'une bibliothèque des autres : quantité déposée et date de dépôt */
+  avecDepot?: boolean;
   action: ActionFormulaire;
   onHide: () => void;
   onSuccess: (nom: string) => void;
 };
 
 /** Modale Bootstrap d'ajout / de modification d'un livre. */
-export function LivreFormModal({ show, livre, typeParDefaut, avecPropriete, proprieteParDefaut, action, onHide, onSuccess }: LivreFormModalProps) {
+export function LivreFormModal({ show, livre, typeParDefaut, avecPropriete, proprieteParDefaut, avecDepot, action, onHide, onSuccess }: LivreFormModalProps) {
   const t = useTranslations();
   const [etat, soumettre, enCours] = useActionState(action, ETAT_INITIAL);
   const [apercu, setApercu] = useState<string | null>(livre?.imageUrl ?? null);
@@ -136,6 +141,23 @@ export function LivreFormModal({ show, livre, typeParDefaut, avecPropriete, prop
               className={`form-control ${erreurs.edition ? "is-invalid" : ""}`} />
             {erreurChamp("edition") && <div className="invalid-feedback">{erreurChamp("edition")}</div>}
           </div>
+
+          {avecDepot && !livre && (
+            <div className="grid gap-4 sm:grid-cols-2" data-champs-depot>
+              <div>
+                <label htmlFor={champ("quantiteDepot")} className="form-label">{t("autres.form.depositQuantity")}</label>
+                <input id={champ("quantiteDepot")} name="quantiteDepot" type="number" required min={1} step={1} inputMode="numeric" dir="ltr"
+                  className={`form-control ${erreurs.quantiteDepot ? "is-invalid" : ""}`} />
+                {erreurChamp("quantiteDepot") && <div className="invalid-feedback">{erreurChamp("quantiteDepot")}</div>}
+              </div>
+              <div>
+                <label htmlFor={champ("dateDepot")} className="form-label">{t("autres.form.depositDate")}</label>
+                <input id={champ("dateDepot")} name="dateDepot" type="date" required dir="ltr" defaultValue={aujourdhui()} max={aujourdhui()}
+                  className={`form-control ${erreurs.dateDepot ? "is-invalid" : ""}`} />
+                {erreurChamp("dateDepot") && <div className="invalid-feedback">{erreurChamp("dateDepot")}</div>}
+              </div>
+            </div>
+          )}
 
           {avecPropriete && (
             // Choix unique et facultatif : boutons radio, avec « Effacer le choix » pour revenir à « non précisée »
