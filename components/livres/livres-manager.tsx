@@ -71,7 +71,7 @@ export function LivresManager({ onglets, children, typeParDefaut, proprieteParDe
       <div className="flex items-center gap-2 border-b border-card-border">
         {onglets}
         {tousLesLivres && (
-          <div className="ms-auto">
+          <div className="ms-auto flex items-center">
             <BoutonVenteGroupe compact
               livres={tousLesLivres.map((l) => ({ id: l.id, nom: l.nom, prixVente: l.prixVente, stock: l.stock }))}
               vendre={vendreParGroupe}
