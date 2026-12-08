@@ -662,6 +662,37 @@
     "sale": {
       "commissionInfo": "العمولة {rate}: من {price}، {commission} لدار التيسير و{library} للمكتبة.",
       "soldDetail": "المجموع {total} · العمولة {rate}: {commission} · المكتبة: {library}"
+    },
+    "searchLabel": "البحث عن مكتبة",
+    "searchPlaceholder": "الاسم أو رقم الهاتف…",
+    "searchClear": "مسح البحث",
+    "searchResults": "{n, plural, =0 {لم يُعثر على أي مكتبة} one {مكتبة واحدة} two {مكتبتان} few {{formatted} مكتبات} many {{formatted} مكتبة} other {{formatted} مكتبة}}",
+    "noResults": "لا توجد مكتبة تطابق «{q}».",
+    "groupSale": {
+      "button": "بيع مجموعة كتب",
+      "title": "بيع مجموعة كتب",
+      "hint": "اختر عدة كتب من هذه المكتبة: عملية بيع واحدة. عمولة دار التيسير: {rate}.",
+      "linesLabel": "كتب البيع",
+      "remove": "إزالة «{name}» من البيع",
+      "total": "المجموع",
+      "commissionLine": "عمولة دار التيسير ({rate})",
+      "libraryLine": "المبلغ المستحق للمكتبة",
+      "confirm": "تأكيد البيع",
+      "saving": "جارٍ التسجيل…",
+      "cancel": "إلغاء",
+      "close": "إغلاق",
+      "success": "{n, plural, one {تم تسجيل البيع: كتاب واحد، {copies} نسخ} two {تم تسجيل البيع: كتابان، {copies} نسخ} other {تم تسجيل البيع: {formatted} كتب، {copies} نسخ}}",
+      "successTotal": "المجموع: {total}",
+      "successSplit": "العمولة {rate}: {commission} · المكتبة: {library}",
+      "errors": {
+        "noBooks": "أضف كتابًا واحدًا على الأقل.",
+        "duplicateBook": "هذا الكتاب موجود في البيع.",
+        "quantityInvalid": "كمية غير صالحة.",
+        "priceInvalid": "سعر غير صالح.",
+        "bookNotFound": "هذا الكتاب لا ينتمي إلى هذه المكتبة.",
+        "stockInsufficient": "المخزون غير كافٍ: المتوفر {n}.",
+        "generic": "تعذّر تسجيل البيع: لم يُبع أي شيء. حاول مرة أخرى."
+      }
     }
   }
 }

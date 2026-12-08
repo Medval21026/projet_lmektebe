@@ -3,14 +3,16 @@
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import Toast from "react-bootstrap/Toast";
-import { BookOpen, Check, Plus, X } from "lucide-react";
+import { BookOpen, Check, Plus, ShoppingBag, X } from "lucide-react";
 import {
   ajusterQuantiteAutres,
   creerLivreAutres,
   modifierLivreAutres,
   supprimerLivreAutres,
+  vendreGroupeAutres,
   vendreLivreAutres,
 } from "@/app/bibliotheques-autres/actions";
+import { VenteGroupeAutresModal } from "./vente-groupe-autres-modal";
 import { partagerMontant } from "@/lib/livres/autres-types";
 import type { Livre } from "@/lib/livres/types";
 import { ConfirmDeleteModal } from "@/components/livres/confirm-delete-modal";
@@ -28,7 +30,19 @@ type Message = { titre: string; detail?: string };
  * de cette bibliothèque (taux figé sur chaque vente) et les ajouts de quantité
  * sont des dépôts de la bibliothèque.
  */
-export function LivresBibliotheque({ bibliothequeId, commission, livres }: { bibliothequeId: number; commission: number; livres: Livre[] }) {
+type Props = {
+  bibliothequeId: number;
+  commission: number;
+  /** Livres affichés (après filtres et recherche) */
+  livres: Livre[];
+  /** Tous les livres de la bibliothèque (compteur, vente par groupe) */
+  tousLesLivres: Livre[];
+  /** Filtres (type, stock, recherche), comme dans « Mes livres » */
+  filtres?: React.ReactNode;
+  messageVide: string;
+};
+
+export function LivresBibliotheque({ bibliothequeId, commission, livres, tousLesLivres, filtres, messageVide }: Props) {
   const t = useTranslations();
   const ta = useTranslations("autres");
   const format = useFormatter();
@@ -38,6 +52,7 @@ export function LivresBibliotheque({ bibliothequeId, commission, livres }: { bib
   const [aAjuster, setAAjuster] = useState<Livre | null>(null);
   const [aVendre, setAVendre] = useState<Livre | null>(null);
   const [message, setMessage] = useState<(Message & { id: number }) | null>(null);
+  const [venteGroupe, setVenteGroupe] = useState(0);
 
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
   const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" });
@@ -48,17 +63,25 @@ export function LivresBibliotheque({ bibliothequeId, commission, livres }: { bib
   return (
     <section className="space-y-4" aria-labelledby="livres-bibliotheque-titre">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-card-border pb-2">
-        <h2 id="livres-bibliotheque-titre" className="m-0 text-base font-semibold text-page-fg">{ta("booksTitle", { n: livres.length, formatted: nombre(livres.length) })}</h2>
-        <button type="button" className="btn btn-primary btn-sm inline-flex items-center gap-1.5" onClick={() => ouvrir({ mode: "ajout" })} data-ajouter-livre-bibliotheque>
-          <Plus className="size-4" aria-hidden="true" />{ta("addBook")}
-        </button>
+        <h2 id="livres-bibliotheque-titre" className="m-0 text-base font-semibold text-page-fg">{ta("booksTitle", { n: tousLesLivres.length, formatted: nombre(tousLesLivres.length) })}</h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className="btn btn-primary btn-sm inline-flex items-center gap-1.5" onClick={() => setVenteGroupe(Date.now())}
+            disabled={tousLesLivres.length === 0} data-ouvrir-vente-groupe-autres>
+            <ShoppingBag className="size-4" aria-hidden="true" />{ta("groupSale.button")}
+          </button>
+          <button type="button" className="btn btn-primary btn-sm inline-flex items-center gap-1.5" onClick={() => ouvrir({ mode: "ajout" })} data-ajouter-livre-bibliotheque>
+            <Plus className="size-4" aria-hidden="true" />{ta("addBook")}
+          </button>
+        </div>
       </div>
+
+      {filtres}
 
       {livres.length === 0 ? (
         <div className="card">
           <div className="card-body flex flex-col items-center gap-2 py-12 text-center" data-livres-vide>
             <BookOpen className="size-10 text-page-subtle" aria-hidden="true" />
-            <p className="m-0 text-sm text-page-muted">{ta("noBooks")}</p>
+            <p className="m-0 text-sm text-page-muted">{messageVide}</p>
           </div>
         </div>
       ) : (
@@ -109,6 +132,11 @@ export function LivresBibliotheque({ bibliothequeId, commission, livres }: { bib
                 : t("librairie.toast.soldDetail", { price: montant(r.prixUnitaire), total: montant(r.total) }),
             });
           }} />
+      )}
+
+      {venteGroupe > 0 && (
+        <VenteGroupeAutresModal key={venteGroupe} livres={tousLesLivres} commission={commission}
+          vendre={vendreGroupeAutres.bind(null, bibliothequeId)} onHide={() => setVenteGroupe(0)} />
       )}
 
       <ConfirmDeleteModal livre={aSupprimer} supprimer={supprimerLivreAutres} onHide={() => setASupprimer(null)}

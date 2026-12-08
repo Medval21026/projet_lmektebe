@@ -7,6 +7,8 @@ import {
   TELEPHONE_BIBLIOTHEQUE_MAX,
   lireCommission,
   type ChampBibliotheque,
+  type LigneVenteGroupeAutres,
+  type ResultatVenteGroupeAutres,
   type CleErreurBibliotheque,
   type EtatBibliotheque,
 } from "@/lib/livres/autres-types";
@@ -293,5 +295,64 @@ export async function vendreLivreAutres(id: number, quantiteBrute: string, prixB
   return {
     statut: "succes", nom: livre.nom, quantite, prixUnitaire: prix, total: Math.round(prix * quantite * 100) / 100, stockRestant: stock - quantite,
     commission: ligne ? { taux: Number(ligne.pourcentage_commission), montant: Number(ligne.montant_commission), bibliotheque: Number(ligne.montant_proprietaire) } : undefined,
+  };
+}
+
+/**
+ * Vente par groupe dans UNE bibliothèque : plusieurs de ses livres en une seule
+ * vente (fonction existante enregistrer_vente_livres_autres : tout ou rien,
+ * commission figée sur chaque ligne au taux de la bibliothèque).
+ */
+export async function vendreGroupeAutres(bibliothequeId: number, lignesBrutes: LigneVenteGroupeAutres[]): Promise<ResultatVenteGroupeAutres> {
+  const brutes = Array.isArray(lignesBrutes) ? lignesBrutes : [];
+  if (brutes.length === 0) return { statut: "erreur", erreur: "noBooks" };
+  const vus = new Set<number>();
+  const lignes: { livreId: number; quantite: number; prix: number }[] = [];
+  for (const l of brutes) {
+    const livreId = Number(l?.livreId);
+    if (!Number.isSafeInteger(livreId) || livreId < 1) return { statut: "erreur", erreur: "bookNotFound" };
+    if (vus.has(livreId)) return { statut: "erreur", erreur: "duplicateBook", livreId };
+    vus.add(livreId);
+    const q = String(l.quantite ?? "").trim();
+    const quantite = Number(q);
+    if (!/^\d+$/.test(q) || quantite < 1 || quantite > QUANTITE_MAX) return { statut: "erreur", erreur: "quantityInvalid", livreId };
+    const p = String(l.prix ?? "").replace(",", ".").trim();
+    const prix = Number(p);
+    if (!/^\d+(\.\d{1,2})?$/.test(p) || prix > 9_999_999_999) return { statut: "erreur", erreur: "priceInvalid", livreId };
+    lignes.push({ livreId, quantite, prix });
+  }
+
+  const db = supabaseServer();
+  // Livres de CETTE bibliothèque uniquement, et leur stock actuel
+  const { data: livres, error: lecture } = await db.from("livres_autres")
+    .select("id, stock:stocks_autres(quantite)").eq("bibliotheque_id", bibliothequeId).in("id", lignes.map((l) => l.livreId));
+  if (lecture) { console.error("vendreGroupeAutres :", lecture); return { statut: "erreur", erreur: "generic" }; }
+  const stocks = new Map((livres ?? []).map((l) => [l.id, l.stock?.quantite ?? 0]));
+  for (const l of lignes) {
+    if (!stocks.has(l.livreId)) return { statut: "erreur", erreur: "bookNotFound", livreId: l.livreId };
+    if (l.quantite > stocks.get(l.livreId)!) return { statut: "erreur", erreur: "stockInsufficient", livreId: l.livreId, stockActuel: stocks.get(l.livreId) };
+  }
+
+  const { data: venteId, error } = await db.rpc("enregistrer_vente_livres_autres", {
+    p_lignes: lignes.map((l) => ({ livre_id: l.livreId, quantite: l.quantite, prix_unitaire: l.prix })),
+  });
+  if (error) {
+    // 23514 : stock devenu insuffisant entre-temps -> rien n'est enregistré
+    if (error.code === "23514") return { statut: "erreur", erreur: "stockInsufficient" };
+    console.error("vendreGroupeAutres :", error);
+    return { statut: "erreur", erreur: "generic" };
+  }
+  const { data: details } = await db.from("details_ventes_livres_autres")
+    .select("quantite, montant_total, montant_commission, montant_proprietaire, pourcentage_commission").eq("vente_id", venteId);
+  const somme = (cle: "montant_total" | "montant_commission" | "montant_proprietaire") => Math.round((details ?? []).reduce((s, d) => s + Number(d[cle]), 0) * 100) / 100;
+  rafraichir(bibliothequeId);
+  return {
+    statut: "succes",
+    livres: lignes.length,
+    exemplaires: lignes.reduce((s, l) => s + l.quantite, 0),
+    total: somme("montant_total"),
+    commission: somme("montant_commission"),
+    bibliotheque: somme("montant_proprietaire"),
+    taux: Number(details?.[0]?.pourcentage_commission ?? 0),
   };
 }

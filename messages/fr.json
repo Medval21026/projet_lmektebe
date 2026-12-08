@@ -662,6 +662,37 @@
     "sale": {
       "commissionInfo": "Commission {rate} : sur {price}, {commission} pour DAR AL-TAYSIR et {library} pour la bibliothèque.",
       "soldDetail": "Total {total} · commission {rate} : {commission} · bibliothèque : {library}"
+    },
+    "searchLabel": "Rechercher une bibliothèque",
+    "searchPlaceholder": "Nom ou numéro de téléphone…",
+    "searchClear": "Effacer la recherche",
+    "searchResults": "{n, plural, =0 {Aucune bibliothèque trouvée} one {{formatted} bibliothèque trouvée} other {{formatted} bibliothèques trouvées}}",
+    "noResults": "Aucune bibliothèque ne correspond à « {q} ».",
+    "groupSale": {
+      "button": "Vendu par groupe",
+      "title": "Vente par groupe",
+      "hint": "Choisissez plusieurs livres de cette bibliothèque : une seule vente. Commission de DAR AL-TAYSIR : {rate}.",
+      "linesLabel": "Livres de la vente",
+      "remove": "Retirer « {name} » de la vente",
+      "total": "Total",
+      "commissionLine": "Commission DAR AL-TAYSIR ({rate})",
+      "libraryLine": "Montant revenant à la bibliothèque",
+      "confirm": "Confirmer la vente",
+      "saving": "Enregistrement…",
+      "cancel": "Annuler",
+      "close": "Fermer",
+      "success": "{n, plural, one {Vente enregistrée : {formatted} livre, {copies} exemplaires} other {Vente enregistrée : {formatted} livres, {copies} exemplaires}}",
+      "successTotal": "Total : {total}",
+      "successSplit": "Commission {rate} : {commission} · bibliothèque : {library}",
+      "errors": {
+        "noBooks": "Ajoutez au moins un livre.",
+        "duplicateBook": "Ce livre est déjà dans la vente.",
+        "quantityInvalid": "Quantité invalide.",
+        "priceInvalid": "Prix invalide.",
+        "bookNotFound": "Ce livre n'appartient pas à cette bibliothèque.",
+        "stockInsufficient": "Stock insuffisant : {n} disponible(s).",
+        "generic": "La vente n'a pas pu être enregistrée : rien n'a été vendu. Réessayez."
+      }
     }
   }
 }

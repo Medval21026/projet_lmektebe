@@ -7,6 +7,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { BookOpen, Library, Percent, Phone, Plus } from "lucide-react";
 import { creerBibliothequeAutres } from "@/app/bibliotheques-autres/actions";
 import type { BibliothequeAutre } from "@/lib/livres/autres-types";
+import { ChampRecherche } from "@/components/livres/champ-recherche";
 import { BibliothequeFormModal } from "./bibliotheque-form-modal";
 
 /** Logo de la bibliothèque, ou ses initiales sur fond vert clair. */
@@ -21,7 +22,7 @@ export function LogoBibliotheque({ bibliotheque, taille = "size-14" }: { bibliot
 }
 
 /** Page principale : une carte par bibliothèque partenaire, et « + Ajouter une bibliothèque ». */
-export function BibliothequesListe({ bibliotheques }: { bibliotheques: BibliothequeAutre[] }) {
+export function BibliothequesListe({ bibliotheques, total, recherche }: { bibliotheques: BibliothequeAutre[]; total: number; recherche: string }) {
   const t = useTranslations("autres");
   const format = useFormatter();
   const router = useRouter();
@@ -38,11 +39,20 @@ export function BibliothequesListe({ bibliotheques }: { bibliotheques: Bibliothe
         </button>
       </div>
 
+      {/* Recherche par nom ou par numéro de téléphone */}
+      {total > 0 && (
+        <div className="flex flex-wrap items-center gap-3">
+          <ChampRecherche valeurInitiale={recherche} chemin="/bibliotheques-autres"
+            libelle={t("searchLabel")} placeholder={t("searchPlaceholder")} libelleEffacer={t("searchClear")} />
+          {recherche && <span className="text-sm text-page-muted sm:order-first" data-resultats>{t("searchResults", { n: bibliotheques.length, formatted: nombre(bibliotheques.length) })}</span>}
+        </div>
+      )}
+
       {bibliotheques.length === 0 ? (
         <div className="card">
           <div className="card-body flex flex-col items-center gap-2 py-14 text-center" data-bibliotheques-vide>
             <Library className="size-10 text-page-subtle" aria-hidden="true" />
-            <p className="m-0 text-sm text-page-muted">{t("empty")}</p>
+            <p className="m-0 text-sm text-page-muted">{recherche ? t("noResults", { q: recherche }) : t("empty")}</p>
           </div>
         </div>
       ) : (

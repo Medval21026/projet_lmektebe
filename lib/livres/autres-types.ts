@@ -17,6 +17,17 @@ export type BibliothequeAutre = {
   nombreLivres: number;
 };
 
+/**
+ * Recherche d'une bibliothèque par son nom (tashkil, hamza… ignorés) ou par son
+ * téléphone (seuls les chiffres comptent : « 22 45 » trouve « 22451890 »).
+ */
+export function bibliothequeCorrespond(b: Pick<BibliothequeAutre, "nom" | "telephone">, rechercheNormalisee: string, normaliser: (t: string) => string): boolean {
+  if (!rechercheNormalisee) return true;
+  if (normaliser(b.nom).includes(rechercheNormalisee)) return true;
+  const chiffres = rechercheNormalisee.replace(/\D/g, "");
+  return chiffres.length > 0 && /^[\d\s+().-]+$/.test(rechercheNormalisee) && (b.telephone ?? "").replace(/\D/g, "").includes(chiffres);
+}
+
 export type LivreVenduBibliotheque = { nom: string; quantite: number; montant: number };
 
 export type StatistiquesBibliotheque = {
@@ -47,6 +58,13 @@ export type EtatBibliotheque =
   | { statut: "erreur"; erreur?: CleErreurBibliotheque; champs?: Partial<Record<ChampBibliotheque, CleErreurBibliotheque>>; jeton: number };
 
 export const ETAT_BIBLIOTHEQUE_INITIAL: EtatBibliotheque = { statut: "inactif" };
+
+/** Vente par groupe dans UNE bibliothèque : plusieurs livres en une seule vente. */
+export type LigneVenteGroupeAutres = { livreId: number; quantite: string; prix: string };
+export type CleErreurVenteGroupeAutres = "noBooks" | "duplicateBook" | "quantityInvalid" | "priceInvalid" | "bookNotFound" | "stockInsufficient" | "generic";
+export type ResultatVenteGroupeAutres =
+  | { statut: "succes"; livres: number; exemplaires: number; total: number; commission: number; bibliotheque: number; taux: number }
+  | { statut: "erreur"; erreur: CleErreurVenteGroupeAutres; livreId?: number; stockActuel?: number };
 
 /** Commission saisie : 0 à 100, deux décimales au plus (virgule acceptée), sinon NaN. */
 export function lireCommission(texte: string): number {
