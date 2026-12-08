@@ -606,6 +606,13 @@
     "sources": {
       "label": "نوع التقرير",
       "comingSoon": "ستتوفر تقارير «{source}» قريبًا."
+    },
+    "libraries": {
+      "title": "تقارير التسوية حسب المكتبة",
+      "hint": "لكل مكتبة بطاقتها مع تسوياتها المحفوظة نهائيًا وملفات PDF الخاصة بها.",
+      "empty": "لا توجد مكتبات حتى الآن.",
+      "openLibrary": "فتح المكتبة",
+      "count": "{n, plural, =0 {لا توجد تسويات} one {تسوية واحدة} two {تسويتان} few {{formatted} تسويات} many {{formatted} تسوية} other {{formatted} تسوية}}"
     }
   },
   "multiAdd": {
@@ -767,9 +774,10 @@
       "call": "اتصال",
       "stock": "المخزون",
       "finance": "المالية",
-      "sellRate": "نسبة البيع من الكمية المودعة",
+      "sellRate": "نسبة البيع خلال الفترة الحالية (المبيع / المخزون المتاح)",
       "owed": "حصة المكتبة (للتسوية)",
-      "periodSince": "الفترة الحالية: منذ {date}"
+      "periodSince": "الفترة الحالية: منذ {date}",
+      "soldSince": "منذ {date}"
     },
     "settlement": {
       "button": "إجراء التسوية",
@@ -842,7 +850,8 @@
         "partColumn": "حصة المكتبة",
         "total": "المجموع",
         "page": "صفحة {n} من {total}"
-      }
+      },
+      "historyLink": "التقارير ({formatted})"
     }
   },
   "dashboard": {

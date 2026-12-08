@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
-import { AlertTriangle, CalendarClock, CheckCircle2, Download, ExternalLink, HandCoins } from "lucide-react";
+import { AlertTriangle, CalendarClock, CheckCircle2, Download, ExternalLink, HandCoins, History } from "lucide-react";
 import { BRAND_FULL_NAME_AR, BRAND_NAME } from "@/i18n/brand";
 import { FUSEAU } from "@/lib/livres/rapports-types";
 import {
@@ -111,6 +111,8 @@ type Props = {
   premier: boolean;
   /** Jours écoulés, calculés par le serveur (évite un écart au premier affichage) */
   jours: number;
+  /** Règlements déjà enregistrés (lien vers l'historique) */
+  nombreReglements: number;
 };
 
 type Etat =
@@ -129,7 +131,7 @@ type Etat =
  * « Annuler » ne change rien ; « Confirmer » enregistre le règlement (base,
  * une transaction), puis génère le PDF.
  */
-export function ReglementBibliotheque({ bibliothequeId, debut, premier, jours: joursServeur }: Props) {
+export function ReglementBibliotheque({ bibliothequeId, debut, premier, jours: joursServeur, nombreReglements }: Props) {
   const t = useTranslations("autres.settlement");
   const format = useFormatter();
   const locale = useLocale();
@@ -204,10 +206,16 @@ export function ReglementBibliotheque({ bibliothequeId, debut, premier, jours: j
             <p className="m-0 text-xs text-page-muted">{premier ? t("counterFirst") : t("counterLast")}</p>
           </div>
         </div>
-        <button type="button" className="btn btn-primary inline-flex h-11 items-center gap-2" onClick={ouvrir} disabled={occupe} data-faire-reglement>
-          {occupe ? <Spinner animation="border" size="sm" aria-hidden="true" /> : <HandCoins className="size-5" aria-hidden="true" />}
-          {libelleBouton}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Historique : carte de cette bibliothèque dans Rapports > Bibliothèques */}
+          <a href={`/rapports?source=autres#bibliotheque-${bibliothequeId}`} className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-card-border bg-white px-3 text-sm font-semibold text-page-fg no-underline hover:bg-[#f2f5f2]" data-lien-historique={nombreReglements}>
+            <History className="size-4" aria-hidden="true" />{t("historyLink", { n: nombreReglements, formatted: nombre(nombreReglements) })}
+          </a>
+          <button type="button" className="btn btn-primary inline-flex h-11 items-center gap-2" onClick={ouvrir} disabled={occupe} data-faire-reglement>
+            {occupe ? <Spinner animation="border" size="sm" aria-hidden="true" /> : <HandCoins className="size-5" aria-hidden="true" />}
+            {libelleBouton}
+          </button>
+        </div>
       </div>
 
       <div className="text-sm" role="status" aria-live="polite">

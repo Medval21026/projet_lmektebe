@@ -606,6 +606,13 @@
     "sources": {
       "label": "Type de rapport",
       "comingSoon": "Les rapports « {source} » seront bientôt disponibles."
+    },
+    "libraries": {
+      "title": "Rapports de règlement par bibliothèque",
+      "hint": "Chaque bibliothèque a sa carte avec ses règlements, conservés définitivement, et leurs PDF.",
+      "empty": "Aucune bibliothèque pour le moment.",
+      "openLibrary": "Ouvrir la bibliothèque",
+      "count": "{n, plural, =0 {Aucun règlement} one {{formatted} règlement} other {{formatted} règlements}}"
     }
   },
   "multiAdd": {
@@ -767,9 +774,10 @@
       "call": "Appeler",
       "stock": "Stock",
       "finance": "Finances",
-      "sellRate": "Taux de vente de la quantité déposée",
+      "sellRate": "Taux de vente de la période en cours (vendu / stock disponible)",
       "owed": "Part de la bibliothèque (à régler)",
-      "periodSince": "Période en cours : depuis le {date}"
+      "periodSince": "Période en cours : depuis le {date}",
+      "soldSince": "depuis le {date}"
     },
     "settlement": {
       "button": "Faire le règlement",
@@ -842,7 +850,8 @@
         "partColumn": "Part bibliothèque",
         "total": "Total",
         "page": "Page {n} / {total}"
-      }
+      },
+      "historyLink": "Rapports ({formatted})"
     }
   },
   "dashboard": {

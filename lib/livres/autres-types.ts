@@ -34,13 +34,11 @@ export type LivreVenduBibliotheque = { nom: string; quantite: number; montant: n
  * Statistiques d'une bibliothèque. Les ventes (quantité vendue, chiffre
  * d'affaires, commission, part de la bibliothèque, plus vendus) sont celles de
  * la PÉRIODE EN COURS : depuis le dernier règlement, ou depuis la création.
- * Le stock (titres, déposé, restant) ne dépend pas des règlements.
+ * Le stock restant, les titres et les quantités déposées ne dépendent pas des règlements.
  */
 export type StatistiquesBibliotheque = {
   livresDifferents: number;
   quantiteDeposee: number;
-  /** Depuis le début (taux de vente de la quantité déposée) */
-  quantiteVendueTotale: number;
   /** Période en cours */
   quantiteVendue: number;
   quantiteRestante: number;

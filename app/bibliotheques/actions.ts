@@ -371,7 +371,7 @@ export async function apercuReglementAction(bibliothequeId: number): Promise<Res
 /** Enregistre le règlement confirmé (une transaction, sans doublon), puis rafraîchit la page. */
 export async function faireReglementAction(bibliothequeId: number, derniereLigne: number, totalVentes: number): Promise<ResultatReglement> {
   const r = await reglerBibliotheque(Number(bibliothequeId), Number(derniereLigne), Number(totalVentes));
-  if (r.statut === "succes" || r.erreur === "alreadySettled") rafraichir(Number(bibliothequeId));
+  if (r.statut === "succes" || r.erreur === "alreadySettled") { rafraichir(Number(bibliothequeId)); revalidatePath("/rapports"); }
   return r;
 }
 
@@ -391,6 +391,6 @@ export async function preparerEnvoiPdfReglementAction(bibliothequeId: number, id
 
 export async function enregistrerPdfReglementAction(bibliothequeId: number, id: number): Promise<ResultatPdfReglement> {
   const r = await enregistrerPdfReglement(Number(bibliothequeId), Number(id));
-  if (r.statut === "succes") revalidatePath(`/bibliotheques/${Number(bibliothequeId)}`);
+  if (r.statut === "succes") { revalidatePath(`/bibliotheques/${Number(bibliothequeId)}`); revalidatePath("/rapports"); }
   return r;
 }

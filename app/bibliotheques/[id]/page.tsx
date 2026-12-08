@@ -8,7 +8,6 @@ import { BibliothequeEntete } from "@/components/autres/bibliotheque-entete";
 import { LivresBibliotheque } from "@/components/autres/livres-bibliotheque";
 import { RepartitionVentes } from "@/components/autres/repartition-ventes";
 import { SyntheseBibliotheque } from "@/components/autres/synthese-bibliotheque";
-import { HistoriqueReglements } from "@/components/autres/historique-reglements";
 import { listerReglements } from "@/lib/livres/reglements";
 import { joursDepuis } from "@/lib/livres/reglements-types";
 import { ChampRecherche } from "@/components/livres/champ-recherche";
@@ -82,7 +81,7 @@ export default async function BibliothequePage({ params, searchParams }: Props) 
       <BibliothequeEntete bibliotheque={bibliotheque} />
 
       {/* Stock et finances de CETTE bibliothèque uniquement ; finances de la période en cours (depuis le dernier règlement) */}
-      <SyntheseBibliotheque bibliothequeId={bibliotheque.id} nom={bibliotheque.nom} stats={stats} jours={joursDepuis(stats.periode.debut)} />
+      <SyntheseBibliotheque bibliothequeId={bibliotheque.id} nom={bibliotheque.nom} stats={stats} jours={joursDepuis(stats.periode.debut)} nombreReglements={reglements.length} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <LivresPlusVendus livres={stats.plusVendus} periode />
@@ -133,9 +132,6 @@ export default async function BibliothequePage({ params, searchParams }: Props) 
               libelle={tl("books.searchLabel")} placeholder={tl("books.searchPlaceholder")} libelleEffacer={tl("books.searchClear")} />
           </div>
         } />
-
-      {/* Règlements déjà faits : définitifs, consultables à tout moment */}
-      <HistoriqueReglements bibliothequeId={bibliotheque.id} reglements={reglements} />
     </section>
   );
 }

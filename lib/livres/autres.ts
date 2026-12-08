@@ -71,14 +71,11 @@ export async function statistiquesBibliotheque(bibliothequeId: number, livres: L
   // statistiques de ventes de la période. Le stock et les dépôts ne changent pas.
   const periode = await periodeEnCours(bibliothequeId);
   if (!periode) throw new Error(`Bibliothèque ${bibliothequeId} introuvable`);
-  const [depots, vendues, ventes] = await Promise.all([
+  const [depots, ventes] = await Promise.all([
     db.from("details_depots_autres").select("quantite").eq("bibliotheque_id", bibliothequeId),
-    // Quantités déjà réglées : chaque vente passée est couverte par exactement un règlement
-    db.from("reglements_bibliotheques_autres").select("quantite_vendue").eq("bibliotheque_id", bibliothequeId).not("derniere_ligne_vente_id", "is", null),
     lignesVentePeriode(bibliothequeId, periode.depuisLigne),
   ]);
   if (depots.error) throw depots.error;
-  if (vendues.error) throw vendues.error;
 
   const noms = new Map(livres.map((l) => [l.id, l.nom]));
   const parLivre = new Map<number, { nom: string; quantite: number; montant: number }>();
@@ -96,7 +93,6 @@ export async function statistiquesBibliotheque(bibliothequeId: number, livres: L
   return {
     livresDifferents: livres.length,
     quantiteDeposee: depots.data.reduce((s, d) => s + d.quantite, 0),
-    quantiteVendueTotale: vendue + vendues.data.reduce((s, r) => s + (r.quantite_vendue ?? 0), 0),
     quantiteVendue: vendue,
     quantiteRestante: livres.reduce((s, l) => s + l.stock, 0),
     chiffreAffaires: ca / 100,

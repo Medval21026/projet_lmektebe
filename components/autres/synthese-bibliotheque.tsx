@@ -6,7 +6,7 @@ import { formaterMontant } from "@/lib/format/montant";
 import { FUSEAU } from "@/lib/livres/rapports-types";
 import { ReglementBibliotheque } from "./reglement-bibliotheque";
 
-type Props = { bibliothequeId: number; nom: string; stats: StatistiquesBibliotheque; jours: number };
+type Props = { bibliothequeId: number; nom: string; stats: StatistiquesBibliotheque; jours: number; nombreReglements: number };
 
 /**
  * Synthèse d'une bibliothèque (maquette) : carte « Stock » (titres, déposé,
@@ -14,14 +14,16 @@ type Props = { bibliothequeId: number; nom: string; stats: StatistiquesBibliothe
  * (ventes, commission, part de la bibliothèque à régler) avec le compteur de
  * jours et « Faire le règlement ».
  */
-export function SyntheseBibliotheque({ bibliothequeId, stats, jours }: Props) {
+export function SyntheseBibliotheque({ bibliothequeId, stats, jours, nombreReglements }: Props) {
   const t = useTranslations("autres.detail");
   const ts = useTranslations("autres.stats");
   const format = useFormatter();
   const locale = useLocale();
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
   const montant = (n: number) => formaterMontant(n, locale);
-  const taux = stats.quantiteDeposee > 0 ? Math.round((stats.quantiteVendueTotale / stats.quantiteDeposee) * 1000) / 10 : 0;
+  // Taux de vente de la période : vendu depuis le dernier règlement / stock disponible pendant la période (restant + vendu)
+  const disponible = stats.quantiteRestante + stats.quantiteVendue;
+  const taux = disponible > 0 ? Math.round((stats.quantiteVendue / disponible) * 1000) / 10 : 0;
   const reste = stats.montantBibliotheque;
   const debutPeriode = format.dateTime(new Date(stats.periode.debut), { day: "2-digit", month: "2-digit", year: "numeric", timeZone: FUSEAU, numberingSystem: "latn" });
 
@@ -41,7 +43,7 @@ export function SyntheseBibliotheque({ bibliothequeId, stats, jours }: Props) {
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Case libelle={ts("books")} valeur={nombre(stats.livresDifferents)} />
           <Case libelle={ts("deposited")} valeur={nombre(stats.quantiteDeposee)} />
-          <Case libelle={ts("sold")} valeur={nombre(stats.quantiteVendueTotale)} />
+          <Case libelle={ts("sold")} valeur={nombre(stats.quantiteVendue)} detail={t("soldSince", { date: debutPeriode })} data-vendu-periode={String(stats.quantiteVendue)} />
           <Case libelle={ts("remaining")} valeur={nombre(stats.quantiteRestante)} />
         </div>
         <div className="mt-4" data-taux-vente>
@@ -67,7 +69,7 @@ export function SyntheseBibliotheque({ bibliothequeId, stats, jours }: Props) {
           <Case libelle={t("owed")} valeur={montant(reste)} classe="bg-[#fbf1dc]" texte="text-[#7a5200]" data-reste-a-payer={String(reste)} />
         </div>
         <div className="border-t border-card-border pt-4">
-          <ReglementBibliotheque bibliothequeId={bibliothequeId} debut={stats.periode.debut} premier={stats.periode.premier} jours={jours} />
+          <ReglementBibliotheque bibliothequeId={bibliothequeId} debut={stats.periode.debut} premier={stats.periode.premier} jours={jours} nombreReglements={nombreReglements} />
         </div>
       </section>
 

@@ -269,3 +269,20 @@ export async function lirePdfReglement(bibliothequeId: number, id: number): Prom
   if (telechargement) throw telechargement;
   return { debut: data.date_debut, fin: data.date_fin, contenu };
 }
+
+/** Rapports > Bibliothèques : les règlements de TOUTES les bibliothèques, regroupés par bibliothèque. */
+export async function listerReglementsParBibliotheque(): Promise<Map<number, ResumeReglement[]>> {
+  const { data, error } = await supabaseServer()
+    .from("reglements_bibliotheques_autres")
+    .select(`${COLONNES}, bibliotheque_id`)
+    .not("derniere_ligne_vente_id", "is", null)
+    .order("derniere_ligne_vente_id", { ascending: false });
+  if (error) throw error;
+  const parBibliotheque = new Map<number, ResumeReglement[]>();
+  for (const r of data) {
+    const liste = parBibliotheque.get(r.bibliotheque_id) ?? [];
+    liste.push(versResume(r));
+    parBibliotheque.set(r.bibliotheque_id, liste);
+  }
+  return parBibliotheque;
+}
