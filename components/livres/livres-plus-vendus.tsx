@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useTranslations, useLocale } from "next-intl";
 import { Plus } from "lucide-react";
 import type { LivreVendu } from "@/lib/livres/plus-vendus-types";
+import { formaterMontant } from "@/lib/format/montant";
 
 const NOMBRE_INITIAL = 5;
 /** Barre du 1er livre (vert de l'application, contraste ≥ 3:1 sur blanc), les suivantes plus claires */
@@ -19,10 +20,11 @@ const COULEUR_SUIVANTS = "#6a9f80";
 export function LivresPlusVendus({ livres }: { livres: LivreVendu[] }) {
   const t = useTranslations("librairie.topBooks");
   const format = useFormatter();
+  const locale = useLocale();
   const [actif, setActif] = useState<number | null>(null);
   const [tous, setTous] = useState(false);
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
-  const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" });
+  const montant = (n: number) => formaterMontant(n, locale);
 
   const affiches = tous ? livres : livres.slice(0, NOMBRE_INITIAL);
   const max = Math.max(1, ...livres.map((l) => l.quantite));

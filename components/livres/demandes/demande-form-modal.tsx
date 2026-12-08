@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
 import { Check, ClipboardList, Lock, Pencil } from "lucide-react";
@@ -9,6 +9,7 @@ import type { SaisieDemande } from "@/app/librairie/demandes-clients/actions";
 import { NOM_LIVRE_LONGUEUR_MAX, TELEPHONE_LONGUEUR_MAX, type ChampDemande, type CleErreurDemande, type DemandeClient, type ResultatDemande } from "@/lib/livres/demandes-types";
 import { QUANTITE_MAX } from "@/lib/livres/types";
 import { Compteur } from "../compteur";
+import { uniteMonnaie } from "@/lib/format/montant";
 
 type DemandeFormModalProps = {
   /** Création, ou modification de `demande` si elle est fournie */
@@ -24,6 +25,7 @@ type DemandeFormModalProps = {
  */
 export function DemandeFormModal({ enregistrer, demande, onHide, onSuccess }: DemandeFormModalProps) {
   const t = useTranslations("clientOrders");
+  const locale = useLocale();
   const tc = useTranslations("common");
   const modification = demande !== undefined;
   const verrouille = demande?.achat != null;
@@ -103,7 +105,7 @@ export function DemandeFormModal({ enregistrer, demande, onHide, onSuccess }: De
                   onChange={(e) => changer("prixConvenu", e.target.value.replace(/[^\d.,]/g, ""))} disabled={enCours}
                   placeholder={t("form.optional")} aria-invalid={!!champs.prixConvenu || undefined}
                   className={`form-control h-10 pe-12 bg-none! tabular-nums ${champs.prixConvenu ? "is-invalid" : ""}`} />
-                <span className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-xs text-page-muted">MRU</span>
+                <span className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-xs text-page-muted">{uniteMonnaie(locale)}</span>
               </div>
               {messageChamp("prixConvenu") && <div className="mt-1 text-sm text-[#c2413a]">{messageChamp("prixConvenu")}</div>}
             </div>

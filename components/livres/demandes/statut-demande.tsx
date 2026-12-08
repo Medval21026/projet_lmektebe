@@ -1,8 +1,9 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useTranslations, useLocale } from "next-intl";
 import { Ban, CircleCheck, Clock, PackageCheck, PackageOpen, type LucideIcon } from "lucide-react";
 import type { StatutDemande } from "@/lib/livres/demandes-types";
+import { formaterMontant } from "@/lib/format/montant";
 
 /** Apparence de chaque état : icône + libellé (jamais la couleur seule). */
 export const STYLE_STATUT: Record<StatutDemande, { icone: LucideIcon; classe: string }> = {
@@ -27,9 +28,10 @@ export function StatutDemandeBadge({ statut }: { statut: StatutDemande }) {
 /** Nombres, montants et dates au format de l'application (chiffres latins, MRU). */
 export function useFormats() {
   const format = useFormatter();
+  const locale = useLocale();
   return {
     nombre: (n: number) => format.number(n, { numberingSystem: "latn" }),
-    montant: (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" }),
+    montant: (n: number) => formaterMontant(n, locale),
     date: (iso: string) => format.dateTime(new Date(iso), { day: "numeric", month: "short", year: "numeric", numberingSystem: "latn" }),
     dateHeure: (iso: string) => format.dateTime(new Date(iso), { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", numberingSystem: "latn" }),
   };

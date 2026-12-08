@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useTranslations, useLocale } from "next-intl";
 import Toast from "react-bootstrap/Toast";
 import { BookOpen, Check, Plus, ShoppingBag, X } from "lucide-react";
 import {
@@ -20,6 +20,7 @@ import { LivreCard } from "@/components/livres/livre-card";
 import { LivreFormModal } from "@/components/livres/livre-form-modal";
 import { QuantiteModal } from "@/components/livres/quantite-modal";
 import { VenteModal } from "@/components/livres/vente-modal";
+import { formaterMontant } from "@/lib/format/montant";
 
 type Formulaire = { mode: "ajout" } | { mode: "modification"; livre: Livre };
 type Message = { titre: string; detail?: string };
@@ -46,6 +47,7 @@ export function LivresBibliotheque({ bibliothequeId, commission, livres, tousLes
   const t = useTranslations();
   const ta = useTranslations("autres");
   const format = useFormatter();
+  const locale = useLocale();
   const [formulaire, setFormulaire] = useState<Formulaire | null>(null);
   const [ouvertures, setOuvertures] = useState(0);
   const [aSupprimer, setASupprimer] = useState<Livre | null>(null);
@@ -55,7 +57,7 @@ export function LivresBibliotheque({ bibliothequeId, commission, livres, tousLes
   const [venteGroupe, setVenteGroupe] = useState(0);
 
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
-  const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" });
+  const montant = (n: number) => formaterMontant(n, locale);
   const pourcentage = `${format.number(commission, { maximumFractionDigits: 2, numberingSystem: "latn" })} %`;
   const notifier = (m: Message) => setMessage({ ...m, id: Date.now() });
   const ouvrir = (f: Formulaire) => { setFormulaire(f); setOuvertures((n) => n + 1); };

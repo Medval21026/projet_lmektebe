@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useTransition, type ReactNode } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useTranslations, useLocale } from "next-intl";
 import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
 import { BookOpen, Check, TrendingDown, TrendingUp, ShoppingCart } from "lucide-react";
 import type { CleErreur, Livre, ResultatVente } from "@/lib/livres/types";
 import { Compteur } from "./compteur";
+import { formaterMontant, uniteMonnaie } from "@/lib/format/montant";
 
 type VenteModalProps = {
   livre: Livre;
@@ -30,6 +31,7 @@ const enCentimes = (n: number) => Math.round(n * 100);
 export function VenteModal({ livre, vendre, onHide, onSuccess, quantiteInitiale = 1, contexte }: VenteModalProps) {
   const t = useTranslations();
   const format = useFormatter();
+  const locale = useLocale();
   const [stock, setStock] = useState(livre.stock);
   const [quantite, setQuantite] = useState(livre.stock > 0 ? String(Math.max(1, Math.min(quantiteInitiale, livre.stock))) : "0");
   const [prix, setPrix] = useState(String(livre.prixVente));
@@ -37,7 +39,7 @@ export function VenteModal({ livre, vendre, onHide, onSuccess, quantiteInitiale 
   const [enCours, startTransition] = useTransition();
 
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
-  const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" });
+  const montant = (n: number) => formaterMontant(n, locale);
 
   const qte = /^\d+$/.test(quantite) ? Number(quantite) : NaN;
   const quantiteValide = Number.isInteger(qte) && qte >= 1 && qte <= stock;
@@ -118,7 +120,7 @@ export function VenteModal({ livre, vendre, onHide, onSuccess, quantiteInitiale 
                       onFocus={(e) => e.target.select()}
                       aria-invalid={!prixValide || undefined} aria-describedby="vente-prix-etat" disabled={enCours}
                       className={`form-control h-10 pe-12 bg-none! font-semibold tabular-nums ${prixValide ? "" : "is-invalid"}`} />
-                    <span className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-xs text-page-muted">MRU</span>
+                    <span className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-xs text-page-muted">{uniteMonnaie(locale)}</span>
                   </div>
                 </div>
               </div>

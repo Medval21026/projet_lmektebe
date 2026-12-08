@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo, useRef, useState, useTransition } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useTranslations, useLocale } from "next-intl";
 import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
 import { AlertTriangle, CheckCircle2, ListPlus, Plus, Sparkles, X } from "lucide-react";
@@ -18,6 +18,7 @@ import {
   type SaisieAchatMultiple,
 } from "@/lib/livres/achat-multiple-types";
 import { TYPES_LIVRE, type Livre, type TypeLivre } from "@/lib/livres/types";
+import { formaterMontant, uniteMonnaie } from "@/lib/format/montant";
 
 type Ligne = { cle: number; nom: string; quantite: string; prix: string; type: TypeLivre | "" };
 type Succes = Extract<ResultatAchatMultiple, { statut: "succes" }>;
@@ -44,6 +45,7 @@ export function AchatMultipleModal({ livres, enregistrer, onHide }: Props) {
   const t = useTranslations("multiAdd");
   const tTypes = useTranslations("common.bookTypes");
   const format = useFormatter();
+  const locale = useLocale();
   const id = useId();
   const [lignes, setLignes] = useState<Ligne[]>(() => [ligneVide()]);
   const [erreurs, setErreurs] = useState<{ general?: CleErreurAchatMultiple; lignes: Map<number, CleErreurAchatMultiple[]> }>({ lignes: new Map() });
@@ -52,7 +54,7 @@ export function AchatMultipleModal({ livres, enregistrer, onHide }: Props) {
   const zone = useRef<HTMLDivElement>(null);
 
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
-  const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" });
+  const montant = (n: number) => formaterMontant(n, locale);
 
   // Livre déjà enregistré sous ce nom (information seulement : il n'est pas modifié)
   const parNom = useMemo(() => {
@@ -173,13 +175,13 @@ export function AchatMultipleModal({ livres, enregistrer, onHide }: Props) {
                       </div>
                       <div>
                         <label htmlFor={`${id}-prix-${l.cle}`} className="form-label mb-1 text-xs font-medium md:sr-only">{t("unitPrice")}</label>
-                        {/* Prix et suffixe « MRU » dans le même sens (LTR), aussi en arabe */}
+                        {/* Prix et suffixe de l'unité dans le même sens (LTR), aussi en arabe */}
                         <div className="relative" dir="ltr">
                           <input id={`${id}-prix-${l.cle}`} type="text" inputMode="decimal" dir="ltr" className={`form-control h-10 pe-12 text-sm tabular-nums ${errPrix ? "is-invalid bg-none!" : ""}`}
                             placeholder="0" value={l.prix} aria-invalid={!!errPrix || undefined} disabled={enCours}
                             aria-label={`${t("unitPrice")} — ${t("bookN", { n })}`}
                             onChange={(e) => modifier(l.cle, "prix", e.target.value)} data-prix />
-                          <span className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-xs text-page-subtle">MRU</span>
+                          <span className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-xs text-page-subtle">{uniteMonnaie(locale)}</span>
                         </div>
                       </div>
                       <div className="col-span-2 flex items-center justify-between gap-2 md:col-span-1 md:block md:h-10 md:pt-2.5 md:text-end">

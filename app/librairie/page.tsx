@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations, getLocale } from "next-intl/server";
 import { Banknote, BookOpen, ChevronRight, ClipboardList, Coins, FileText, Layers, Plus } from "lucide-react";
 import { sectionMetadata } from "@/components/layout/page-placeholder";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
@@ -10,6 +10,7 @@ import {
   ventesParLivreLibrairie,
 } from "@/lib/livres/librairie";
 import { livresPlusVendus } from "@/lib/livres/plus-vendus";
+import { formaterMontant } from "@/lib/format/montant";
 
 export const generateMetadata = () => sectionMetadata("bookstore");
 
@@ -28,13 +29,13 @@ export default async function LibrairiePage() {
   const t = await getTranslations("librairie");
   const tn = await getTranslations("nav");
   const format = await getFormatter();
+  const locale = await getLocale();
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
 
   // Montant et unité séparés (unité plus petite, comme la maquette)
   const parties = (n: number) => {
-    const p = format.number(n, { style: "currency", currency: "MRU", maximumFractionDigits: 0, numberingSystem: "latn" });
-    const chiffres = format.number(n, { maximumFractionDigits: 0, numberingSystem: "latn" });
-    return { chiffres, unite: p.replace(chiffres, "").replace(/[\u00a0\u202f\u200f\s]+/g, " ").trim() };
+    const [chiffres, ...unite] = formaterMontant(n, locale).split(" ");
+    return { chiffres, unite: unite.join(" ") };
   };
   const ca = parties(stats.chiffreAffaires);
   const valeur = parties(stats.valeurStock);
@@ -72,7 +73,7 @@ export default async function LibrairiePage() {
           <div className="grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
             <div><p className="m-0 text-xs text-sidebar-muted">{t("stats.sold")}</p><p className="m-0 mt-1 text-lg font-bold tabular-nums">{nombre(stats.exemplairesVendus)}</p></div>
             <div><p className="m-0 text-xs text-sidebar-muted">{t("dashboard.salesCount")}</p><p className="m-0 mt-1 text-lg font-bold tabular-nums">{nombre(stats.nombreVentes)}</p></div>
-            <div><p className="m-0 text-xs text-sidebar-muted">{t("dashboard.averageSale")}</p><p className="m-0 mt-1 whitespace-nowrap text-lg font-bold text-brand-gold tabular-nums">{nombre(Math.round(venteMoyenne))}</p></div>
+            <div><p className="m-0 text-xs text-sidebar-muted">{t("dashboard.averageSale")}</p><p className="m-0 mt-1 whitespace-nowrap text-lg font-bold text-brand-gold tabular-nums">{formaterMontant(venteMoyenne, locale)}</p></div>
           </div>
         </div>
         {tuile(BookOpen, "bg-[#e8f1eb] text-[#1b5e3b]", t("stats.books"), nombre(stats.nombreLivres), t("dashboard.booksTitles"))}

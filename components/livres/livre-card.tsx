@@ -1,8 +1,9 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useTranslations, useLocale } from "next-intl";
 import { BookOpen, BookMarked, Layers, PackagePlus, Pencil, ShoppingCart, Tag, Trash2 } from "lucide-react";
 import { TYPES_LIVRE, etatStockLivre, type Livre, type TypeLivre } from "@/lib/livres/types";
+import { formaterMontant } from "@/lib/format/montant";
 
 /** Trois barres de hauteur croissante, pleines jusqu'à la taille du livre (petit = 1, moyen = 2, grand = 3). */
 function IconeTaille({ type }: { type: TypeLivre }) {
@@ -32,6 +33,7 @@ type LivreCardProps = {
 export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCardProps) {
   const t = useTranslations();
   const format = useFormatter();
+  const locale = useLocale();
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
 
   const etat = etatStockLivre(livre);
@@ -91,7 +93,7 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
                 <span className="sr-only">{t("librairie.card.price")}</span>
               </dt>
               <dd className="m-0 font-semibold text-page-fg" data-prix={livre.prixVente}>
-                {format.number(livre.prixVente, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" })}
+                {formaterMontant(livre.prixVente, locale)}
               </dd>
             </div>
           </dl>

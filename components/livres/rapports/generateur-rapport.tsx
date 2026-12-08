@@ -21,6 +21,7 @@ import {
 } from "@/lib/livres/rapports-types";
 import { genererPdfRapport } from "./pdf-rapport";
 import { urlRapport, urlTelechargementRapport } from "./urls";
+import { formaterMontant } from "@/lib/format/montant";
 
 type Props = {
   preparer: (debut: string, fin: string) => Promise<ResultatPreparation>;
@@ -67,7 +68,7 @@ export function GenerateurRapport({ preparer, preparerEnvoi, enregistrer }: Prop
   const occupe = ["calcul", "generation", "envoi"].includes(etat.etat);
 
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
-  const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" });
+  const montant = (n: number) => formaterMontant(n, locale);
   const dateCourte = (j: string) => format.dateTime(new Date(`${j}T00:00:00Z`), { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC", numberingSystem: "latn" });
   const nomMois = (m: number) => format.dateTime(new Date(Date.UTC(2026, m - 1, 1)), { month: "long", timeZone: "UTC" });
   const annees = Array.from({ length: 6 }, (_, i) => anneeCourante - i);

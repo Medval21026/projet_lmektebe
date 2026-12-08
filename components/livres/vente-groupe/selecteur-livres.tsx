@@ -1,10 +1,11 @@
 "use client";
 
 import { useId, useMemo, useRef, useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useTranslations, useLocale } from "next-intl";
 import { ChevronDown, Search } from "lucide-react";
 import { nomCorrespond, normaliserRecherche } from "@/lib/livres/recherche";
 import type { LivreVendable } from "@/lib/livres/vente-groupe-types";
+import { formaterMontant } from "@/lib/format/montant";
 
 const NOMBRE_INITIAL = 5;
 
@@ -24,6 +25,7 @@ type SelecteurLivresProps = {
 export function SelecteurLivres({ livres, exclus, onChoisir, invalide }: SelecteurLivresProps) {
   const t = useTranslations("groupSale");
   const format = useFormatter();
+  const locale = useLocale();
   const id = useId();
   const champ = useRef<HTMLInputElement>(null);
   const [texte, setTexte] = useState("");
@@ -32,7 +34,7 @@ export function SelecteurLivres({ livres, exclus, onChoisir, invalide }: Selecte
   const [actif, setActif] = useState(0);
 
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
-  const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" });
+  const montant = (n: number) => formaterMontant(n, locale);
 
   const disponibles = useMemo(() => livres.filter((l) => !exclus.has(l.id)), [livres, exclus]);
   const recherche = normaliserRecherche(texte);

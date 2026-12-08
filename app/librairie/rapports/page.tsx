@@ -1,4 +1,4 @@
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations, getLocale } from "next-intl/server";
 import { FileChartColumn } from "lucide-react";
 import { sectionMetadata } from "@/components/layout/page-placeholder";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
@@ -9,6 +9,7 @@ import { FUSEAU, nomFichierRapport, periodeDuMois, type DocumentRapport } from "
 import { PageHeader } from "@/components/ui/page-header";
 import { EtatVide } from "@/components/ui/etat-vide";
 import { enregistrerRapportVentes, preparerEnvoiRapportVentes, preparerRapportVentes, supprimerRapportVentes } from "./actions";
+import { formaterMontant } from "@/lib/format/montant";
 
 export const generateMetadata = () => sectionMetadata("reports");
 
@@ -27,7 +28,8 @@ export default async function RapportsPage() {
   }
   const t = await getTranslations("reports");
   const format = await getFormatter();
-  const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" });
+  const locale = await getLocale();
+  const montant = (n: number) => formaterMontant(n, locale);
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
 
   const tn = await getTranslations("nav");

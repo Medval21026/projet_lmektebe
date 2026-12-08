@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
 import { Check, Info, PackagePlus, ShoppingBag } from "lucide-react";
@@ -16,6 +16,7 @@ import {
 import { QUANTITE_MAX, TYPES_LIVRE, type TypeLivre } from "@/lib/livres/types";
 import { Compteur } from "../compteur";
 import { useFormats } from "./statut-demande";
+import { uniteMonnaie } from "@/lib/format/montant";
 
 type AchatDemandeModalProps = {
   demande: DemandeClient;
@@ -33,6 +34,7 @@ const PRIX = /^\d+(\.\d{1,2})?$/;
  */
 export function AchatDemandeModal({ demande, acheter, onHide, onSuccess }: AchatDemandeModalProps) {
   const t = useTranslations("clientOrders");
+  const locale = useLocale();
   const tc = useTranslations("common");
   const { nombre, montant } = useFormats();
   const [saisie, setSaisie] = useState<DonneesAchat>({
@@ -129,7 +131,7 @@ export function AchatDemandeModal({ demande, acheter, onHide, onSuccess }: Achat
                   onChange={(e) => changer("prixAchat", e.target.value.replace(/[^\d.,]/g, ""), "prixAchat")}
                   aria-invalid={!!champs.prixAchat || undefined}
                   className={`form-control h-10 pe-12 bg-none! font-semibold tabular-nums ${champs.prixAchat ? "is-invalid" : ""}`} />
-                <span className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-xs text-page-muted">MRU</span>
+                <span className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-xs text-page-muted">{uniteMonnaie(locale)}</span>
               </div>
               {message("prixAchat") && <div className="mt-1 text-sm text-[#c2413a]">{message("prixAchat")}</div>}
             </div>
@@ -153,7 +155,7 @@ export function AchatDemandeModal({ demande, acheter, onHide, onSuccess }: Achat
                   onChange={(e) => changer("prixVente", e.target.value.replace(/[^\d.,]/g, ""), "prixVente")}
                   aria-invalid={!!champs.prixVente || undefined} aria-describedby="achat-prix-vente-aide"
                   className={`form-control h-10 pe-12 bg-none! tabular-nums ${champs.prixVente ? "is-invalid" : ""}`} />
-                <span className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-xs text-page-muted">MRU</span>
+                <span className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-xs text-page-muted">{uniteMonnaie(locale)}</span>
               </div>
               {message("prixVente")
                 ? <div className="mt-1 text-sm text-[#c2413a]">{message("prixVente")}</div>

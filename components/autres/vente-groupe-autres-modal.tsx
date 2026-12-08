@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useTranslations, useLocale } from "next-intl";
 import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
 import { AlertTriangle, CheckCircle2, ShoppingBag, X } from "lucide-react";
@@ -14,6 +14,7 @@ import {
   type ResultatVenteGroupeAutres,
 } from "@/lib/livres/autres-types";
 import type { Livre } from "@/lib/livres/types";
+import { formaterMontant } from "@/lib/format/montant";
 
 type Ligne = { livre: Livre; quantite: string; prix: string };
 type Succes = Extract<ResultatVenteGroupeAutres, { statut: "succes" }>;
@@ -37,13 +38,14 @@ export function VenteGroupeAutresModal({ livres, commission, vendre, onHide }: P
   const t = useTranslations("autres.groupSale");
   const tg = useTranslations("groupSale");
   const format = useFormatter();
+  const locale = useLocale();
   const [lignes, setLignes] = useState<Ligne[]>([]);
   const [erreurs, setErreurs] = useState<{ general?: CleErreurVenteGroupeAutres; lignes: Map<number, string> }>({ lignes: new Map() });
   const [succes, setSucces] = useState<Succes | null>(null);
   const [enCours, demarrer] = useTransition();
 
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
-  const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" });
+  const montant = (n: number) => formaterMontant(n, locale);
   const taux = (n: number) => `${format.number(n, { maximumFractionDigits: 2, numberingSystem: "latn" })} %`;
 
   const vendables = useMemo(() => livres.map((l) => ({ id: l.id, nom: l.nom, prixVente: l.prixVente, stock: l.stock })), [livres]);

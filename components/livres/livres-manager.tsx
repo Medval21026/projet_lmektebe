@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useTranslations, useLocale } from "next-intl";
 import Toast from "react-bootstrap/Toast";
 import { BookOpen, Check, ListPlus, Plus, X } from "lucide-react";
 import {
@@ -22,6 +22,7 @@ import { LivreCard } from "./livre-card";
 import { LivreFormModal } from "./livre-form-modal";
 import { QuantiteModal } from "./quantite-modal";
 import { VenteModal } from "./vente-modal";
+import { formaterMontant } from "@/lib/format/montant";
 
 type Formulaire = { mode: "ajout" } | { mode: "modification"; livre: Livre };
 /** Message stocké par clé : traduit à l'affichage, donc suit un changement de langue. */
@@ -56,6 +57,7 @@ type LivresManagerProps = {
 export function LivresManager({ onglets, children, typeParDefaut, proprieteParDefaut, livres, messageVide, tousLesLivres, titre, description }: LivresManagerProps) {
   const t = useTranslations();
   const format = useFormatter();
+  const locale = useLocale();
   const [formulaire, setFormulaire] = useState<Formulaire | null>(null);
   const [ouvertures, setOuvertures] = useState(0); // remonte la modale à chaque ouverture (état vierge)
   const [aSupprimer, setASupprimer] = useState<Livre | null>(null);
@@ -66,7 +68,7 @@ export function LivresManager({ onglets, children, typeParDefaut, proprieteParDe
 
   const ouvrir = (f: Formulaire) => { setFormulaire(f); setOuvertures((n) => n + 1); };
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
-  const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" });
+  const montant = (n: number) => formaterMontant(n, locale);
   const notifier = (titre: Message, detail?: Message) => setNotification({ id: Date.now(), titre, detail });
   const simple = (cle: CleToast, nom: string) => notifier({ cle, valeurs: { name: nom } });
 

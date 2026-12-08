@@ -24,6 +24,7 @@ import {
 import { SelecteurLivres } from "./selecteur-livres";
 import { genererPdfVenteGroupe } from "./pdf-vente-groupe";
 import { imprimerPdf, urlPdf, urlTelechargement } from "./imprimer";
+import { formaterMontant, uniteMonnaie } from "@/lib/format/montant";
 
 type Ligne = { livre: LivreVendable; quantite: string; prix: string };
 type ErreurLigne = { cle: CleErreurVenteGroupe; n?: number };
@@ -64,7 +65,7 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide }: Ven
   const champClient = useRef<HTMLInputElement>(null);
 
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
-  const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" });
+  const montant = (n: number) => formaterMontant(n, locale);
 
   const stockDe = (id: number) => stocks.get(id) ?? 0;
   const totalLigne = (l: Ligne) => {
@@ -334,7 +335,7 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide }: Ven
                               <input type="text" inputMode="decimal" className={`form-control tabular-nums ${pInvalide ? "is-invalid bg-none!" : ""}`}
                                 value={l.prix} onChange={(e) => modifier(l.livre.id, "prix", e.target.value)} aria-invalid={pInvalide || undefined}
                                 aria-label={`${t("colUnitPrice")} — ${l.livre.nom}`} data-prix-ligne />
-                              <span className="input-group-text text-xs">MRU</span>
+                              <span className="input-group-text text-xs">{uniteMonnaie(locale)}</span>
                             </div>
                           </label>
                           <div className="col-span-3 flex items-center justify-between sm:col-span-1 sm:block sm:pt-1.5 sm:text-end">

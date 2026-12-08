@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useTranslations, useLocale } from "next-intl";
+import { formaterMontant } from "@/lib/format/montant";
 
 type Props = { commission: number; bibliotheque: number };
 
@@ -16,8 +17,9 @@ const COULEURS = { commission: "#22804f", bibliotheque: "#c8a858" } as const;
 export function RepartitionVentes({ commission, bibliotheque }: Props) {
   const t = useTranslations("autres.charts");
   const format = useFormatter();
+  const locale = useLocale();
   const [actif, setActif] = useState<"commission" | "bibliotheque" | null>(null);
-  const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" });
+  const montant = (n: number) => formaterMontant(n, locale);
   const total = commission + bibliotheque;
   const parts = [
     { cle: "commission" as const, valeur: commission, libelle: t("commission") },

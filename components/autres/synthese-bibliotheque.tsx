@@ -1,7 +1,8 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useTranslations, useLocale } from "next-intl";
 import type { StatistiquesBibliotheque } from "@/lib/livres/autres-types";
+import { formaterMontant } from "@/lib/format/montant";
 
 type Props = { bibliothequeId: number; nom: string; stats: StatistiquesBibliotheque };
 
@@ -14,8 +15,9 @@ export function SyntheseBibliotheque({ stats }: Props) {
   const t = useTranslations("autres.detail");
   const ts = useTranslations("autres.stats");
   const format = useFormatter();
+  const locale = useLocale();
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
-  const montant = (n: number) => format.number(n, { style: "currency", currency: "MRU", minimumFractionDigits: 0, maximumFractionDigits: 2, numberingSystem: "latn" });
+  const montant = (n: number) => formaterMontant(n, locale);
   const taux = stats.quantiteDeposee > 0 ? Math.round((stats.quantiteVendue / stats.quantiteDeposee) * 1000) / 10 : 0;
   const reste = Math.max(0, Math.round((stats.montantBibliotheque - stats.totalRegle) * 100) / 100);
 
