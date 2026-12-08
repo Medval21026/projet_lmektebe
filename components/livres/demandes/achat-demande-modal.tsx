@@ -101,7 +101,7 @@ export function AchatDemandeModal({ demande, acheter, onHide, onSuccess }: Achat
 
         <Modal.Body className="space-y-3 px-4 py-3">
           {/* La demande */}
-          <div className="rounded-lg bg-[#f4f6f9] px-3 py-2 text-sm">
+          <div className="rounded-lg bg-[#f2f5f2] px-3 py-2 text-sm">
             <p className="m-0 font-semibold text-page-fg"><bdi>{demande.nomLivre}</bdi></p>
             <p className="m-0 text-xs text-page-muted">
               <span data-achat-demande={demande.quantiteDemandee}>{t("purchase.requested", { n: nombre(demande.quantiteDemandee) })}</span>
@@ -172,7 +172,7 @@ export function AchatDemandeModal({ demande, acheter, onHide, onSuccess }: Achat
           </div>
 
           {/* Récapitulatif en direct */}
-          <div className="flex items-center justify-between gap-3 rounded-lg bg-[#f4f6f9] px-3 py-2.5">
+          <div className="flex items-center justify-between gap-3 rounded-lg bg-[#f2f5f2] px-3 py-2.5">
             <div className="min-w-0 text-xs text-page-muted">
               <p className="m-0 font-medium text-page-fg">{t("purchase.cost")}</p>
               {quantiteValide && prixValide && <p className="m-0">{t("purchase.costDetail", { q: nombre(qte), price: montant(Number(prixTexte)) })}</p>}
@@ -205,7 +205,7 @@ export function AchatDemandeModal({ demande, acheter, onHide, onSuccess }: Achat
                 {([true, false] as const).map((valeur) => (
                   <label key={String(valeur)} htmlFor={`achat-supplement-${valeur}`}
                     className={`flex cursor-pointer items-start gap-2 rounded-md border bg-white px-2.5 py-2 text-sm transition-colors has-[:focus-visible]:shadow-[0_0_0_0.25rem_rgba(69,164,104,0.25)] ${
-                      saisie.ajouterSupplement === valeur ? "border-[#45a468] bg-[#f1faf4]" : "border-[#dee2e6] hover:bg-[#f8f9fb]"
+                      saisie.ajouterSupplement === valeur ? "border-[#2f7a52] bg-[#eef6f1]" : "border-[#dfe5df] hover:bg-[#f6f8f6]"
                     }`}>
                     <input type="radio" id={`achat-supplement-${valeur}`} name="supplement" value={String(valeur)} disabled={enCours}
                       checked={saisie.ajouterSupplement === valeur} onChange={() => changer("ajouterSupplement", valeur, "supplement")}

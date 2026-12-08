@@ -82,7 +82,7 @@ export function VenteModal({ livre, vendre, onHide, onSuccess, quantiteInitiale 
         <Modal.Body className="space-y-3 px-4 py-3">
           {/* Le livre vendu */}
           <div className="flex items-center gap-2.5">
-            <div className="flex aspect-[3/4] w-9 shrink-0 items-center justify-center overflow-hidden rounded bg-[#eef1f5]">
+            <div className="flex aspect-[3/4] w-9 shrink-0 items-center justify-center overflow-hidden rounded bg-[#eef2ee]">
               {livre.imageUrl
                 ? <img src={livre.imageUrl} alt="" className="size-full object-cover" />
                 : <BookOpen className="size-4 text-page-subtle" aria-hidden="true" />}
@@ -125,7 +125,7 @@ export function VenteModal({ livre, vendre, onHide, onSuccess, quantiteInitiale 
 
               {/* Écart avec le prix du livre (remise autorisée, signalée) */}
               <p id="vente-prix-etat" aria-live="polite" data-ecart-prix={ecartPrix < 0 ? "remise" : ecartPrix > 0 ? "hausse" : "egal"}
-                className={`m-0 flex min-h-5 items-center gap-1.5 text-xs ${ecartPrix < 0 ? "text-[#9a5b00]" : "text-[#1d6b43]"}`}>
+                className={`m-0 flex min-h-5 items-center gap-1.5 text-xs ${ecartPrix < 0 ? "text-[#9a5b00]" : "text-[#17533a]"}`}>
                 {ecartPrix < 0 && <TrendingDown className="size-3.5 shrink-0" aria-hidden="true" />}
                 {ecartPrix > 0 && <TrendingUp className="size-3.5 shrink-0" aria-hidden="true" />}
                 {ecartPrix < 0 && t("librairie.sale.priceBelow", { diff: montant(-ecartPrix / 100), min: montant(livre.prixVente) })}
@@ -133,7 +133,7 @@ export function VenteModal({ livre, vendre, onHide, onSuccess, quantiteInitiale 
               </p>
 
               {/* Total de la vente, en direct */}
-              <div className="flex items-center justify-between gap-3 rounded-lg bg-[#f4f6f9] px-3 py-2.5">
+              <div className="flex items-center justify-between gap-3 rounded-lg bg-[#f2f5f2] px-3 py-2.5">
                 <div className="min-w-0 text-xs text-page-muted">
                   <p className="m-0 font-medium text-page-fg">{t("librairie.sale.total")}</p>
                   {quantiteValide && prixValide && (

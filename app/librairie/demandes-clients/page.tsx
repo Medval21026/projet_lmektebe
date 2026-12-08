@@ -4,6 +4,8 @@ import { sectionMetadata } from "@/components/layout/page-placeholder";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
 import { ChampRecherche } from "@/components/livres/champ-recherche";
 import { DemandesManager } from "@/components/livres/demandes/demandes-manager";
+import { StatCard } from "@/components/livres/stat-card";
+import { CircleCheck, ClipboardList, Clock, TrendingUp } from "lucide-react";
 import { listerDemandesClients } from "@/lib/livres/demandes-clients";
 import { STATUTS_DEMANDE, estStatutDemande, type DemandeClient, type StatutDemande } from "@/lib/livres/demandes-types";
 import { nomCorrespond, normaliserRecherche, RECHERCHE_LONGUEUR_MAX } from "@/lib/livres/recherche";
@@ -49,8 +51,15 @@ export default async function DemandesClientsPage({ searchParams }: Props) {
   }
 
   const t = await getTranslations("clientOrders");
+  const tn = await getTranslations("nav");
   const format = await getFormatter();
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
+
+  // Statistiques sur toutes les demandes (indépendantes des filtres) ; taux d'achèvement hors demandes annulées
+  const enAttente = demandes.filter((d) => d.statut === "en_attente").length;
+  const terminees = demandes.filter((d) => d.statut === "termine").length;
+  const actives = demandes.length - demandes.filter((d) => d.statut === "annule").length;
+  const taux = actives > 0 ? Math.round((terminees / actives) * 100) : 0;
 
   // Recherche, puis état ; les compteurs des filtres suivent la recherche.
   const rechercheNormalisee = normaliserRecherche(recherche);
@@ -66,17 +75,21 @@ export default async function DemandesClientsPage({ searchParams }: Props) {
     <DemandesManager
       demandes={affichees}
       messageVide={recherche ? t("noResults", { q: recherche }) : etat ? t("emptyFiltered") : t("empty")}
-      entete={
-        <>
-          <h2 className="m-0 text-xl font-semibold text-page-fg">{t("title")}</h2>
-          <p className="m-0 mt-1 text-sm text-page-muted">{t("intro")}</p>
-        </>
+      titre={tn("clientOrders")}
+      description={t("intro")}
+      statistiques={
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4" data-stats="demandes">
+          <StatCard icon={ClipboardList} tone="green" value={nombre(demandes.length)} label={t("stats.total")} />
+          <StatCard icon={Clock} tone="amber" value={nombre(enAttente)} label={t("stats.pending")} />
+          <StatCard icon={CircleCheck} tone="slate" value={nombre(terminees)} label={t("stats.completed")} />
+          <StatCard icon={TrendingUp} tone="blue" value={`${nombre(taux)}%`} label={t("stats.completionRate")} />
+        </div>
       }
     >
       {/* Filtre par état et, à côté, recherche par livre ou téléphone */}
-      <div className="flex flex-wrap items-center gap-3">
-        <nav aria-label={t("statusFilterLabel")} className="max-w-full">
-          <ul className="m-0 inline-flex max-w-full list-none gap-1 overflow-x-auto rounded-lg border border-card-border bg-white p-1">
+      <div className="card flex-row flex-wrap items-center gap-3 p-2.5" data-barre-filtres>
+        <nav aria-label={t("statusFilterLabel")} className="min-w-0 max-w-full">
+          <ul className="m-0 inline-flex max-w-full list-none gap-1 overflow-x-auto p-0 scrollbar-none">
             {filtres.map((f) => {
               const actif = f.valeur === etat;
               return (
@@ -86,12 +99,12 @@ export default async function DemandesClientsPage({ searchParams }: Props) {
                     scroll={false}
                     aria-current={actif ? "page" : undefined}
                     data-filtre-etat={f.valeur ?? "toutes"}
-                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium no-underline transition-colors ${
-                      actif ? "bg-[#22804f] text-white" : "text-page-muted hover:bg-[#f4f6f9] hover:text-page-fg"
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold no-underline transition-colors ${
+                      actif ? "bg-[#1b5e3b] text-white" : "text-page-muted hover:bg-[#f2f5f2] hover:text-page-fg"
                     }`}
                   >
                     {f.libelle}
-                    <span className={`rounded-full px-1.5 text-xs tabular-nums ${actif ? "bg-white/20" : "bg-[#eef1f5]"}`}>{nombre(f.nombre)}</span>
+                    <span className={`inline-flex min-w-6 justify-center rounded-full px-1.5 py-0.5 text-xs tabular-nums ${actif ? "bg-white/20" : "bg-[#eef2ee]"}`}>{nombre(f.nombre)}</span>
                   </Link>
                 </li>
               );

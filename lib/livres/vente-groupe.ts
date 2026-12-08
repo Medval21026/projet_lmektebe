@@ -143,13 +143,13 @@ export async function attacherPdfVenteGroupe(id: number, fichier: unknown): Prom
 export async function listerDocumentsVentesGroupe(): Promise<DocumentVenteGroupe[]> {
   const { data, error } = await supabaseServer()
     .from("ventes_groupe_librairie")
-    .select("id, nom_client")
+    .select("id, nom_client, reference, date_creation")
     .not("pdf_chemin", "is", null)
     .is("date_retrait", null) // documents retirés de l'historique : masqués
     .order("date_creation", { ascending: false })
     .order("id", { ascending: false });
   if (error) throw error;
-  return data.map((d) => ({ id: d.id, nomClient: d.nom_client }));
+  return data.map((d) => ({ id: d.id, nomClient: d.nom_client, reference: d.reference, date: d.date_creation }));
 }
 
 /** Contenu du PDF d'une vente (lu côté serveur : le bucket est privé). */

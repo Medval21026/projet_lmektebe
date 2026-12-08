@@ -65,7 +65,7 @@ export function QuantiteModal({ livre, ajuster, onHide, onSuccess }: QuantiteMod
         <Modal.Body className="space-y-3 px-4 py-3">
           {/* Le livre et sa quantité actuelle */}
           <div className="flex items-center gap-2.5">
-            <div className="flex aspect-[3/4] w-9 shrink-0 items-center justify-center overflow-hidden rounded bg-[#eef1f5]">
+            <div className="flex aspect-[3/4] w-9 shrink-0 items-center justify-center overflow-hidden rounded bg-[#eef2ee]">
               {livre.imageUrl
                 ? <img src={livre.imageUrl} alt="" className="size-full object-cover" />
                 : <BookOpen className="size-4 text-page-subtle" aria-hidden="true" />}
@@ -90,7 +90,7 @@ export function QuantiteModal({ livre, ajuster, onHide, onSuccess }: QuantiteMod
               {/* Aperçu en direct de l'écart */}
               <span data-ecart={ecart} aria-hidden="true"
                 className={`inline-flex h-10 shrink-0 items-center gap-1 rounded-lg px-3 text-base font-semibold tabular-nums ${
-                  ecart > 0 ? "bg-[#e8f5ee] text-[#1d6b43]" : ecart < 0 ? "bg-red-50 text-[#b4342d]" : "bg-[#eef1f5] text-page-muted"}`}>
+                  ecart > 0 ? "bg-[#e8f1eb] text-[#17533a]" : ecart < 0 ? "bg-red-50 text-[#b4342d]" : "bg-[#eef2ee] text-page-muted"}`}>
                 {ecart > 0 && <ArrowUp className="size-4" aria-hidden="true" />}
                 {ecart < 0 && <ArrowDown className="size-4" aria-hidden="true" />}
                 <span dir="ltr">{ecartTexte}</span>
@@ -99,7 +99,7 @@ export function QuantiteModal({ livre, ajuster, onHide, onSuccess }: QuantiteMod
           </div>
 
           {/* Nouvelle quantité, en direct */}
-          <div className="rounded-lg bg-[#f4f6f9] px-3 py-2.5">
+          <div className="rounded-lg bg-[#f2f5f2] px-3 py-2.5">
             <p id="quantite-apercu" className={`m-0 flex items-center gap-2 text-sm font-medium ${negative ? "text-[#b4342d]" : "text-page-fg"}`} aria-live="polite">
               <Layers className="size-4 shrink-0 text-[#2f6fd1]" aria-hidden="true" />
               {negative ? t("librairie.quantity.negative") : <span data-nouvelle-quantite={nouvelle}>{t("librairie.quantity.newQuantity", { n: nombre(nouvelle) })}</span>}

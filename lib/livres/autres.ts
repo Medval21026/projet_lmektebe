@@ -65,14 +65,16 @@ export async function listerLivresBibliotheque(bibliothequeId: number): Promise<
 /** Statistiques de CETTE bibliothèque uniquement (dépôts, ventes, commissions figées). */
 export async function statistiquesBibliotheque(bibliothequeId: number, livres: Livre[]): Promise<StatistiquesBibliotheque> {
   const db = supabaseServer();
-  const [depots, ventes] = await Promise.all([
+  const [depots, ventes, reglements] = await Promise.all([
     db.from("details_depots_autres").select("quantite").eq("bibliotheque_id", bibliothequeId),
     db.from("details_ventes_livres_autres")
       .select("livre_id, quantite, montant_total, montant_commission, montant_proprietaire")
       .eq("bibliotheque_id", bibliothequeId),
+    db.from("reglements_bibliotheques_autres").select("montant").eq("bibliotheque_id", bibliothequeId),
   ]);
   if (depots.error) throw depots.error;
   if (ventes.error) throw ventes.error;
+  if (reglements.error) throw reglements.error;
 
   const noms = new Map(livres.map((l) => [l.id, l.nom]));
   const parLivre = new Map<number, { nom: string; quantite: number; montant: number }>();
@@ -95,6 +97,7 @@ export async function statistiquesBibliotheque(bibliothequeId: number, livres: L
     chiffreAffaires: arrondir(ca),
     commission: arrondir(commission),
     montantBibliotheque: arrondir(part),
+    totalRegle: arrondir(reglements.data.reduce((s, r) => s + Number(r.montant), 0)),
     plusVendus: [...parLivre.values()]
       .map((l) => ({ ...l, montant: arrondir(l.montant) }))
       .sort((a, b) => b.quantite - a.quantite || b.montant - a.montant || a.nom.localeCompare(b.nom)),

@@ -25,12 +25,12 @@ type CompteurProps = {
 export function Compteur({ id, valeur, onChange, min, max, signe, invalide, libelleMoins, libellePlus, describedBy, autoFocus, disabled, compact }: CompteurProps) {
   const nombre = /^[+-]?\d+$/.test(valeur.trim()) ? Number(valeur) : 0;
   const pas = (d: number) => onChange(String(Math.min(max, Math.max(min, nombre + d))));
-  const bouton = `flex ${compact ? "w-9" : "w-11"} shrink-0 items-center justify-center bg-[#f4f6f9] text-page-fg transition-colors hover:bg-[#e8edf3] disabled:cursor-not-allowed disabled:opacity-40`;
+  const bouton = `flex ${compact ? "w-9" : "w-11"} shrink-0 items-center justify-center bg-[#f2f5f2] text-page-fg transition-colors hover:bg-[#e4e9e4] disabled:cursor-not-allowed disabled:opacity-40`;
 
   return (
     // dir="ltr" : − à gauche, + à droite, comme un pavé numérique, dans les deux langues
-    <div dir="ltr" className={`flex ${compact ? "h-10" : "h-11"} overflow-hidden rounded-lg border bg-white focus-within:border-[#45a468] focus-within:shadow-[0_0_0_0.25rem_rgba(69,164,104,0.25)] ${invalide ? "border-[#c2413a]" : "border-[#dee2e6]"}`}>
-      <button type="button" className={`${bouton} border-e border-[#dee2e6]`} onClick={() => pas(-1)} disabled={disabled || nombre <= min}
+    <div dir="ltr" className={`flex ${compact ? "h-10" : "h-11"} overflow-hidden rounded-lg border bg-white focus-within:border-[#2f7a52] focus-within:shadow-[0_0_0_0.25rem_rgba(69,164,104,0.25)] ${invalide ? "border-[#c2413a]" : "border-[#dfe5df]"}`}>
+      <button type="button" className={`${bouton} border-e border-[#dfe5df]`} onClick={() => pas(-1)} disabled={disabled || nombre <= min}
         aria-label={libelleMoins} aria-controls={id} data-compteur="moins">
         <Minus className="size-4" aria-hidden="true" />
       </button>
@@ -48,7 +48,7 @@ export function Compteur({ id, valeur, onChange, min, max, signe, invalide, libe
         disabled={disabled}
         className={`w-full min-w-0 border-0 bg-transparent px-1 text-center ${compact ? "text-base" : "text-lg"} font-semibold tabular-nums text-page-fg outline-none`}
       />
-      <button type="button" className={`${bouton} border-s border-[#dee2e6]`} onClick={() => pas(1)} disabled={disabled || nombre >= max}
+      <button type="button" className={`${bouton} border-s border-[#dfe5df]`} onClick={() => pas(1)} disabled={disabled || nombre >= max}
         aria-label={libellePlus} aria-controls={id} data-compteur="plus">
         <Plus className="size-4" aria-hidden="true" />
       </button>

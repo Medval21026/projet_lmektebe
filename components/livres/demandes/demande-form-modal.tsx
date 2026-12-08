@@ -57,7 +57,7 @@ export function DemandeFormModal({ enregistrer, demande, onHide, onSuccess }: De
       <form noValidate onSubmit={soumettre}>
         <Modal.Header closeButton={!enCours} closeLabel={tc("close")} className="px-4 py-3">
           <Modal.Title id="demande-titre" className="flex items-center gap-2.5 text-base font-semibold">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-[#e8f5ee] text-[#22804f]">
+            <span className="flex size-8 items-center justify-center rounded-lg bg-[#e8f1eb] text-[#1b5e3b]">
               {modification ? <Pencil className="size-4" aria-hidden="true" /> : <ClipboardList className="size-4" aria-hidden="true" />}
             </span>
             {modification ? t("form.editTitle") : t("form.title")}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AppShell } from "@/components/layout/app-shell";
@@ -7,6 +8,14 @@ import { BRAND_NAME } from "@/i18n/brand";
 import { localeDirection } from "@/i18n/config";
 import "./globals.css";
 import "@/styles/bootstrap.scss";
+
+// Police de l'identité visuelle : arabe et latin dans la même famille (IBM Plex Sans Arabic)
+const police = IBM_Plex_Sans_Arabic({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["arabic", "latin"],
+  display: "swap",
+  variable: "--font-plex",
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata");
@@ -21,7 +30,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
   // lang et dir sont fixés côté serveur : bonne direction dès le premier affichage.
   return (
-    <html lang={locale} dir={localeDirection[locale]}>
+    <html lang={locale} dir={localeDirection[locale]} className={police.variable}>
       <body>
         <NextIntlClientProvider>
           <AppShell>{children}</AppShell>

@@ -8,6 +8,7 @@ import {
   lireCommission,
   type ChampBibliotheque,
   type LigneVenteGroupeAutres,
+  type ResultatReglement,
   type ResultatVenteGroupeAutres,
   type CleErreurBibliotheque,
   type EtatBibliotheque,
@@ -355,4 +356,25 @@ export async function vendreGroupeAutres(bibliothequeId: number, lignesBrutes: L
     bibliotheque: somme("montant_proprietaire"),
     taux: Number(details?.[0]?.pourcentage_commission ?? 0),
   };
+}
+
+/**
+ * Paiement à une bibliothèque (« Enregistrer un paiement ») : table existante
+ * reglements_bibliotheques_autres. Montant > 0 et au plus le reste à payer
+ * (montant revenant à la bibliothèque sur ses ventes, moins les paiements déjà faits).
+ */
+export async function enregistrerReglementAutres(bibliothequeId: number, montantBrut: string): Promise<ResultatReglement> {
+  const texte = String(montantBrut ?? "").replace(",", ".").trim();
+  const montant = Number(texte);
+  if (!/^\d+(\.\d{1,2})?$/.test(texte) || !(montant > 0) || montant > 9_999_999_999) return { statut: "erreur", erreur: "amountInvalid" };
+  const db = supabaseServer();
+  const { data: solde, error: lecture } = await db.from("soldes_bibliotheques_autres").select("solde_restant").eq("bibliotheque_id", bibliothequeId).maybeSingle();
+  if (lecture) { console.error("enregistrerReglementAutres :", lecture); return { statut: "erreur", erreur: "generic" }; }
+  if (!solde) return { statut: "erreur", erreur: "notFound" };
+  const reste = Math.round(Number(solde.solde_restant ?? 0) * 100) / 100;
+  if (montant > reste) return { statut: "erreur", erreur: "amountTooHigh", reste };
+  const { error } = await db.from("reglements_bibliotheques_autres").insert({ bibliotheque_id: bibliothequeId, montant });
+  if (error) { console.error("enregistrerReglementAutres :", error); return { statut: "erreur", erreur: "generic" }; }
+  rafraichir(bibliothequeId);
+  return { statut: "succes", montant };
 }

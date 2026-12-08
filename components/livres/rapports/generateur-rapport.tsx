@@ -143,81 +143,91 @@ export function GenerateurRapport({ preparer, preparerEnvoi, enregistrer }: Prop
   const libelleBouton = { calcul: t("computing"), generation: t("generating"), envoi: t("saving") }[etat.etat as "calcul"] ?? t("generate");
 
   return (
-    <section className="card" aria-labelledby={`${id}-titre`} data-generateur-rapport>
-      <form className="card-body space-y-4 p-4" onSubmit={generer} noValidate>
-        <div>
-          <h2 id={`${id}-titre`} className="m-0 text-base font-semibold text-page-fg">{t("newReport")}</h2>
-          <p className="m-0 mt-1 text-sm text-page-muted">{t("newReportHint")}</p>
-        </div>
-
-        <div className="inline-flex rounded-lg border border-card-border bg-[#f4f6f9] p-1" role="radiogroup" aria-label={t("periodType")}>
-          {(["mois", "periode"] as const).map((m) => (
-            <button key={m} type="button" role="radio" aria-checked={mode === m} disabled={occupe}
-              onClick={() => { setMode(m); setEtat({ etat: "repos" }); }}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${mode === m ? "bg-white text-page-fg shadow-sm" : "text-page-muted hover:text-page-fg"}`}
-              data-mode={m}>
-              {m === "mois" ? t("byMonth") : t("customPeriod")}
-            </button>
-          ))}
-        </div>
-
-        {mode === "mois" ? (
-          <div className="grid gap-3 sm:max-w-md sm:grid-cols-2">
+    <section className="card overflow-hidden" aria-labelledby={`${id}-titre`} data-generateur-rapport>
+      <form className="grid lg:grid-cols-[minmax(0,1fr)_22rem]" onSubmit={generer} noValidate>
+        {/* Choix de la période */}
+        <div className="space-y-5 p-5 sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <label htmlFor={`${id}-mois`} className="form-label mb-1 text-sm font-medium">{t("month")}</label>
-              <select id={`${id}-mois`} className="form-select h-10 text-sm" value={mois} disabled={occupe}
-                onChange={(e) => { setMois(Number(e.target.value)); setEtat({ etat: "repos" }); }} data-mois>
-                {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => <option key={m} value={m}>{nomMois(m)}</option>)}
-              </select>
+              <h2 id={`${id}-titre`} className="m-0 text-xl font-bold text-page-fg">{t("newReport")}</h2>
+              <p className="m-0 mt-1 text-sm text-page-muted">{t("newReportHint")}</p>
             </div>
-            <div>
-              <label htmlFor={`${id}-annee`} className="form-label mb-1 text-sm font-medium">{t("year")}</label>
-              <select id={`${id}-annee`} className="form-select h-10 text-sm" value={annee} disabled={occupe}
-                onChange={(e) => { setAnnee(Number(e.target.value)); setEtat({ etat: "repos" }); }} data-annee>
-                {annees.map((a) => <option key={a} value={a}>{a}</option>)}
-              </select>
+            <div className="inline-flex shrink-0 self-start rounded-xl bg-[#eef1ee] p-1" role="radiogroup" aria-label={t("periodType")}>
+              {(["mois", "periode"] as const).map((m) => (
+                <button key={m} type="button" role="radio" aria-checked={mode === m} disabled={occupe}
+                  onClick={() => { setMode(m); setEtat({ etat: "repos" }); }}
+                  className={`rounded-lg px-4 py-2 text-sm transition-colors ${mode === m ? "bg-white font-semibold text-[#17533a] shadow-sm" : "font-medium text-page-muted hover:text-page-fg"}`}
+                  data-mode={m}>
+                  {m === "mois" ? t("byMonth") : t("customPeriod")}
+                </button>
+              ))}
             </div>
           </div>
-        ) : (
-          <div className="grid gap-3 sm:max-w-md sm:grid-cols-2">
-            <div>
-              <label htmlFor={`${id}-debut`} className="form-label mb-1 text-sm font-medium">{t("startDate")}</label>
-              <input id={`${id}-debut`} type="date" dir="ltr" className={`form-control h-10 text-sm ${erreurPeriode ? "is-invalid" : ""}`} value={debutLibre} disabled={occupe}
-                onChange={(e) => { setDebutLibre(e.target.value); setEtat({ etat: "repos" }); }} aria-invalid={!!erreurPeriode || undefined}
-                aria-describedby={erreurPeriode ? `${id}-erreur-periode` : undefined} data-debut />
+
+          {mode === "mois" ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor={`${id}-mois`} className="form-label mb-1.5">{t("month")}</label>
+                <select id={`${id}-mois`} className="form-select h-12" value={mois} disabled={occupe}
+                  onChange={(e) => { setMois(Number(e.target.value)); setEtat({ etat: "repos" }); }} data-mois>
+                  {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => <option key={m} value={m}>{nomMois(m)}</option>)}
+                </select>
+              </div>
+              <div>
+                <label htmlFor={`${id}-annee`} className="form-label mb-1.5">{t("year")}</label>
+                <select id={`${id}-annee`} className="form-select h-12" value={annee} disabled={occupe}
+                  onChange={(e) => { setAnnee(Number(e.target.value)); setEtat({ etat: "repos" }); }} data-annee>
+                  {annees.map((a) => <option key={a} value={a}>{a}</option>)}
+                </select>
+              </div>
             </div>
-            <div>
-              <label htmlFor={`${id}-fin`} className="form-label mb-1 text-sm font-medium">{t("endDate")}</label>
-              <input id={`${id}-fin`} type="date" dir="ltr" className={`form-control h-10 text-sm ${erreurPeriode ? "is-invalid" : ""}`} value={finLibre} disabled={occupe}
-                onChange={(e) => { setFinLibre(e.target.value); setEtat({ etat: "repos" }); }} aria-invalid={!!erreurPeriode || undefined}
-                aria-describedby={erreurPeriode ? `${id}-erreur-periode` : undefined} data-fin />
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor={`${id}-debut`} className="form-label mb-1.5">{t("startDate")}</label>
+                <input id={`${id}-debut`} type="date" dir="ltr" className={`form-control h-12 ${erreurPeriode ? "is-invalid" : ""}`} value={debutLibre} disabled={occupe}
+                  onChange={(e) => { setDebutLibre(e.target.value); setEtat({ etat: "repos" }); }} aria-invalid={!!erreurPeriode || undefined}
+                  aria-describedby={erreurPeriode ? `${id}-erreur-periode` : undefined} data-debut />
+              </div>
+              <div>
+                <label htmlFor={`${id}-fin`} className="form-label mb-1.5">{t("endDate")}</label>
+                <input id={`${id}-fin`} type="date" dir="ltr" className={`form-control h-12 ${erreurPeriode ? "is-invalid" : ""}`} value={finLibre} disabled={occupe}
+                  onChange={(e) => { setFinLibre(e.target.value); setEtat({ etat: "repos" }); }} aria-invalid={!!erreurPeriode || undefined}
+                  aria-describedby={erreurPeriode ? `${id}-erreur-periode` : undefined} data-fin />
+              </div>
             </div>
+          )}
+          {erreurPeriode && <p id={`${id}-erreur-periode`} className="m-0 text-sm text-[#a3302a]" role="alert" data-erreur-periode>{t(`errors.${erreurPeriode}`)}</p>}
+        </div>
+
+        {/* Résumé du rapport et génération */}
+        <div className="flex flex-col gap-4 border-t border-card-border bg-[#fafbfa] p-5 sm:p-6 lg:border-s lg:border-t-0">
+          <p className="m-0 text-sm font-semibold text-page-muted">{t("summaryTitle")}</p>
+          <div className="flex items-center gap-3">
+            <span className="relative flex size-14 shrink-0 items-center justify-center rounded-xl border border-card-border bg-white">
+              <span className="absolute bottom-2 rounded bg-[#b23b31] px-1 text-[0.65rem] font-bold text-white">PDF</span>
+            </span>
+            {erreurPeriode ? (
+              <p className="m-0 text-sm text-page-muted">—</p>
+            ) : (
+              <div className="min-w-0" data-resume-periode>
+                <span dir="ltr" className="block truncate text-[0.95rem] font-bold text-page-fg" data-nom-prevu>{nomFichierRapport(periode.debut, periode.fin)}</span>
+                <span className="mt-0.5 block text-sm text-page-muted">{t("periodPreview", { start: dateCourte(periode.debut), end: dateCourte(periode.fin) })}</span>
+              </div>
+            )}
           </div>
-        )}
-
-        {erreurPeriode ? (
-          <p id={`${id}-erreur-periode`} className="m-0 text-sm text-[#a3302a]" role="alert" data-erreur-periode>{t(`errors.${erreurPeriode}`)}</p>
-        ) : (
-          <p className="m-0 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm text-page-muted" data-resume-periode>
-            <span>{t("periodPreview", { start: dateCourte(periode.debut), end: dateCourte(periode.fin) })}</span>
-            <span aria-hidden="true">·</span>
-            <span dir="ltr" className="inline-block font-medium whitespace-nowrap text-page-fg" data-nom-prevu>{nomFichierRapport(periode.debut, periode.fin)}</span>
-          </p>
-        )}
-
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" className="btn btn-primary inline-flex items-center gap-2" disabled={occupe || !!erreurPeriode} data-generer>
-            {occupe ? <Spinner animation="border" size="sm" aria-hidden="true" /> : <FileChartColumn className="size-4" aria-hidden="true" />}
+          <button type="submit" className="btn btn-primary inline-flex h-12 w-full items-center justify-center gap-2 text-base" disabled={occupe || !!erreurPeriode} data-generer>
+            {occupe ? <Spinner animation="border" size="sm" aria-hidden="true" /> : <FileChartColumn className="size-5" aria-hidden="true" />}
             {libelleBouton}
           </button>
-          <p className="m-0 text-sm" role="status" aria-live="polite">
+          <div className="text-sm" role="status" aria-live="polite">
             {etat.etat === "succes" && (
-              <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-[#1d6b43]" data-succes-rapport>
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#17533a]" data-succes-rapport>
                 <span className="inline-flex items-center gap-1.5 font-medium"><CheckCircle2 className="size-4" aria-hidden="true" />{t.rich("saved", { name: etat.nom, b: (c) => <bdi dir="ltr" className="font-semibold">{c}</bdi> })}</span>
-                <a href={urlRapport(etat.id)} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-[#1d6b43] underline-offset-2 hover:underline">
+                <a href={urlRapport(etat.id)} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-[#17533a] underline-offset-2 hover:underline">
                   <ExternalLink className="size-3.5" aria-hidden="true" />{t("openNow")}
                 </a>
-                <a href={urlTelechargementRapport(etat.id)} className="inline-flex items-center gap-1 text-[#1d6b43] underline-offset-2 hover:underline">
+                <a href={urlTelechargementRapport(etat.id)} className="inline-flex items-center gap-1 text-[#17533a] underline-offset-2 hover:underline">
                   <Download className="size-3.5" aria-hidden="true" />{t("downloadNow")}
                 </a>
               </span>
@@ -227,7 +237,7 @@ export function GenerateurRapport({ preparer, preparerEnvoi, enregistrer }: Prop
                 <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />{t(`errors.${etat.cle}`)}
               </span>
             )}
-          </p>
+          </div>
         </div>
       </form>
 

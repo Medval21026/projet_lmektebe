@@ -52,7 +52,7 @@ export function LibererResteModal({ demande, liberer, onHide, onSuccess }: Liber
         <p id="liberer-message" className="m-0 text-sm leading-6 text-page-fg" data-liberer-restants={restants}>
           {t("release.message", { name: demande.nomLivre, sold: nombre(demande.quantiteVendue), requested: nombre(demande.quantiteDemandee), n: nombre(restants) })}
         </p>
-        <p className="m-0 flex items-start gap-1.5 rounded-lg bg-[#f4f6f9] px-3 py-2 text-xs text-page-fg" data-liberer-cible={cible ? cible.id : "nouveau"}>
+        <p className="m-0 flex items-start gap-1.5 rounded-lg bg-[#f2f5f2] px-3 py-2 text-xs text-page-fg" data-liberer-cible={cible ? cible.id : "nouveau"}>
           <Info className="mt-0.5 size-3.5 shrink-0 text-[#2f6fd1]" aria-hidden="true" />
           <span>
             {cible ? t("release.messageExisting", { book: cible.nom, stock: nombre(cible.stock) }) : t("release.messageNew")}

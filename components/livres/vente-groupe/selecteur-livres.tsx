@@ -108,7 +108,7 @@ export function SelecteurLivres({ livres, exclus, onChoisir, invalide }: Selecte
                   onMouseEnter={() => setActif(i)}
                   onClick={() => choisir(l)}
                   className={`flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2 text-sm ${
-                    rupture ? "cursor-not-allowed opacity-50" : i === actifBorne ? "bg-[#e8f5ee]" : "hover:bg-[#f4f6f9]"
+                    rupture ? "cursor-not-allowed opacity-50" : i === actifBorne ? "bg-[#e8f1eb]" : "hover:bg-[#f2f5f2]"
                   }`}
                 >
                   <span className="min-w-0 truncate font-medium text-page-fg"><bdi>{l.nom}</bdi></span>
@@ -120,7 +120,7 @@ export function SelecteurLivres({ livres, exclus, onChoisir, invalide }: Selecte
             })}
           </ul>
           {restants > 0 && (
-            <button type="button" className="block w-full border-t border-card-border bg-[#f8fafb] px-3 py-2 text-start text-sm font-medium text-[#1d6b43] hover:bg-[#eef5f1]"
+            <button type="button" className="block w-full border-t border-card-border bg-[#f6f8f6] px-3 py-2 text-start text-sm font-medium text-[#17533a] hover:bg-[#e8f1eb]"
               onMouseDown={(e) => e.preventDefault()} onClick={() => { setTout(true); champ.current?.focus(); }} data-afficher-tous>
               {t("showAll", { n: nombre(correspondants.length) })}
             </button>

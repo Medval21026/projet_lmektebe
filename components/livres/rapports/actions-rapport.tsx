@@ -20,7 +20,7 @@ export function ActionsRapport({ id, nom, supprimer }: { id: number; nom: string
   const [confirmation, setConfirmation] = useState(false);
   const [erreur, setErreur] = useState<"notFound" | "generic" | null>(null);
   const [enCours, demarrer] = useTransition();
-  const bouton = "btn btn-light btn-sm flex size-8 shrink-0 items-center justify-center p-0";
+  const bouton = "btn btn-light flex size-10 shrink-0 items-center justify-center rounded-xl p-0";
 
   const fermer = () => { if (!enCours) { setConfirmation(false); setErreur(null); } };
   const confirmer = () => {
@@ -33,7 +33,7 @@ export function ActionsRapport({ id, nom, supprimer }: { id: number; nom: string
   };
 
   return (
-    <div className="flex shrink-0 gap-1">
+    <div className="flex shrink-0 gap-2">
       <a href={urlRapport(id)} target="_blank" rel="noopener" className={bouton} aria-label={t("open", { name: nom })} title={t("open", { name: nom })} data-ouvrir>
         <ExternalLink className="size-4" aria-hidden="true" />
       </a>
@@ -43,7 +43,7 @@ export function ActionsRapport({ id, nom, supprimer }: { id: number; nom: string
       <button type="button" className={bouton} onClick={() => imprimerPdf(urlRapport(id))} aria-label={t("print", { name: nom })} title={t("print", { name: nom })} data-imprimer>
         <Printer className="size-4" aria-hidden="true" />
       </button>
-      <button type="button" className={`${bouton} text-[#a3302a] hover:bg-red-50 hover:text-[#8a2621]`} onClick={() => setConfirmation(true)}
+      <button type="button" className={`${bouton} border-[#f0c7c4]! text-[#b23b31] hover:bg-red-50 hover:text-[#8a2621]`} onClick={() => setConfirmation(true)}
         aria-label={t("remove", { name: nom })} title={t("remove", { name: nom })} data-supprimer>
         <X className="size-4" aria-hidden="true" />
       </button>

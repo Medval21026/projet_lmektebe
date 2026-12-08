@@ -40,7 +40,7 @@ export function RepartitionVentes({ commission, bibliotheque }: Props) {
         ) : (
           <div className="flex flex-wrap items-center gap-5">
             <svg viewBox="0 0 140 140" className="size-36 shrink-0 -rotate-90" role="img" aria-label={t("splitAria", { commission: montant(commission), library: montant(bibliotheque) })}>
-              <circle cx="70" cy="70" r={RAYON} fill="none" stroke="#eef1f5" strokeWidth={EPAISSEUR} />
+              <circle cx="70" cy="70" r={RAYON} fill="none" stroke="#eef2ee" strokeWidth={EPAISSEUR} />
               {parts.map((p) => {
                 const longueur = (p.valeur / total) * CIRC;
                 const trait = Math.max(longueur - ecart, 0);
@@ -54,12 +54,12 @@ export function RepartitionVentes({ commission, bibliotheque }: Props) {
                 debut += longueur;
                 return el;
               })}
-              <text x="70" y="66" textAnchor="middle" className="fill-[#5b6675] text-[9px]" transform="rotate(90 70 70)">{t("total")}</text>
-              <text x="70" y="82" textAnchor="middle" className="fill-[#1b2430] text-[13px] font-bold" transform="rotate(90 70 70)">{montant(total)}</text>
+              <text x="70" y="66" textAnchor="middle" className="fill-[#5e6e64] text-[9px]" transform="rotate(90 70 70)">{t("total")}</text>
+              <text x="70" y="82" textAnchor="middle" className="fill-[#12241a] text-[13px] font-bold" transform="rotate(90 70 70)">{montant(total)}</text>
             </svg>
             <ul className="m-0 min-w-0 flex-1 list-none space-y-2 p-0 text-sm">
               {parts.map((p) => (
-                <li key={p.cle} className={`flex items-center gap-2 rounded-md px-2 py-1 ${actif === p.cle ? "bg-[#f4f6f9]" : ""}`}
+                <li key={p.cle} className={`flex items-center gap-2 rounded-md px-2 py-1 ${actif === p.cle ? "bg-[#f2f5f2]" : ""}`}
                   onMouseEnter={() => setActif(p.cle)} onMouseLeave={() => setActif(null)} data-legende={p.cle}>
                   <span className="size-3 shrink-0 rounded-sm" style={{ background: COULEURS[p.cle] }} aria-hidden="true" />
                   <span className="min-w-0 flex-1 text-page-fg">{p.libelle}</span>

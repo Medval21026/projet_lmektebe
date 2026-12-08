@@ -1,10 +1,10 @@
 import {
   ArrowLeftRight,
-  BookCopy,
+  BookOpen,
+  ChartColumn,
   ClipboardList,
-  FileChartColumn,
   FileText,
-  LayoutDashboard,
+  LayoutGrid,
   Library,
   Store,
   Warehouse,
@@ -22,24 +22,33 @@ export type NavigationItem = {
   children?: NavigationItem[];
 };
 
-/** Rubriques de l'application. « Ma librairie » a quatre sous-rubriques : livres, achats pour clients, historique des paiements, rapports. */
-export const navigation: NavigationItem[] = [
-  { key: "dashboard", href: "/", icon: LayoutDashboard },
-  { key: "warehouse", href: "/entrepot", icon: Warehouse },
+/** Groupes du menu latéral (titres « Principal » / « Librairie »), comme le design de référence. */
+export type GroupeNavigation = { key: "main" | "library"; items: NavigationItem[] };
+
+export const groupesNavigation: GroupeNavigation[] = [
   {
-    key: "bookstore",
-    href: "/librairie",
-    icon: Store,
-    children: [
-      { key: "myBooks", href: "/librairie/livres", icon: BookCopy },
-      { key: "clientOrders", href: "/librairie/demandes-clients", icon: ClipboardList },
-      { key: "payments", href: "/librairie/paiements", icon: FileText },
-      { key: "reports", href: "/librairie/rapports", icon: FileChartColumn },
+    key: "main",
+    items: [
+      { key: "dashboard", href: "/", icon: LayoutGrid },
+      { key: "warehouse", href: "/entrepot", icon: Warehouse },
+      { key: "bookstore", href: "/librairie", icon: Store },
     ],
   },
-  { key: "otherLibraries", href: "/bibliotheques-autres", icon: Library },
-  { key: "movements", href: "/mouvements", icon: ArrowLeftRight },
+  {
+    key: "library",
+    items: [
+      { key: "myBooks", href: "/librairie/livres", icon: BookOpen },
+      { key: "clientOrders", href: "/librairie/demandes-clients", icon: ClipboardList },
+      { key: "payments", href: "/librairie/paiements", icon: FileText },
+      { key: "reports", href: "/librairie/rapports", icon: ChartColumn },
+      { key: "otherLibraries", href: "/bibliotheques-autres", icon: Library },
+      { key: "movements", href: "/mouvements", icon: ArrowLeftRight },
+    ],
+  },
 ];
+
+/** Toutes les rubriques, à plat. */
+export const navigation: NavigationItem[] = groupesNavigation.flatMap((g) => g.items);
 
 /** L'URL est dans la rubrique (elle-même ou une de ses pages). */
 export function isActive(pathname: string, href: string): boolean {
@@ -47,20 +56,14 @@ export function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/**
- * Rubrique « courante » au sens strict : une rubrique parente n'est courante
- * que si aucune de ses sous-rubriques ne l'est (ex. /librairie/livres/3 -> Mes livres).
- */
-export function isCurrent(pathname: string, item: NavigationItem): boolean {
-  return isActive(pathname, item.href) && !item.children?.some((enfant) => isActive(pathname, enfant.href));
+/** Rubrique courante : la plus précise correspondant à l'URL (ex. /librairie/livres -> Livres, pas Ma librairie). */
+export function getCurrentItem(pathname: string): NavigationItem | undefined {
+  return navigation
+    .filter((item) => isActive(pathname, item.href))
+    .sort((a, b) => b.href.length - a.href.length)[0];
 }
 
-/** Rubrique la plus précise correspondant à l'URL (sous-rubrique d'abord). */
-export function getCurrentItem(pathname: string): NavigationItem | undefined {
-  for (const item of navigation) {
-    const enfant = item.children?.find((c) => isActive(pathname, c.href));
-    if (enfant) return enfant;
-    if (isActive(pathname, item.href)) return item;
-  }
-  return undefined;
+/** La rubrique est la rubrique courante. */
+export function isCurrent(pathname: string, item: NavigationItem): boolean {
+  return getCurrentItem(pathname)?.href === item.href;
 }

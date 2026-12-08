@@ -16,11 +16,16 @@
     "myBooks": "Livres",
     "clientOrders": "Achats pour clients",
     "payments": "Historique des paiements",
-    "reports": "Rapports"
+    "reports": "Rapports",
+    "groups": {
+      "main": "Principal",
+      "library": "Librairie"
+    }
   },
   "header": {
     "openMenu": "Ouvrir le menu",
-    "closeMenu": "Fermer le menu"
+    "closeMenu": "Fermer le menu",
+    "breadcrumb": "Fil d'Ariane"
   },
   "language": {
     "label": "Langue de l'interface"
@@ -45,7 +50,8 @@
       "petit": "Petit",
       "moyen": "Moyen",
       "grand": "Grand"
-    }
+    },
+    "comingSoonDetail": "Cette rubrique sera bientôt disponible."
   },
   "notFound": {
     "title": "Page introuvable",
@@ -68,7 +74,23 @@
       "soldHintSince": "depuis le début"
     },
     "dashboard": {
-      "openBooks": "Voir les livres"
+      "openBooks": "Voir les livres",
+      "salesReport": "Rapport des ventes",
+      "salesCount": "Ventes",
+      "averageSale": "Vente moyenne",
+      "booksTitles": "titres dans ma librairie",
+      "outOfStockPill": "{count, plural, one {{n} livre en rupture} other {{n} livres en rupture}}",
+      "noOutOfStock": "aucun livre en rupture",
+      "atSalePrice": "calculée au prix de vente",
+      "stockStatus": "État du stock",
+      "stockStatusAria": "{available} livres disponibles, {out} en rupture",
+      "available": "Livres disponibles",
+      "outOfStock": "Livres en rupture",
+      "viewOutOfStock": "Voir les livres en rupture",
+      "quickActions": "Actions rapides",
+      "actionAddBook": "Ajouter un livre",
+      "actionClientOrders": "Achats pour clients",
+      "actionPayments": "Historique des paiements"
     },
     "books": {
       "title": "Livres",
@@ -215,7 +237,10 @@
       "amount": "montant",
       "tooltip": "{n} exemplaires, {amount}",
       "showLess": "Afficher moins",
-      "showMoreLabel": "{n, plural, one {Afficher le livre suivant} other {Afficher les {n} autres livres}}"
+      "showMoreLabel": "{n, plural, one {Afficher le livre suivant} other {Afficher les {n} autres livres}}",
+      "subtitleTotal": "Exemplaires vendus depuis le début, et part de chaque livre sur {n}.",
+      "showAll": "Voir tout ({n})",
+      "othersSummary": "{n, plural, one {{formatted} autre livre, {copies} exemplaires vendus} other {{formatted} autres livres, {copies} exemplaires vendus}}"
     }
   },
   "clientOrders": {
@@ -401,6 +426,12 @@
       "nothingToRelease": "Rien à libérer : aucune vente au client, ou plus aucun exemplaire réservé.",
       "cannotDelete": "Suppression impossible : la demande n’est ni annulée ni terminée, ou des exemplaires sont encore réservés (libérez le reste d’abord).",
       "alreadyInCommerce": "Ce livre existe déjà dans « Les livres de commerce »."
+    },
+    "stats": {
+      "total": "Total des demandes",
+      "pending": "En attente",
+      "completed": "Terminées",
+      "completionRate": "Taux d'achèvement"
     }
   },
   "groupSale": {
@@ -489,7 +520,11 @@
     "removeErrors": {
       "notFound": "Ce document a déjà été supprimé.",
       "generic": "La suppression a échoué. Réessayez."
-    }
+    },
+    "count": "{n, plural, =0 {Aucun document} one {{formatted} document} other {{formatted} documents}}",
+    "colDocument": "Document",
+    "colDate": "Date",
+    "colActions": "Actions"
   },
   "reports": {
     "newReport": "Nouveau rapport",
@@ -557,7 +592,15 @@
     "removeErrors": {
       "notFound": "Ce rapport a déjà été supprimé.",
       "generic": "La suppression a échoué. Réessayez."
-    }
+    },
+    "summaryTitle": "Résumé du rapport",
+    "reportsCount": "{n, plural, one {{formatted} rapport} other {{formatted} rapports}}",
+    "colReport": "Rapport",
+    "colSales": "Ventes",
+    "colBooks": "Livres vendus",
+    "colCreated": "Date de création",
+    "colActions": "Actions",
+    "booksUnit": "{n, plural, one {livre} other {livres}}"
   },
   "multiAdd": {
     "button": "Ajouter plusieurs livres",
@@ -648,7 +691,11 @@
       "remaining": "Quantité restante",
       "revenue": "Chiffre d'affaires",
       "commission": "Commission DAR AL-TAYSIR",
-      "library": "Montant revenant à la bibliothèque"
+      "library": "Montant revenant à la bibliothèque",
+      "partners": "Bibliothèques partenaires",
+      "totalBooks": "Total des livres déposés",
+      "averageCommission": "Commission moyenne",
+      "highestCommission": "Commission la plus haute"
     },
     "charts": {
       "splitTitle": "Répartition des ventes",
@@ -693,6 +740,54 @@
         "stockInsufficient": "Stock insuffisant : {n} disponible(s).",
         "generic": "La vente n'a pas pu être enregistrée : rien n'a été vendu. Réessayez."
       }
+    },
+    "title": "Bibliothèques des autres",
+    "export": "Exporter",
+    "filters": {
+      "label": "Filtrer par commission",
+      "all": "Toutes",
+      "high": "Commission {value} et plus",
+      "low": "Moins de {value}",
+      "empty": "Aucune bibliothèque dans ce filtre."
+    },
+    "card": {
+      "books": "Livres déposés",
+      "booksUnit": "{n, plural, one {livre} other {livres}}",
+      "commission": "Commission",
+      "details": "Voir les détails",
+      "edit": "Modifier « {name} »",
+      "call": "Appeler « {name} »"
+    },
+    "csv": {
+      "file": "bibliotheques-partenaires",
+      "name": "Nom",
+      "phone": "Téléphone",
+      "commission": "Commission (%)",
+      "books": "Livres"
+    },
+    "detail": {
+      "call": "Appeler",
+      "stock": "Stock",
+      "finance": "Finances",
+      "sellRate": "Taux de vente de la quantité déposée",
+      "owed": "Dû à la bibliothèque",
+      "owedDetail": "{paid} déjà payés sur {total}",
+      "recordPayment": "Enregistrer un paiement à la bibliothèque",
+      "paymentTitle": "Paiement à la bibliothèque",
+      "paymentMessage": "Payer <b>{name}</b> : reste à payer {rest}.",
+      "paymentAmount": "Montant payé",
+      "paymentNote": "Le paiement est enregistré à la date d'aujourd'hui et déduit du montant dû.",
+      "paymentConfirm": "Enregistrer le paiement",
+      "cancel": "Annuler",
+      "paymentErrors": {
+        "amountInvalid": "Saisissez un montant supérieur à 0.",
+        "amountTooHigh": "Le montant dépasse le reste à payer ({rest}).",
+        "notFound": "Cette bibliothèque n'existe plus.",
+        "generic": "Le paiement n'a pas pu être enregistré. Réessayez."
+      }
     }
+  },
+  "dashboard": {
+    "sections": "Rubriques"
   }
 }

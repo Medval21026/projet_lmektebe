@@ -38,6 +38,8 @@ export type StatistiquesBibliotheque = {
   chiffreAffaires: number;
   commission: number;
   montantBibliotheque: number;
+  /** Total déjà réglé à la bibliothèque (paiements enregistrés) */
+  totalRegle: number;
   plusVendus: LivreVenduBibliotheque[];
 };
 
@@ -58,6 +60,10 @@ export type EtatBibliotheque =
   | { statut: "erreur"; erreur?: CleErreurBibliotheque; champs?: Partial<Record<ChampBibliotheque, CleErreurBibliotheque>>; jeton: number };
 
 export const ETAT_BIBLIOTHEQUE_INITIAL: EtatBibliotheque = { statut: "inactif" };
+
+/** Paiement (règlement) à une bibliothèque */
+export type CleErreurReglement = "amountInvalid" | "amountTooHigh" | "notFound" | "generic";
+export type ResultatReglement = { statut: "succes"; montant: number } | { statut: "erreur"; erreur: CleErreurReglement; reste?: number };
 
 /** Vente par groupe dans UNE bibliothèque : plusieurs livres en une seule vente. */
 export type LigneVenteGroupeAutres = { livreId: number; quantite: string; prix: string };

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useLocale } from "next-intl";
 import { Header } from "./header";
 import { Sidebar } from "./sidebar";
+import { FilArianeProvider } from "./fil-ariane";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -26,6 +27,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [sidebarOpen]);
 
   return (
+    <FilArianeProvider>
     <div className="min-h-dvh">
       {/* key : remontage au changement de langue, pour que le panneau ne traverse
           pas l'écran en passant de gauche (LTR) à droite (RTL). */}
@@ -41,12 +43,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         ].join(" ")}
       />
 
-      <div className="flex min-h-dvh flex-col lg:ps-64">
+      <div className="flex min-h-dvh flex-col lg:ps-72">
         <Header sidebarOpen={sidebarOpen} onOpenSidebar={() => setSidebarOpen(true)} />
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <div className="mx-auto w-full max-w-6xl">{children}</div>
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
+          <div className="mx-auto w-full max-w-7xl">{children}</div>
         </main>
       </div>
     </div>
+    </FilArianeProvider>
   );
 }

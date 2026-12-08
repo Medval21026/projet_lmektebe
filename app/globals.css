@@ -4,38 +4,45 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   Variables de couleur centralisées
-   Palette : sidebar bleu nuit, header blanc, accent vert.
-   Couleurs du logo de Dar Al-Tayseer (relevées sur le logo) : vert profond
-   #008038 et doré #c8a858, à côté du vert existant de l'application.
+   Identité visuelle DAR AL-TAYSIR (variables centralisées)
+   Sidebar vert très sombre, fond de page gris-vert clair, cartes blanches,
+   vert profond pour les actions, or pour la rubrique active et la marque.
+   Couleurs du logo : vert #008038 et doré #c8a858.
    ------------------------------------------------------------------ */
 :root {
   /* Sidebar */
-  --sidebar-bg: #161e2c;
-  --sidebar-border: rgb(255 255 255 / 0.06);
+  --sidebar-bg: #0f2a20;
+  --sidebar-border: rgb(255 255 255 / 0.07);
   --sidebar-fg: #ffffff;
-  --sidebar-muted: #aab4c5; /* rubriques inactives (texte + icônes) */
-  --sidebar-subtle: #8792a5; /* textes secondaires, contraste >= 4,5:1 */
-  --sidebar-hover-bg: rgb(255 255 255 / 0.05);
-  --sidebar-active-bg: #183032;
-  --accent: #45a468; /* barre de la rubrique active */
+  --sidebar-muted: #b9c8bf; /* rubriques inactives (texte + icônes) */
+  --sidebar-subtle: #8fa699; /* titres de groupes, textes secondaires */
+  --sidebar-hover-bg: rgb(255 255 255 / 0.06);
+  --sidebar-active-bg: #1c4532;
+  --accent: #d4a72c; /* or : rubrique active, focus */
   --brand-logo: #008038; /* vert profond du logo */
   --brand-gold: #c8a858; /* doré du nom « دار التيسير » sur le logo */
 
   /* Header */
   --header-bg: #ffffff;
-  --header-border: #e4e9f0;
-  --header-fg: #1a2230;
-  --header-muted: #4d596e;
-  --header-hover-bg: #f4f6f9;
+  --header-border: #e4e9e4;
+  --header-fg: #12241a;
+  --header-muted: #5e6e64;
+  --header-hover-bg: #f2f5f2;
 
   /* Contenu */
-  --page-bg: #f4f6f9;
-  --page-fg: #1a2230;
-  --page-muted: #4d596e;
-  --page-subtle: #6b7689;
+  --page-bg: #f3f5f2;
+  --page-fg: #12241a;
+  --page-muted: #5e6e64;
+  --page-subtle: #77867c;
   --card-bg: #ffffff;
-  --card-border: #e4e9f0;
+  --card-border: #e4e9e4;
+
+  /* Actions */
+  --primary: #1b5e3b;
+  --primary-hover: #164d31;
+  --primary-soft: #e8f1eb; /* boutons secondaires verts (« Voir les détails ») */
+  --primary-soft-fg: #17533a;
+  --field-bg: #f4f6f3; /* champs de recherche */
 }
 
 @theme inline {
@@ -62,10 +69,15 @@
   --color-page-subtle: var(--page-subtle);
   --color-card: var(--card-bg);
   --color-card-border: var(--card-border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-fg: var(--primary-soft-fg);
+  --color-field: var(--field-bg);
 }
 
 @theme {
-  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Arabic", sans-serif;
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Arabic", sans-serif;
 
   /* Couleur de marque : vert profond, sobre */
   --color-brand-50: #ecf7f2;
@@ -82,4 +94,12 @@ html {
 body {
   background-color: var(--page-bg);
   color: var(--page-fg);
+}
+
+/* Listes défilantes horizontales (filtres) : défilement sans barre visible */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }

@@ -1,29 +1,36 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Menu } from "lucide-react";
+import { ChevronRight, Menu } from "lucide-react";
 import { BRAND_NAME, BRAND_NAME_AR } from "@/i18n/brand";
 import { LanguageSwitcher } from "./language-switcher";
 import { getCurrentItem } from "./navigation";
+import { useFilAriane } from "./fil-ariane";
 
 type HeaderProps = {
   sidebarOpen: boolean;
   onOpenSidebar: () => void;
 };
 
+/**
+ * En-tête blanc : fil d'Ariane « Dar Al-Tayseer › rubrique », langue au bout.
+ * Le titre de la page est dans le contenu (composant PageHeader).
+ */
 export function Header({ sidebarOpen, onOpenSidebar }: HeaderProps) {
   const pathname = usePathname();
   const t = useTranslations();
   const current = getCurrentItem(pathname);
   const marque = useLocale() === "ar" ? BRAND_NAME_AR : BRAND_NAME;
+  const dernier = useFilAriane();
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-header-border bg-header px-4 text-header-fg sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-header-border bg-header px-4 text-header-fg sm:px-6 lg:h-[4.5rem] lg:px-10">
       <button
         type="button"
         onClick={onOpenSidebar}
-        className="-ms-2 rounded-md p-2 text-header-muted transition-colors hover:bg-header-hover hover:text-header-fg lg:hidden"
+        className="-ms-2 rounded-lg p-2 text-header-muted transition-colors hover:bg-header-hover hover:text-header-fg lg:hidden"
         aria-label={t("header.openMenu")}
         aria-controls="sidebar"
         aria-expanded={sidebarOpen}
@@ -31,14 +38,31 @@ export function Header({ sidebarOpen, onOpenSidebar }: HeaderProps) {
         <Menu className="size-5" aria-hidden="true" />
       </button>
 
-      <div className="flex min-w-0 flex-1 items-center gap-2 text-sm">
-        <span className="hidden font-semibold text-header-muted sm:inline" data-marque-entete>{marque}</span>
-        <span className="hidden text-header-muted sm:inline" aria-hidden="true">/</span>
-        <h1 className="truncate text-lg font-bold">{current ? t(`nav.${current.key}`) : marque}</h1>
-      </div>
+      <nav aria-label={t("header.breadcrumb")} className="min-w-0 flex-1">
+        <ol className="m-0 flex min-w-0 list-none items-center gap-2 p-0 text-sm">
+          <li className="hidden shrink-0 sm:block">
+            <Link href="/" className="text-header-muted no-underline hover:text-header-fg" data-marque-entete>{marque}</Link>
+          </li>
+          {current && (
+            <>
+              <li className="hidden sm:block" aria-hidden="true"><ChevronRight className="size-4 text-header-muted rtl:rotate-180" /></li>
+              {dernier ? (
+                <>
+                  <li className="hidden shrink-0 sm:block">
+                    <Link href={current.href} className="text-header-muted no-underline hover:text-header-fg" data-rubrique-entete>{t(`nav.${current.key}`)}</Link>
+                  </li>
+                  <li className="hidden sm:block" aria-hidden="true"><ChevronRight className="size-4 text-header-muted rtl:rotate-180" /></li>
+                  <li className="min-w-0 truncate text-base font-bold" aria-current="page" data-fil-dernier><bdi>{dernier}</bdi></li>
+                </>
+              ) : (
+                <li className="min-w-0 truncate text-base font-bold" aria-current="page" data-rubrique-entete>{t(`nav.${current.key}`)}</li>
+              )}
+            </>
+          )}
+        </ol>
+      </nav>
 
       <LanguageSwitcher />
-      {/* Zone profil : à ajouter lorsque l'authentification Supabase sera branchée. */}
     </header>
   );
 }

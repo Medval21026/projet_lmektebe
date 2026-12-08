@@ -62,14 +62,14 @@ export function LivresBibliotheque({ bibliothequeId, commission, livres, tousLes
 
   return (
     <section className="space-y-4" aria-labelledby="livres-bibliotheque-titre">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-card-border pb-2">
-        <h2 id="livres-bibliotheque-titre" className="m-0 text-base font-semibold text-page-fg">{ta("booksTitle", { n: tousLesLivres.length, formatted: nombre(tousLesLivres.length) })}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="livres-bibliotheque-titre" className="m-0 text-xl font-bold text-page-fg">{ta("booksTitle", { n: tousLesLivres.length, formatted: nombre(tousLesLivres.length) })}</h2>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className="btn btn-primary btn-sm inline-flex items-center gap-1.5" onClick={() => setVenteGroupe(Date.now())}
+          <button type="button" className="btn btn-primary inline-flex h-10 items-center gap-2" onClick={() => setVenteGroupe(Date.now())}
             disabled={tousLesLivres.length === 0} data-ouvrir-vente-groupe-autres>
             <ShoppingBag className="size-4" aria-hidden="true" />{ta("groupSale.button")}
           </button>
-          <button type="button" className="btn btn-primary btn-sm inline-flex items-center gap-1.5" onClick={() => ouvrir({ mode: "ajout" })} data-ajouter-livre-bibliotheque>
+          <button type="button" className="btn btn-outline-secondary inline-flex h-10 items-center gap-2" onClick={() => ouvrir({ mode: "ajout" })} data-ajouter-livre-bibliotheque>
             <Plus className="size-4" aria-hidden="true" />{ta("addBook")}
           </button>
         </div>
@@ -145,9 +145,9 @@ export function LivresBibliotheque({ bibliothequeId, commission, livres, tousLes
       <div className="pointer-events-none fixed bottom-4 end-4 z-[1100] w-[min(24rem,calc(100vw-2rem))]" aria-live="polite">
         {message && (
           <Toast key={message.id} show onClose={() => setMessage(null)} delay={5000} autohide
-            className="pointer-events-auto w-full overflow-hidden border-[#bfe3cc] bg-[#f1faf4] shadow-lg" data-notification>
+            className="pointer-events-auto w-full overflow-hidden border-[#cfe3d6] bg-[#eef6f1] shadow-lg" data-notification>
             <div className="flex items-start gap-3 p-3">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#22804f] text-white"><Check className="size-4" aria-hidden="true" /></span>
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#1b5e3b] text-white"><Check className="size-4" aria-hidden="true" /></span>
               <div className="min-w-0 flex-1 pt-0.5">
                 <p className="m-0 text-sm font-semibold text-page-fg">{message.titre}</p>
                 {message.detail && <p className="m-0 mt-0.5 text-xs text-page-muted">{message.detail}</p>}

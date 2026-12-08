@@ -3,7 +3,9 @@
 import { useState, useTransition, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import Toast from "react-bootstrap/Toast";
-import { Ban, BookPlus, Check, ClipboardList, Eye, PackageOpen, Pencil, Plus, ShoppingBag, ShoppingCart, X } from "lucide-react";
+import { Ban, BookPlus, CalendarDays, Check, ClipboardList, Eye, PackageOpen, Pencil, Phone, Plus, ShoppingBag, ShoppingCart, X } from "lucide-react";
+import { PageHeader } from "@/components/ui/page-header";
+import { EtatVide } from "@/components/ui/etat-vide";
 import Spinner from "react-bootstrap/Spinner";
 import {
   acheterDemandeClient, ajouterAuxLivresCommerce, annulerDemandeClient, creerDemandeClient, libererResteDemandeClient, modifierDemandeClient, supprimerDemandeClient, vendreDemandeClient,
@@ -17,6 +19,16 @@ import { DetailsDemandeModal } from "./details-demande-modal";
 import { LibererResteModal } from "./liberer-reste-modal";
 import { SupprimerDemandeModal } from "./supprimer-demande-modal";
 import { StatutDemandeBadge, useFormats } from "./statut-demande";
+import type { StatutDemande } from "@/lib/livres/demandes-types";
+
+/** Pastille d'initiale de chaque demande, teintée selon son état */
+const TEINTE_AVATAR: Record<StatutDemande, string> = {
+  en_attente: "bg-[#fbf1dc] text-[#8a5a00]",
+  achete: "bg-[#e7eef9] text-[#2b5fb4]",
+  partiellement_livre: "bg-[#fdf0e1] text-[#9a5300]",
+  termine: "bg-[#e8f1eb] text-[#1b5e3b]",
+  annule: "bg-[#fbe9e7] text-[#b23b31]",
+};
 
 /** Message stocké par clé : traduit à l'affichage (suit un changement de langue). */
 type CleToast = "created" | "bought" | "boughtExtraAdded" | "boughtExtraKept" | "sold" | "soldDetail" | "cancelled" | "cancelledFreed" | "released" | "releasedDetail" | "updated" | "deleted" | "addedToCommerce" | "addedToCommerceDetail";
@@ -27,7 +39,10 @@ type Ouverte =
   | { type: "modification" | "achat" | "vente" | "annulation" | "liberation" | "suppression" | "details"; demande: DemandeClient };
 
 type DemandesManagerProps = {
-  entete: ReactNode;
+  titre: string;
+  description: string;
+  /** Tuiles de statistiques sous l'en-tête */
+  statistiques?: ReactNode;
   /** Filtres (états, recherche) entre l'en-tête et la liste */
   children?: ReactNode;
   demandes: DemandeClient[];
@@ -35,7 +50,7 @@ type DemandesManagerProps = {
 };
 
 /** Achats pour clients : liste des demandes, actions selon l'état, modales et notifications. */
-export function DemandesManager({ entete, children, demandes, messageVide }: DemandesManagerProps) {
+export function DemandesManager({ titre, description, statistiques, children, demandes, messageVide }: DemandesManagerProps) {
   const t = useTranslations("clientOrders");
   const tc = useTranslations("common");
   const { nombre, montant, date } = useFormats();
@@ -57,23 +72,20 @@ export function DemandesManager({ entete, children, demandes, messageVide }: Dem
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">{entete}</div>
-        <button type="button" className="btn btn-primary inline-flex shrink-0 items-center gap-2 self-start" onClick={() => setOuverte({ type: "nouvelle" })} data-action="nouvelle-demande">
-          <Plus className="size-4" aria-hidden="true" />
-          {t("newRequest")}
-        </button>
-      </div>
+      <PageHeader titre={titre} description={description}
+        actions={
+          <button type="button" className="btn btn-primary inline-flex h-11 shrink-0 items-center gap-2 px-5" onClick={() => setOuverte({ type: "nouvelle" })} data-action="nouvelle-demande">
+            <Plus className="size-4" aria-hidden="true" />
+            {t("newRequest")}
+          </button>
+        } />
+
+      {statistiques}
 
       {children}
 
       {demandes.length === 0 ? (
-        <div className="card">
-          <div className="card-body flex flex-col items-center gap-2 py-14 text-center">
-            <ClipboardList className="size-10 text-page-subtle" aria-hidden="true" />
-            <p className="m-0 text-sm text-page-muted" data-demandes-vide>{messageVide}</p>
-          </div>
-        </div>
+        <EtatVide icone={ClipboardList} message={<span data-demandes-vide>{messageVide}</span>} />
       ) : (
         <ul className="m-0 list-none space-y-3 p-0" aria-label={t("listLabel")}>
           {demandes.map((d) => {
@@ -85,78 +97,82 @@ export function DemandesManager({ entete, children, demandes, messageVide }: Dem
             const peutAnnuler = d.statut === "en_attente" || d.statut === "achete";
             return (
               <li key={d.id} className="card" data-demande-id={d.id} data-statut={d.statut}>
-                <div className="card-body flex flex-col gap-3 p-4 lg:flex-row lg:items-center">
-                  {/* Livre, client, état */}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="m-0 min-w-0 text-base font-semibold text-page-fg"><bdi>{d.nomLivre}</bdi></h3>
-                      <StatutDemandeBadge statut={d.statut} />
+                <div className="card-body flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center">
+                  {/* Initiale, livre, état, téléphone et date */}
+                  <div className="flex min-w-0 flex-1 items-start gap-3.5">
+                    <span className={`flex size-12 shrink-0 items-center justify-center rounded-xl text-lg font-bold ${TEINTE_AVATAR[d.statut]}`} aria-hidden="true">
+                      {Array.from(d.nomLivre.trim())[0]?.toUpperCase() ?? "?"}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="m-0 min-w-0 text-lg font-bold text-page-fg"><bdi>{d.nomLivre}</bdi></h3>
+                        <StatutDemandeBadge statut={d.statut} />
+                      </div>
+                      <p className="m-0 mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-page-muted">
+                        {d.telephone
+                          ? <span className="inline-flex items-center gap-1.5"><Phone className="size-3.5" aria-hidden="true" /><span className="sr-only">{t("row.phone")} : </span><bdi dir="ltr" data-telephone>{d.telephone}</bdi></span>
+                          : <span>{t("row.noPhone")}</span>}
+                        <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-3.5" aria-hidden="true" />{t("row.requestedOn", { date: date(d.dateDemande) })}</span>
+                        {d.prixConvenu !== null && <span className="font-medium text-page-fg">{t("row.agreedPrice", { price: montant(d.prixConvenu) })}</span>}
+                      </p>
                     </div>
-                    <p className="m-0 mt-1 flex flex-wrap gap-x-2 text-xs text-page-muted">
-                      {d.telephone
-                        ? <span><span className="sr-only">{t("row.phone")} : </span><bdi dir="ltr" data-telephone>{d.telephone}</bdi></span>
-                        : <span>{t("row.noPhone")}</span>}
-                      <span aria-hidden="true">·</span>
-                      <span>{t("row.requestedOn", { date: date(d.dateDemande) })}</span>
-                      {d.prixConvenu !== null && <><span aria-hidden="true">·</span><span>{t("row.agreedPrice", { price: montant(d.prixConvenu) })}</span></>}
-                    </p>
                   </div>
 
                   {/* Livraison au client */}
-                  <div className="w-full shrink-0 lg:w-44">
-                    <p className="m-0 flex justify-between gap-2 text-xs text-page-muted">
+                  <div className="w-full shrink-0 lg:w-56">
+                    <p className="m-0 flex justify-between gap-2 text-sm text-page-muted">
                       <span data-livres={`${d.quantiteVendue}/${d.quantiteDemandee}`}>{t("row.delivered", { sold: nombre(d.quantiteVendue), requested: nombre(d.quantiteDemandee) })}</span>
                       {d.livre && d.statut !== "annule" && d.dateCloture === null && (d.statut !== "termine" || d.livre.stock > 0) && <span>{t("row.inStock", { n: nombre(d.livre.stock) })}</span>}
                     </p>
-                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#eef1f5]" aria-hidden="true">
-                      {progression > 0 && <div className="h-full rounded-e-[4px] bg-[#22804f]" style={{ width: `${progression * 100}%` }} />}
+                    <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[#e6ebe6]" aria-hidden="true">
+                      {progression > 0 && <div className="h-full rounded-full bg-[#1b5e3b]" style={{ width: `${progression * 100}%` }} />}
                     </div>
                   </div>
 
                   {/* Actions selon l'état */}
                   <div className="flex shrink-0 flex-wrap items-center gap-2">
                     {d.statut === "en_attente" && (
-                      <button type="button" className="btn btn-primary btn-sm inline-flex items-center gap-1.5" onClick={() => setOuverte({ type: "achat", demande: d })} data-action="acheter">
+                      <button type="button" className="btn btn-primary inline-flex h-10 items-center gap-1.5" onClick={() => setOuverte({ type: "achat", demande: d })} data-action="acheter">
                         <ShoppingBag className="size-4" aria-hidden="true" />{t("actions.buy")}
                       </button>
                     )}
                     {peutVendre && (
-                      <button type="button" className="btn btn-primary btn-sm inline-flex items-center gap-1.5" onClick={() => setOuverte({ type: "vente", demande: d })}
+                      <button type="button" className="btn btn-primary inline-flex h-10 items-center gap-1.5" onClick={() => setOuverte({ type: "vente", demande: d })}
                         disabled={(d.livre?.stock ?? 0) === 0} data-action="vendre-client">
                         <ShoppingCart className="size-4" aria-hidden="true" />{t("actions.sell")}
                       </button>
                     )}
                     {peutAjouterCommerce(d) && (
-                      <button type="button" className="btn btn-outline-primary btn-sm inline-flex items-center gap-1.5" onClick={() => ajouterCommerce(d)}
+                      <button type="button" className="btn btn-soft inline-flex h-10 items-center gap-1.5" onClick={() => ajouterCommerce(d)}
                         disabled={ajoutEnCours} aria-label={t("actions.addToCommerceLabel", { name: d.nomLivre })} data-action="ajouter-commerce">
                         {ajoutEnCours && ajout?.id === d.id ? <Spinner animation="border" size="sm" aria-hidden="true" /> : <BookPlus className="size-4" aria-hidden="true" />}
                         {t("actions.addToCommerce")}
                       </button>
                     )}
                     {peutLiberer && (
-                      <button type="button" className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5" onClick={() => setOuverte({ type: "liberation", demande: d })}
+                      <button type="button" className="btn btn-outline-secondary inline-flex h-10 items-center gap-1.5" onClick={() => setOuverte({ type: "liberation", demande: d })}
                         aria-label={t("actions.releaseLabel", { name: d.nomLivre })} data-action="liberer">
                         <PackageOpen className="size-4" aria-hidden="true" />{t("actions.release")}
                       </button>
                     )}
-                    <button type="button" className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5" onClick={() => setOuverte({ type: "details", demande: d })}
+                    <button type="button" className="btn btn-outline-secondary inline-flex h-10 items-center gap-1.5" onClick={() => setOuverte({ type: "details", demande: d })}
                       aria-label={t("actions.detailsLabel", { name: d.nomLivre })} data-action="details">
                       <Eye className="size-4" aria-hidden="true" />{t("actions.details")}
                     </button>
                     {peutModifier(d) && (
-                      <button type="button" className="btn btn-outline-secondary btn-sm inline-flex size-8 items-center justify-center p-0" onClick={() => setOuverte({ type: "modification", demande: d })}
+                      <button type="button" className="btn btn-outline-secondary inline-flex size-10 items-center justify-center p-0" onClick={() => setOuverte({ type: "modification", demande: d })}
                         aria-label={t("actions.editLabel", { name: d.nomLivre })} title={t("actions.editLabel", { name: d.nomLivre })} data-action="modifier">
                         <Pencil className="size-4" aria-hidden="true" />
                       </button>
                     )}
                     {peutSupprimer(d) && (
-                      <button type="button" className="btn btn-outline-danger btn-sm inline-flex size-8 items-center justify-center p-0" onClick={() => setOuverte({ type: "suppression", demande: d })}
+                      <button type="button" className="btn btn-outline-danger inline-flex size-10 items-center justify-center p-0" onClick={() => setOuverte({ type: "suppression", demande: d })}
                         aria-label={t("actions.deleteLabel", { name: d.nomLivre })} title={t("actions.deleteLabel", { name: d.nomLivre })} data-action="supprimer">
                         <X className="size-4" aria-hidden="true" />
                       </button>
                     )}
                     {peutAnnuler && (
-                      <button type="button" className="btn btn-outline-danger btn-sm inline-flex size-8 items-center justify-center p-0" onClick={() => setOuverte({ type: "annulation", demande: d })}
+                      <button type="button" className="btn btn-outline-danger inline-flex size-10 items-center justify-center p-0" onClick={() => setOuverte({ type: "annulation", demande: d })}
                         aria-label={t("actions.cancelLabel", { name: d.nomLivre })} title={t("actions.cancelLabel", { name: d.nomLivre })} data-action="annuler">
                         <Ban className="size-4" aria-hidden="true" />
                       </button>
@@ -236,9 +252,9 @@ export function DemandesManager({ entete, children, demandes, messageVide }: Dem
       <div className="pointer-events-none fixed bottom-4 end-4 z-[1080] w-[min(24rem,calc(100vw-2rem))]" aria-live="polite">
         {notification && (
           <Toast key={notification.id} show onClose={() => setNotification(null)} delay={5000} autohide
-            className="pointer-events-auto w-full overflow-hidden border-[#bfe3cc] bg-[#f1faf4] shadow-lg">
+            className="pointer-events-auto w-full overflow-hidden border-[#cfe3d6] bg-[#eef6f1] shadow-lg">
             <div className="flex items-start gap-3 p-3">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#22804f] text-white">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#1b5e3b] text-white">
                 <Check className="size-4" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1 pt-0.5">

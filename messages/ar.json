@@ -16,11 +16,16 @@
     "myBooks": "الكتب",
     "clientOrders": "الشراء حسب طلب الزبون",
     "payments": "سجل المدفوعات",
-    "reports": "التقارير"
+    "reports": "التقارير",
+    "groups": {
+      "main": "الرئيسية",
+      "library": "المكتبة"
+    }
   },
   "header": {
     "openMenu": "فتح القائمة",
-    "closeMenu": "إغلاق القائمة"
+    "closeMenu": "إغلاق القائمة",
+    "breadcrumb": "مسار التنقل"
   },
   "language": {
     "label": "لغة الواجهة"
@@ -45,7 +50,8 @@
       "petit": "صغير",
       "moyen": "متوسط",
       "grand": "كبير"
-    }
+    },
+    "comingSoonDetail": "سيتوفر هذا القسم قريبًا."
   },
   "notFound": {
     "title": "الصفحة غير موجودة",
@@ -68,7 +74,23 @@
       "soldHintSince": "منذ البداية"
     },
     "dashboard": {
-      "openBooks": "عرض الكتب"
+      "openBooks": "عرض الكتب",
+      "salesReport": "تقرير المبيعات",
+      "salesCount": "عمليات البيع",
+      "averageSale": "متوسط العملية",
+      "booksTitles": "عنوانًا في المكتبة",
+      "outOfStockPill": "{count, plural, one {كتاب واحد نافد} two {كتابان نافدان} few {{n} كتب نافدة} many {{n} كتابًا نافدًا} other {{n} كتاب نافد}}",
+      "noOutOfStock": "لا توجد كتب نافدة",
+      "atSalePrice": "محسوبة بسعر البيع",
+      "stockStatus": "حالة المخزون",
+      "stockStatusAria": "{available} كتب متوفرة، {out} نافدة",
+      "available": "كتب متوفرة",
+      "outOfStock": "كتب نافدة",
+      "viewOutOfStock": "عرض الكتب النافدة",
+      "quickActions": "إجراءات سريعة",
+      "actionAddBook": "إضافة كتاب",
+      "actionClientOrders": "طلبات الزبائن",
+      "actionPayments": "سجل المدفوعات"
     },
     "books": {
       "title": "الكتب",
@@ -215,7 +237,10 @@
       "amount": "المبلغ",
       "tooltip": "{n} نسخ، {amount}",
       "showLess": "عرض أقل",
-      "showMoreLabel": "{n, plural, one {عرض الكتاب التالي} two {عرض الكتابين الآخرين} few {عرض الكتب الـ{n} الأخرى} many {عرض الكتب الـ{n} الأخرى} other {عرض الكتب الـ{n} الأخرى}}"
+      "showMoreLabel": "{n, plural, one {عرض الكتاب التالي} two {عرض الكتابين الآخرين} few {عرض الكتب الـ{n} الأخرى} many {عرض الكتب الـ{n} الأخرى} other {عرض الكتب الـ{n} الأخرى}}",
+      "subtitleTotal": "النسخ المباعة منذ البداية، وحصة كل كتاب من {n} نسخة.",
+      "showAll": "عرض الكل ({n})",
+      "othersSummary": "{n, plural, one {كتاب آخر بيع منه {copies} نسخ} two {كتابان آخران بيع منهما {copies} نسخ} few {{formatted} كتب أخرى بيع منها {copies} نسخ} many {{formatted} كتابًا آخر بيع منها {copies} نسخة} other {{formatted} كتاب آخر بيع منها {copies} نسخة}}"
     }
   },
   "clientOrders": {
@@ -401,6 +426,12 @@
       "nothingToRelease": "لا شيء للتحويل: لا توجد مبيعات للزبون أو لم تعد هناك نسخ محجوزة.",
       "cannotDelete": "لا يمكن الحذف: الطلب ليس ملغى ولا مكتملًا، أو ما زالت هناك نسخ محجوزة (حوّل الباقي أولًا).",
       "alreadyInCommerce": "هذا الكتاب موجود مسبقًا في «الكتب المشتراة»."
+    },
+    "stats": {
+      "total": "إجمالي الطلبات",
+      "pending": "قيد الانتظار",
+      "completed": "مكتملة",
+      "completionRate": "نسبة الإنجاز"
     }
   },
   "groupSale": {
@@ -489,7 +520,11 @@
     "removeErrors": {
       "notFound": "هذا المستند محذوف بالفعل.",
       "generic": "تعذّر الحذف. حاول مرة أخرى."
-    }
+    },
+    "count": "{n, plural, =0 {لا توجد مستندات} one {مستند واحد} two {مستندان} few {{formatted} مستندات} many {{formatted} مستندًا} other {{formatted} مستند}}",
+    "colDocument": "المستند",
+    "colDate": "التاريخ",
+    "colActions": "إجراءات"
   },
   "reports": {
     "newReport": "تقرير جديد",
@@ -557,7 +592,15 @@
     "removeErrors": {
       "notFound": "تم حذف هذا التقرير مسبقًا.",
       "generic": "تعذّر الحذف. حاول مرة أخرى."
-    }
+    },
+    "summaryTitle": "ملخص التقرير",
+    "reportsCount": "{n, plural, one {تقرير واحد} two {تقريران} few {{formatted} تقارير} many {{formatted} تقريرًا} other {{formatted} تقرير}}",
+    "colReport": "التقرير",
+    "colSales": "المبيعات",
+    "colBooks": "الكتب المباعة",
+    "colCreated": "تاريخ الإنشاء",
+    "colActions": "إجراءات",
+    "booksUnit": "{n, plural, one {كتاب} two {كتابان} few {كتب} many {كتابًا} other {كتاب}}"
   },
   "multiAdd": {
     "button": "إضافة عدة كتب",
@@ -648,7 +691,11 @@
       "remaining": "الكمية المتبقية",
       "revenue": "قيمة المبيعات",
       "commission": "عمولة دار التيسير",
-      "library": "المبلغ المستحق للمكتبة"
+      "library": "المبلغ المستحق للمكتبة",
+      "partners": "المكتبات الشريكة",
+      "totalBooks": "إجمالي الكتب المودعة",
+      "averageCommission": "متوسط العمولة",
+      "highestCommission": "أعلى عمولة"
     },
     "charts": {
       "splitTitle": "توزيع المبيعات",
@@ -693,6 +740,54 @@
         "stockInsufficient": "المخزون غير كافٍ: المتوفر {n}.",
         "generic": "تعذّر تسجيل البيع: لم يُبع أي شيء. حاول مرة أخرى."
       }
+    },
+    "title": "مكتبات الغير",
+    "export": "تصدير",
+    "filters": {
+      "label": "التصفية حسب العمولة",
+      "all": "الكل",
+      "high": "عمولة {value} فأكثر",
+      "low": "أقل من {value}",
+      "empty": "لا توجد مكتبات تطابق هذا الاختيار."
+    },
+    "card": {
+      "books": "الكتب المودعة",
+      "booksUnit": "{n, plural, one {كتاب} two {كتابان} few {كتب} many {كتابًا} other {كتاب}}",
+      "commission": "العمولة",
+      "details": "عرض التفاصيل",
+      "edit": "تعديل «{name}»",
+      "call": "الاتصال بـ «{name}»"
+    },
+    "csv": {
+      "file": "المكتبات-الشريكة",
+      "name": "الاسم",
+      "phone": "الهاتف",
+      "commission": "العمولة (%)",
+      "books": "الكتب"
+    },
+    "detail": {
+      "call": "اتصال",
+      "stock": "المخزون",
+      "finance": "المالية",
+      "sellRate": "نسبة البيع من الكمية المودعة",
+      "owed": "المستحق للمكتبة",
+      "owedDetail": "دُفع {paid} من {total}",
+      "recordPayment": "تسجيل دفعة للمكتبة",
+      "paymentTitle": "دفعة للمكتبة",
+      "paymentMessage": "الدفع لـ <b>{name}</b>: المتبقي {rest}.",
+      "paymentAmount": "المبلغ المدفوع",
+      "paymentNote": "تُسجَّل الدفعة بتاريخ اليوم وتُخصم من المبلغ المستحق.",
+      "paymentConfirm": "تسجيل الدفعة",
+      "cancel": "إلغاء",
+      "paymentErrors": {
+        "amountInvalid": "أدخل مبلغًا أكبر من 0.",
+        "amountTooHigh": "المبلغ يتجاوز المتبقي ({rest}).",
+        "notFound": "هذه المكتبة لم تعد موجودة.",
+        "generic": "تعذّر تسجيل الدفعة. حاول مرة أخرى."
+      }
     }
+  },
+  "dashboard": {
+    "sections": "الأقسام"
   }
 }

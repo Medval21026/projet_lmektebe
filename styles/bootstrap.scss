@@ -10,22 +10,36 @@
 // =====================================================================
 
 // Palette alignée sur les variables de app/globals.css
-$primary: #22804f;
-$success: #22804f;
+$primary: #1b5e3b;
+$success: #1b5e3b;
 $danger: #c2413a;
-$body-color: #1a2230;
-$border-color: #e4e9f0;
-$border-radius: 0.625rem;
-$border-radius-lg: 0.875rem;
-$border-radius-sm: 0.5rem;
+$secondary: #5e6e64;
+$body-color: #12241a;
+$border-color: #e4e9e4;
+$border-radius: 0.75rem;
+$border-radius-lg: 1rem;
+$border-radius-sm: 0.625rem;
 $font-family-base: inherit;
-$input-focus-border-color: #45a468;
-$focus-ring-color: rgba(69, 164, 104, 0.25);
-$input-btn-focus-color: rgba(69, 164, 104, 0.25);
-$modal-backdrop-bg: #161e2c;
-$modal-backdrop-opacity: 0.55;
-$card-border-color: #e4e9f0;
+$btn-font-weight: 600;
+$btn-padding-y: 0.5rem;
+$btn-padding-x: 1.125rem;
+$btn-padding-y-sm: 0.375rem;
+$btn-padding-x-sm: 0.75rem;
+$input-border-color: #dfe5df;
+$input-focus-border-color: #2f7a52;
+$focus-ring-color: rgba(27, 94, 59, 0.2);
+$input-btn-focus-color: rgba(27, 94, 59, 0.2);
+$form-label-font-weight: 600;
+$modal-backdrop-bg: #0f2a20;
+$modal-backdrop-opacity: 0.5;
+$modal-content-border-radius: 1.125rem;
+$modal-content-border-color: #e4e9e4;
+$modal-header-border-color: #edf1ed;
+$modal-footer-border-color: #edf1ed;
+$card-border-color: #e4e9e4;
+$card-border-radius: 1rem;
 $card-cap-bg: #ffffff;
+$toast-border-radius: 0.875rem;
 $enable-shadows: false;
 
 @layer bootstrap {
@@ -59,4 +73,52 @@ $enable-shadows: false;
     margin-right: var(--bs-toast-padding-x);
     margin-left: calc(-0.5 * var(--bs-toast-padding-x));
   }
+
+  // --- Identité visuelle (captures de référence) ---
+  // Boutons-icônes et boutons clairs : fond blanc, bordure fine, comme les actions des tableaux
+  .btn-light {
+    --bs-btn-bg: #ffffff;
+    --bs-btn-border-color: #e1e7e1;
+    --bs-btn-color: #33443a;
+    --bs-btn-hover-bg: #f2f5f2;
+    --bs-btn-hover-border-color: #d3dcd4;
+    --bs-btn-hover-color: #12241a;
+    --bs-btn-active-bg: #e8ede8;
+    --bs-btn-active-border-color: #d3dcd4;
+  }
+  .btn-outline-secondary {
+    --bs-btn-color: #33443a;
+    --bs-btn-border-color: #dfe5df;
+    --bs-btn-bg: #ffffff;
+    --bs-btn-hover-bg: #f2f5f2;
+    --bs-btn-hover-color: #12241a;
+    --bs-btn-hover-border-color: #cfd8d0;
+    --bs-btn-active-bg: #e8ede8;
+    --bs-btn-active-color: #12241a;
+    --bs-btn-active-border-color: #cfd8d0;
+  }
+  .btn-outline-danger {
+    --bs-btn-bg: #ffffff;
+    --bs-btn-border-color: #f0c7c4;
+  }
+  // Bouton vert pâle (actions secondaires : « Voir les détails », « Ajouter aux livres achetés »)
+  .btn-soft {
+    --bs-btn-bg: #e8f1eb;
+    --bs-btn-color: #17533a;
+    --bs-btn-border-color: #d3e5da;
+    --bs-btn-hover-bg: #dcebe1;
+    --bs-btn-hover-color: #12452f;
+    --bs-btn-hover-border-color: #c2dccb;
+    --bs-btn-active-bg: #d0e4d7;
+    --bs-btn-active-color: #12452f;
+    --bs-btn-active-border-color: #c2dccb;
+    --bs-btn-disabled-bg: #e8f1eb;
+    --bs-btn-disabled-color: #17533a;
+    --bs-btn-disabled-border-color: #d3e5da;
+  }
+  .btn-primary { box-shadow: 0 1px 2px rgb(15 42 32 / 0.12); }
+  .card { box-shadow: 0 1px 2px rgb(15 42 32 / 0.03); }
+  .form-label { font-size: 0.875rem; color: #12241a; }
+  .modal-title { font-weight: 700; }
+  .modal-footer { background: #fafbfa; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit; }
 }

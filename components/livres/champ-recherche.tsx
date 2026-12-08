@@ -56,9 +56,9 @@ export function ChampRecherche({ valeurInitiale, chemin, parametres = {}, libell
   const effacer = () => { setTexte(""); appliquer(""); };
 
   return (
-    <form role="search" className="relative w-full sm:ms-auto sm:w-72" onSubmit={(e) => { e.preventDefault(); appliquer(texte); }}>
+    <form role="search" className="relative w-full sm:ms-auto sm:w-80" onSubmit={(e) => { e.preventDefault(); appliquer(texte); }}>
       <label htmlFor="recherche-livres" className="sr-only">{libelle}</label>
-      <span className="pointer-events-none absolute start-3 top-1/2 flex -translate-y-1/2 text-page-subtle" aria-hidden="true">
+      <span className="pointer-events-none absolute start-3.5 top-1/2 flex -translate-y-1/2 text-page-subtle" aria-hidden="true">
         {enCours ? <Spinner animation="border" size="sm" className="size-4 border-2" /> : <Search className="size-4" />}
       </span>
       <input
@@ -72,12 +72,12 @@ export function ChampRecherche({ valeurInitiale, chemin, parametres = {}, libell
         onChange={(e) => changer(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Escape" && texte) { e.preventDefault(); effacer(); } }}
         placeholder={placeholder}
-        className="form-control h-10 ps-9 pe-9 text-sm [&::-webkit-search-cancel-button]:appearance-none"
+        className="form-control h-11 rounded-xl border-transparent bg-field ps-10 pe-9 text-sm focus:bg-white [&::-webkit-search-cancel-button]:appearance-none"
         data-recherche
       />
       {texte && (
         <button type="button" onClick={effacer} aria-label={libelleEffacer} title={libelleEffacer} data-recherche-effacer
-          className="absolute end-1.5 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-page-muted transition-colors hover:bg-[#f4f6f9] hover:text-page-fg">
+          className="absolute end-1.5 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-page-muted transition-colors hover:bg-[#f2f5f2] hover:text-page-fg">
           <X className="size-4" aria-hidden="true" />
         </button>
       )}

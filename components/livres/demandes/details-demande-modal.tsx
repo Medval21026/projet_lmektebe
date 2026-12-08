@@ -41,7 +41,7 @@ export function DetailsDemandeModal({ demande, onHide }: { demande: DemandeClien
     <Modal show onHide={onHide} centered dialogClassName="sm:max-w-[30rem]" aria-labelledby="details-titre">
       <Modal.Header closeButton closeLabel={tc("close")} className="px-4 py-3">
         <Modal.Title id="details-titre" className="flex min-w-0 items-center gap-2.5 text-base font-semibold">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#e8f5ee] text-[#22804f]">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#e8f1eb] text-[#1b5e3b]">
             <ClipboardList className="size-4" aria-hidden="true" />
           </span>
           {t("details.title")}

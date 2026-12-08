@@ -51,6 +51,8 @@ export default async function MesLivresPage({ searchParams }: Props) {
   }
 
   const t = await getTranslations("librairie");
+  const tn = await getTranslations("nav");
+  const tp = await getTranslations("pages");
   const tTypes = await getTranslations("common.bookTypes");
   const format = await getFormatter();
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
@@ -77,12 +79,14 @@ export default async function MesLivresPage({ searchParams }: Props) {
       proprieteParDefaut={propriete}
       livres={affiches}
       tousLesLivres={livres}
+      titre={tn("myBooks")}
+      description={tp("myBooks")}
       messageVide={recherche ? t("books.noResults", { q: recherche }) : etatStock ? t(`books.emptyStock.${etatStock}`) : type ? t("books.emptyFiltered") : t("books.emptyOwnership")}
       onglets={
         <>
           {/* Sections par propriété : onglets (URL partageable ; le filtre par type est réinitialisé) */}
           <nav aria-label={t("books.ownershipLabel")} className="min-w-0">
-            <ul className="-mb-px m-0 flex list-none gap-1 overflow-x-auto p-0">
+            <ul className="-mb-px m-0 flex list-none gap-1 overflow-x-auto p-0 scrollbar-none">
               {sections.map((s) => {
                 const actif = s.valeur === propriete;
                 return (
@@ -93,11 +97,11 @@ export default async function MesLivresPage({ searchParams }: Props) {
                       aria-current={actif ? "page" : undefined}
                       data-section={s.valeur}
                       className={`inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium no-underline transition-colors ${
-                        actif ? "border-[#22804f] text-[#1d6b43]" : "border-transparent text-page-muted hover:border-[#c9d1da] hover:text-page-fg"
+                        actif ? "border-[#1b5e3b] text-[#17533a]" : "border-transparent text-page-muted hover:border-[#cfd8d0] hover:text-page-fg"
                       }`}
                     >
                       {s.libelle}
-                      <span className={`rounded-full px-1.5 text-xs tabular-nums ${actif ? "bg-[#e8f5ee]" : "bg-[#eef1f5]"}`}>{nombre(s.nombre)}</span>
+                      <span className={`inline-flex min-w-6 justify-center rounded-full px-1.5 py-0.5 text-xs tabular-nums ${actif ? "bg-[#e8f1eb]" : "bg-[#eef2ee]"}`}>{nombre(s.nombre)}</span>
                     </Link>
                   </li>
                 );
@@ -109,9 +113,9 @@ export default async function MesLivresPage({ searchParams }: Props) {
     >
 
       {/* Une seule ligne : filtre par type, filtre par stock, recherche par nom (liens = URL partageable) */}
-      <div className="flex flex-wrap items-center gap-3 xl:flex-nowrap">
-        <nav aria-label={t("books.filterLabel")}>
-          <ul className="m-0 inline-flex max-w-full list-none gap-1 overflow-x-auto rounded-lg border border-card-border bg-white p-1">
+      <div className="card flex-row flex-wrap items-center gap-3 p-2.5 xl:flex-nowrap" data-barre-filtres>
+        <nav aria-label={t("books.filterLabel")} className="min-w-0 max-w-full">
+          <ul className="m-0 inline-flex max-w-full list-none gap-1 overflow-x-auto p-0 scrollbar-none">
             {filtres.map((f) => {
               const actif = f.valeur === type;
               return (
@@ -121,12 +125,12 @@ export default async function MesLivresPage({ searchParams }: Props) {
                     scroll={false}
                     aria-current={actif ? "page" : undefined}
                     data-filtre={f.valeur ?? "tous"}
-                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 sm:gap-2 sm:px-3 text-sm font-medium no-underline transition-colors ${
-                      actif ? "bg-[#22804f] text-white" : "text-page-muted hover:bg-[#f4f6f9] hover:text-page-fg"
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 sm:gap-2 text-sm font-semibold no-underline transition-colors ${
+                      actif ? "bg-[#1b5e3b] text-white" : "text-page-muted hover:bg-[#f2f5f2] hover:text-page-fg"
                     }`}
                   >
                     {f.libelle}
-                    <span className={`rounded-full px-1.5 text-xs tabular-nums ${actif ? "bg-white/20" : "bg-[#eef1f5]"}`}>{nombre(f.nombre)}</span>
+                    <span className={`inline-flex min-w-6 justify-center rounded-full px-1.5 py-0.5 text-xs tabular-nums ${actif ? "bg-white/20" : "bg-[#eef2ee]"}`}>{nombre(f.nombre)}</span>
                   </Link>
                 </li>
               );
@@ -134,9 +138,9 @@ export default async function MesLivresPage({ searchParams }: Props) {
           </ul>
         </nav>
         {/* Filtre par état du stock (même seuils que les badges des cartes) ; un 2e clic retire le filtre */}
-        <nav aria-label={t("books.stockFilterLabel")} className="flex flex-wrap items-center gap-3">
+        <nav aria-label={t("books.stockFilterLabel")} className="flex min-w-0 max-w-full flex-wrap items-center gap-3">
           <span className="text-sm font-medium text-page-muted">{t("books.stockFilterShort")}</span>
-          <ul className="m-0 inline-flex max-w-full list-none gap-1 overflow-x-auto rounded-lg border border-card-border bg-white p-1">
+          <ul className="m-0 inline-flex max-w-full list-none gap-1 overflow-x-auto p-0 scrollbar-none">
             {filtresStock.map((f) => {
               const actif = f.valeur === etatStock;
               const couleurs = f.valeur === "rupture"
@@ -149,12 +153,12 @@ export default async function MesLivresPage({ searchParams }: Props) {
                     scroll={false}
                     aria-current={actif ? "page" : undefined}
                     data-filtre-stock={f.valeur}
-                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 sm:gap-2 sm:px-3 text-sm font-medium no-underline transition-colors ${
-                      actif ? couleurs.actif : "text-page-muted hover:bg-[#f4f6f9] hover:text-page-fg"
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 sm:gap-2 text-sm font-semibold no-underline transition-colors ${
+                      actif ? couleurs.actif : "text-page-muted hover:bg-[#f2f5f2] hover:text-page-fg"
                     }`}
                   >
                     {f.libelle}
-                    <span className={`rounded-full px-1.5 text-xs tabular-nums ${actif ? "bg-white/25" : couleurs.pastille}`}>{nombre(f.nombre)}</span>
+                    <span className={`inline-flex min-w-6 justify-center rounded-full px-1.5 py-0.5 text-xs tabular-nums ${actif ? "bg-white/25" : couleurs.pastille}`}>{nombre(f.nombre)}</span>
                   </Link>
                 </li>
               );

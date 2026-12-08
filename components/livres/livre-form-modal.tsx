@@ -168,7 +168,7 @@ export function LivreFormModal({ show, livre, typeParDefaut, avecPropriete, prop
                 </legend>
                 {propriete && (
                   <button type="button" onClick={() => setPropriete(null)} data-propriete-effacer
-                    className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-page-muted transition-colors hover:bg-[#f4f6f9] hover:text-page-fg">
+                    className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-page-muted transition-colors hover:bg-[#f2f5f2] hover:text-page-fg">
                     <X className="size-3.5" aria-hidden="true" />
                     {t("librairie.form.ownershipClear")}
                   </button>
@@ -178,7 +178,7 @@ export function LivreFormModal({ show, livre, typeParDefaut, avecPropriete, prop
                 {PROPRIETES_LIVRE.map((valeur) => (
                   <label key={valeur} htmlFor={champ(`propriete-${valeur}`)}
                     className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 text-sm transition-colors has-[:focus-visible]:shadow-[0_0_0_0.25rem_rgba(69,164,104,0.25)] ${
-                      propriete === valeur ? "border-[#45a468] bg-[#f1faf4] font-medium text-page-fg" : "border-[#dee2e6] text-page-fg hover:bg-[#f8f9fb]"
+                      propriete === valeur ? "border-[#2f7a52] bg-[#eef6f1] font-medium text-page-fg" : "border-[#dfe5df] text-page-fg hover:bg-[#f6f8f6]"
                     }`}>
                     <input type="radio" id={champ(`propriete-${valeur}`)} name="propriete" value={valeur}
                       checked={propriete === valeur} onChange={() => setPropriete(valeur)} className="form-check-input m-0 shrink-0" />
@@ -200,7 +200,7 @@ export function LivreFormModal({ show, livre, typeParDefaut, avecPropriete, prop
             <input id={champ("image")} name="image" type="file" accept={IMAGE_TYPES_ACCEPTES.join(",")} onChange={choisirImage}
               className="peer sr-only" aria-describedby={champ("image-aide")} />
             <label htmlFor={champ("image")}
-              className={`form-control flex cursor-pointer items-center gap-3 py-1.5 peer-focus-visible:border-[#45a468] peer-focus-visible:shadow-[0_0_0_0.25rem_rgba(69,164,104,0.25)] ${erreurChamp("image") ? "is-invalid" : ""}`}>
+              className={`form-control flex cursor-pointer items-center gap-3 py-1.5 peer-focus-visible:border-[#2f7a52] peer-focus-visible:shadow-[0_0_0_0.25rem_rgba(69,164,104,0.25)] ${erreurChamp("image") ? "is-invalid" : ""}`}>
               <span className="btn btn-outline-secondary btn-sm inline-flex shrink-0 items-center gap-1.5">
                 <ImageUp className="size-4" aria-hidden="true" />
                 {t("librairie.form.chooseFile")}

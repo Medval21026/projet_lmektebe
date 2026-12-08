@@ -47,7 +47,7 @@ export function ConfirmDeleteModal({ livre, supprimer, onHide, onDeleted }: Conf
       <Modal.Body className="space-y-3 px-4 py-3">
         {livre && (
           <div className="flex items-center gap-2.5">
-            <div className="flex aspect-[3/4] w-9 shrink-0 items-center justify-center overflow-hidden rounded bg-[#eef1f5]">
+            <div className="flex aspect-[3/4] w-9 shrink-0 items-center justify-center overflow-hidden rounded bg-[#eef2ee]">
               {livre.imageUrl
                 ? <img src={livre.imageUrl} alt="" className="size-full object-cover" />
                 : <BookOpen className="size-4 text-page-subtle" aria-hidden="true" />}

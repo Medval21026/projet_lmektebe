@@ -108,7 +108,7 @@ export function AchatMultipleModal({ livres, enregistrer, onHide }: Props) {
       aria-labelledby={`${id}-titre`} data-modale-achat-multiple>
       <Modal.Header closeButton={!enCours} closeLabel={t("cancel")} className="px-4 py-3">
         <Modal.Title id={`${id}-titre`} className="flex items-center gap-2.5 text-base font-semibold">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-[#e8f5ee] text-[#1d6b43]">
+          <span className="flex size-8 items-center justify-center rounded-lg bg-[#e8f1eb] text-[#17533a]">
             <ListPlus className="size-4" aria-hidden="true" />
           </span>
           {t("title")}
@@ -118,14 +118,14 @@ export function AchatMultipleModal({ livres, enregistrer, onHide }: Props) {
       {succes ? (
         <>
           <Modal.Body className="px-4 py-4" data-achat-enregistre={succes.achatId}>
-            <div className="flex items-start gap-3 rounded-lg border border-[#cfe8da] bg-[#f1f9f4] px-3 py-3" role="status">
-              <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#22804f]" aria-hidden="true" />
+            <div className="flex items-start gap-3 rounded-lg border border-[#d3e5da] bg-[#eef6f1] px-3 py-3" role="status">
+              <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#1b5e3b]" aria-hidden="true" />
               <div className="min-w-0 text-sm">
                 <p className="m-0 font-semibold text-page-fg">{t("success", { n: succes.livres, formatted: nombre(succes.livres) })}</p>
                 <p className="m-0 mt-0.5 text-page-muted">
                   {t("successDetail", { copies: succes.exemplaires, copiesFormatted: nombre(succes.exemplaires), created: succes.livresCrees, createdFormatted: nombre(succes.livresCrees) })}
                 </p>
-                <p className="m-0 mt-2 text-base font-bold text-[#1d6b43]" data-total-enregistre>{t("successTotal", { total: montant(succes.total) })}</p>
+                <p className="m-0 mt-2 text-base font-bold text-[#17533a]" data-total-enregistre>{t("successTotal", { total: montant(succes.total) })}</p>
               </div>
             </div>
           </Modal.Body>
@@ -229,12 +229,12 @@ export function AchatMultipleModal({ livres, enregistrer, onHide }: Props) {
             </button>
 
             {/* TOTAL GÉNÉRAL, juste sous les lignes */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-[#22804f] bg-[#f1f9f4] px-4 py-3" aria-live="polite" data-total-general>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-[#1b5e3b] bg-[#eef6f1] px-4 py-3" aria-live="polite" data-total-general>
               <div>
-                <div className="text-sm font-bold tracking-wide text-[#1d6b43] uppercase">{t("grandTotal")}</div>
+                <div className="text-sm font-bold tracking-wide text-[#17533a] uppercase">{t("grandTotal")}</div>
                 <div className="text-xs text-page-muted">{t("grandTotalDetail", { n: lignesCompletes, formatted: nombre(lignesCompletes) })}</div>
               </div>
-              <div className="text-2xl font-bold text-[#1d6b43] tabular-nums" data-montant-total>{montant(total)}</div>
+              <div className="text-2xl font-bold text-[#17533a] tabular-nums" data-montant-total>{montant(total)}</div>
             </div>
 
             {erreurs.general && (

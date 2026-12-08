@@ -14,6 +14,7 @@ import {
 } from "@/app/librairie/actions";
 import type { Livre, ProprieteLivre, TypeLivre } from "@/lib/livres/types";
 import { enregistrerPdfVenteGroupe, vendreParGroupe } from "@/app/librairie/paiements/actions";
+import { PageHeader } from "@/components/ui/page-header";
 import { AchatMultipleModal } from "./achat-multiple/achat-multiple-modal";
 import { BoutonVenteGroupe } from "./vente-groupe/bouton-vente-groupe";
 import { ConfirmDeleteModal } from "./confirm-delete-modal";
@@ -43,13 +44,16 @@ type LivresManagerProps = {
   messageVide?: string;
   /** Tous les livres de Ma librairie (ajout de plusieurs livres : un nom connu désigne ce livre) */
   tousLesLivres?: Livre[];
+  /** En-tête de page (identité visuelle) : titre et description */
+  titre?: string;
+  description?: string;
 };
 
 /**
  * Gestion des livres de « Ma librairie » : bouton d'ajout, cartes et modales
  * (ajout / modification, suppression, quantité) + notifications.
  */
-export function LivresManager({ onglets, children, typeParDefaut, proprieteParDefaut, livres, messageVide, tousLesLivres }: LivresManagerProps) {
+export function LivresManager({ onglets, children, typeParDefaut, proprieteParDefaut, livres, messageVide, tousLesLivres, titre, description }: LivresManagerProps) {
   const t = useTranslations();
   const format = useFormatter();
   const [formulaire, setFormulaire] = useState<Formulaire | null>(null);
@@ -68,30 +72,36 @@ export function LivresManager({ onglets, children, typeParDefaut, proprieteParDe
 
   return (
     <section className="space-y-6">
-      <div className="flex items-center gap-2 border-b border-card-border">
-        {onglets}
-        {tousLesLivres && (
-          <div className="ms-auto flex items-center">
-            <BoutonVenteGroupe compact
-              livres={tousLesLivres.map((l) => ({ id: l.id, nom: l.nom, prixVente: l.prixVente, stock: l.stock }))}
-              vendre={vendreParGroupe}
-              enregistrerPdf={enregistrerPdfVenteGroupe} />
-          </div>
-        )}
-        {tousLesLivres && (
-          <button type="button" className="btn btn-outline-primary btn-sm mb-1 inline-flex h-8 shrink-0 items-center gap-1.5 px-2"
-            onClick={() => setAjoutMultiple(Date.now())} title={t("multiAdd.button")} data-ajout-multiple>
-            <ListPlus className="size-4" aria-hidden="true" />
-            <span className="hidden sm:inline">{t("multiAdd.button")}</span>
-            <span className="sr-only sm:hidden">{t("multiAdd.button")}</span>
-          </button>
-        )}
-        <button type="button" className={`btn btn-primary btn-sm mb-1 inline-flex size-8 shrink-0 items-center justify-center p-0 ${tousLesLivres ? "" : "ms-auto"}`}
-          onClick={() => ouvrir({ mode: "ajout" })} title={t("librairie.addBook")} data-ajouter-livre>
-          <Plus className="size-4" aria-hidden="true" />
-          <span className="sr-only">{t("librairie.addBook")}</span>
-        </button>
-      </div>
+      {/* En-tête de page : titre, description et actions (vente par groupe, ajout multiple, ajout) */}
+      <PageHeader titre={titre} description={description}
+        actions={
+          <>
+            {tousLesLivres && (
+              <div className="flex items-center">
+                <BoutonVenteGroupe compact
+                  livres={tousLesLivres.map((l) => ({ id: l.id, nom: l.nom, prixVente: l.prixVente, stock: l.stock }))}
+                  vendre={vendreParGroupe}
+                  enregistrerPdf={enregistrerPdfVenteGroupe} />
+              </div>
+            )}
+            {tousLesLivres && (
+              <button type="button" className="btn btn-outline-secondary inline-flex h-10 shrink-0 items-center gap-2 px-3 sm:px-4"
+                onClick={() => setAjoutMultiple(Date.now())} title={t("multiAdd.button")} data-ajout-multiple>
+                <ListPlus className="size-4" aria-hidden="true" />
+                <span className="hidden sm:inline">{t("multiAdd.button")}</span>
+                <span className="sr-only sm:hidden">{t("multiAdd.button")}</span>
+              </button>
+            )}
+            <button type="button" className="btn btn-primary inline-flex h-10 shrink-0 items-center gap-2 px-3 sm:px-4"
+              onClick={() => ouvrir({ mode: "ajout" })} title={t("librairie.addBook")} data-ajouter-livre>
+              <Plus className="size-4" aria-hidden="true" />
+              <span className="hidden sm:inline">{t("librairie.addBook")}</span>
+              <span className="sr-only sm:hidden">{t("librairie.addBook")}</span>
+            </button>
+          </>
+        } />
+
+      {onglets && <div className="flex items-center gap-2 border-b border-card-border">{onglets}</div>}
 
       {children}
 
@@ -179,9 +189,9 @@ export function LivresManager({ onglets, children, typeParDefaut, proprieteParDe
       <div className="pointer-events-none fixed bottom-4 end-4 z-[1100] w-[min(24rem,calc(100vw-2rem))]" aria-live="polite">
         {notification && (
           <Toast key={notification.id} show onClose={() => setNotification(null)} delay={5000} autohide
-            className="pointer-events-auto w-full overflow-hidden border-[#bfe3cc] bg-[#f1faf4] shadow-lg">
+            className="pointer-events-auto w-full overflow-hidden border-[#cfe3d6] bg-[#eef6f1] shadow-lg">
             <div className="flex items-start gap-3 p-3">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#22804f] text-white">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#1b5e3b] text-white">
                 <Check className="size-4" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1 pt-0.5">

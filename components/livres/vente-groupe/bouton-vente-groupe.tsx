@@ -25,7 +25,7 @@ export function BoutonVenteGroupe({ livres, vendre, enregistrerPdf, compact }: B
       <button type="button"
         className={compact
           // En-tête de la page Livres : vert plein (action de vente, comme « Vendre »), même taille que les autres boutons
-          ? "btn btn-primary btn-sm mb-1 inline-flex h-8 shrink-0 items-center gap-1.5 px-2"
+          ? "btn btn-primary inline-flex h-10 shrink-0 items-center gap-2 px-3 sm:px-4"
           : "btn btn-outline-primary inline-flex shrink-0 items-center gap-2"}
         onClick={() => { setOuvertures((n) => n + 1); setOuvert(true); }} title={compact ? t("button") : undefined} data-ouvrir-vente-groupe>
         <ShoppingBag className="size-4" aria-hidden="true" />

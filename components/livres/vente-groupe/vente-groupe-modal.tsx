@@ -191,7 +191,7 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide }: Ven
       aria-labelledby="vente-groupe-titre" data-modale-vente-groupe>
       <Modal.Header closeButton={!occupe} closeLabel={tc("close")} className="px-4 py-3">
         <Modal.Title id="vente-groupe-titre" className="flex items-center gap-2.5 text-base font-semibold">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-[#e8f5ee] text-[#1d6b43]">
+          <span className="flex size-8 items-center justify-center rounded-lg bg-[#e8f1eb] text-[#17533a]">
             <ShoppingBag className="size-4" aria-hidden="true" />
           </span>
           {t("title")}
@@ -202,8 +202,8 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide }: Ven
         // Après la vente : PDF
         <>
           <Modal.Body className="space-y-4 px-4 py-4" data-vente-enregistree={vente.reference}>
-            <div className="flex items-start gap-3 rounded-lg border border-[#cfe8da] bg-[#f1f9f4] px-3 py-3">
-              <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#22804f]" aria-hidden="true" />
+            <div className="flex items-start gap-3 rounded-lg border border-[#d3e5da] bg-[#eef6f1] px-3 py-3">
+              <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#1b5e3b]" aria-hidden="true" />
               <div className="min-w-0 text-sm">
                 <p className="m-0 font-semibold text-page-fg">{t("success", { ref: vente.reference })}</p>
                 <p className="m-0 mt-0.5 text-page-muted">
@@ -224,7 +224,7 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide }: Ven
                     {pdf.etat === "generation" ? t("pdfGenerating") : t("pdfSaving")}
                   </span>
                 )}
-                {pdf.etat === "enregistre" && <span className="mt-0.5 block text-[#1d6b43]" data-pdf-enregistre>{t("pdfSaved")}</span>}
+                {pdf.etat === "enregistre" && <span className="mt-0.5 block text-[#17533a]" data-pdf-enregistre>{t("pdfSaved")}</span>}
                 {pdf.etat === "erreur" && (
                   <span className="mt-0.5 flex items-start gap-1.5 text-[#a3302a]" role="alert" data-pdf-erreur>
                     <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
@@ -293,7 +293,7 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide }: Ven
 
             {/* Livres de la transaction */}
             <section aria-label={t("books")} className="rounded-lg border border-card-border">
-              <div className="hidden grid-cols-[minmax(0,1fr)_6rem_8rem_7rem_2rem] gap-3 border-b border-card-border bg-[#f6f8fa] px-3 py-2 text-xs font-semibold text-page-muted sm:grid">
+              <div className="hidden grid-cols-[minmax(0,1fr)_6rem_8rem_7rem_2rem] gap-3 border-b border-card-border bg-[#f4f6f3] px-3 py-2 text-xs font-semibold text-page-muted sm:grid">
                 <span>{t("colBook")}</span>
                 <span>{t("colQuantity")}</span>
                 <span>{t("colUnitPrice")}</span>
@@ -357,7 +357,7 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide }: Ven
           <Modal.Footer className="flex-wrap justify-between gap-3 px-4 py-2.5">
             <div className="text-sm" aria-live="polite">
               <span className="text-page-muted">{t("grandTotal")} </span>
-              <strong className="text-lg tabular-nums text-[#1d6b43]" data-total-general={totalGeneral}>{montant(totalGeneral)}</strong>
+              <strong className="text-lg tabular-nums text-[#17533a]" data-total-general={totalGeneral}>{montant(totalGeneral)}</strong>
               <span className="ms-2 text-xs text-page-muted">
                 {t("summary", { books: lignes.length, nBooks: nombre(lignes.length), copies: exemplaires, nCopies: nombre(exemplaires) })}
               </span>

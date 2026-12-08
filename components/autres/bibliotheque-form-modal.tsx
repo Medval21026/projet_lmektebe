@@ -98,7 +98,7 @@ export function BibliothequeFormModal({ bibliotheque, action, onHide, onSuccess 
           <div>
             <label htmlFor={champ("logo")} className="form-label">{t("form.logo")}</label>
             <div className="flex items-center gap-3">
-              <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-card-border bg-[#f6f8fa]">
+              <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-card-border bg-[#f4f6f3]">
                 {apercu ? <img src={apercu} alt="" className="size-full object-contain" /> : <ImageUp className="size-5 text-page-subtle" aria-hidden="true" />}
               </span>
               <div className="min-w-0 flex-1">

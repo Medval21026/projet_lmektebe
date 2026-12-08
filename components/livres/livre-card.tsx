@@ -10,7 +10,7 @@ function IconeTaille({ type }: { type: TypeLivre }) {
   return (
     <span className="flex h-[18px] items-end gap-[3px]" aria-hidden="true">
       {[10, 14, 18].map((h, i) => (
-        <span key={h} className={`w-[5px] rounded-sm ${i < niveau ? "bg-[#22804f]" : "bg-[#d5dbe3]"}`} style={{ height: h }} />
+        <span key={h} className={`w-[5px] rounded-sm ${i < niveau ? "bg-[#1b5e3b]" : "bg-[#dfe5df]"}`} style={{ height: h }} />
       ))}
     </span>
   );
@@ -36,7 +36,7 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
 
   const etat = etatStockLivre(livre);
   const badge = {
-    disponible: { classe: "bg-[#22804f] text-white", texte: t("librairie.card.available") },
+    disponible: { classe: "bg-[#1b5e3b] text-white", texte: t("librairie.card.available") },
     faible: { classe: "bg-[#f4b740] text-[#3d2a00]", texte: t("librairie.card.lowStock") },
     rupture: { classe: "bg-[#c2413a] text-white", texte: t("librairie.card.outOfStock") },
   }[etat];
@@ -44,11 +44,11 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
   return (
     <article className="card h-full overflow-hidden transition-shadow duration-150 hover:shadow-md" data-livre-id={livre.id} data-etat={etat}
       data-propriete={livre.propriete ?? "personnel"}>
-      <div className="card-body flex gap-4 p-4">
+      <div className="card-body flex gap-4 p-4 sm:p-5">
         {/* Informations */}
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-start gap-2">
-            <h3 className="card-title m-0 line-clamp-2 flex-1 text-base font-semibold leading-snug text-page-fg">{livre.nom}</h3>
+            <h3 className="card-title m-0 line-clamp-2 flex-1 text-base font-bold leading-snug text-page-fg">{livre.nom}</h3>
             <button
               type="button"
               onClick={() => onEdit(livre)}
@@ -77,7 +77,7 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
               </dd>
             </div>
             <div className="flex items-center gap-2">
-              <dt className="flex items-center text-[#2f6fd1]" title={t("librairie.card.stock")}>
+              <dt className="flex items-center text-[#1b5e3b]" title={t("librairie.card.stock")}>
                 <Layers className="size-4" aria-hidden="true" />
                 <span className="sr-only">{t("librairie.card.stock")}</span>
               </dt>
@@ -86,7 +86,7 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
               </dd>
             </div>
             <div className="flex items-center gap-2">
-              <dt className="flex items-center text-[#2f6fd1]" title={t("librairie.card.price")}>
+              <dt className="flex items-center text-[#1b5e3b]" title={t("librairie.card.price")}>
                 <Tag className="size-4" aria-hidden="true" />
                 <span className="sr-only">{t("librairie.card.price")}</span>
               </dt>
@@ -98,7 +98,7 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
         </div>
         {/* Couverture en fin de ligne (à gauche en arabe, à droite en français), grande, au format d'un livre */}
         <div className="relative w-28 shrink-0 sm:w-32">
-          <div className="aspect-[3/4] overflow-hidden rounded-lg bg-[#eef1f5] shadow-sm ring-1 ring-black/5">
+          <div className="aspect-[3/4] overflow-hidden rounded-xl bg-[#eef2ee] shadow-sm ring-1 ring-black/5">
             {livre.imageUrl ? (
               <img src={livre.imageUrl} alt={livre.nom} loading="lazy" className="size-full object-cover" data-couverture />
             ) : (
@@ -115,12 +115,12 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
 
       </div>
 
-      <div className="card-footer flex items-center gap-2 bg-white px-4 py-3">
+      <div className="card-footer flex items-center gap-2 border-card-border bg-[#fafbfa] px-4 py-3 sm:px-5">
         <button
           type="button"
           onClick={() => onSell(livre)}
           disabled={livre.stock === 0}
-          className="btn btn-primary btn-sm inline-flex items-center gap-1.5"
+          className="btn btn-primary btn-sm inline-flex h-9 items-center gap-1.5"
           aria-label={t("librairie.card.sellLabel", { name: livre.nom })}
           data-action="vendre"
         >
@@ -130,7 +130,7 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
         <button
           type="button"
           onClick={() => onAdjust(livre)}
-          className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5"
+          className="btn btn-outline-secondary btn-sm inline-flex h-9 items-center gap-1.5"
           aria-label={t("librairie.card.adjustLabel", { name: livre.nom })}
           data-action="ajuster-quantite"
         >
@@ -140,7 +140,7 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
         <button
           type="button"
           onClick={() => onDelete(livre)}
-          className="btn btn-outline-danger btn-sm ms-auto inline-flex size-8 items-center justify-center p-0"
+          className="btn btn-outline-danger btn-sm ms-auto inline-flex size-9 items-center justify-center rounded-xl p-0"
           aria-label={t("librairie.card.delete", { name: livre.nom })}
           title={t("librairie.card.delete", { name: livre.nom })}
           data-action="supprimer"

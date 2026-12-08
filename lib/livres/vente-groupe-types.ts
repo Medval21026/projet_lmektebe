@@ -57,7 +57,7 @@ export type ResultatPdf = { statut: "succes" } | { statut: "erreur"; erreur: Cle
 export type ResultatRetrait = { statut: "succes" } | { statut: "erreur"; erreur: "notFound" | "generic" };
 
 /** Document de l'historique des paiements : seul le nom du client est affiché. */
-export type DocumentVenteGroupe = { id: number; nomClient: string };
+export type DocumentVenteGroupe = { id: number; nomClient: string; reference: string; date: string };
 
 /** Montant arrondi au centime (évite 0.1 + 0.2). */
 export const arrondir = (n: number) => Math.round(n * 100) / 100;

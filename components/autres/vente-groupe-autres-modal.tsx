@@ -88,7 +88,7 @@ export function VenteGroupeAutresModal({ livres, commission, vendre, onHide }: P
       aria-labelledby="vente-groupe-autres-titre" data-modale-vente-groupe-autres>
       <Modal.Header closeButton={!enCours} closeLabel={t("cancel")} className="px-4 py-3">
         <Modal.Title id="vente-groupe-autres-titre" className="flex items-center gap-2.5 text-base font-semibold">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-[#e8f5ee] text-[#1d6b43]"><ShoppingBag className="size-4" aria-hidden="true" /></span>
+          <span className="flex size-8 items-center justify-center rounded-lg bg-[#e8f1eb] text-[#17533a]"><ShoppingBag className="size-4" aria-hidden="true" /></span>
           {t("title")}
         </Modal.Title>
       </Modal.Header>
@@ -96,11 +96,11 @@ export function VenteGroupeAutresModal({ livres, commission, vendre, onHide }: P
       {succes ? (
         <>
           <Modal.Body className="px-4 py-4" data-vente-groupe-autres-enregistree>
-            <div className="flex items-start gap-3 rounded-lg border border-[#cfe8da] bg-[#f1f9f4] px-3 py-3" role="status">
-              <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#22804f]" aria-hidden="true" />
+            <div className="flex items-start gap-3 rounded-lg border border-[#d3e5da] bg-[#eef6f1] px-3 py-3" role="status">
+              <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#1b5e3b]" aria-hidden="true" />
               <div className="min-w-0 space-y-1 text-sm">
                 <p className="m-0 font-semibold text-page-fg">{t("success", { n: succes.livres, formatted: nombre(succes.livres), copies: nombre(succes.exemplaires) })}</p>
-                <p className="m-0 text-base font-bold text-[#1d6b43]">{t("successTotal", { total: montant(succes.total) })}</p>
+                <p className="m-0 text-base font-bold text-[#17533a]">{t("successTotal", { total: montant(succes.total) })}</p>
                 <p className="m-0 text-page-muted">{t("successSplit", { rate: taux(succes.taux), commission: montant(succes.commission), library: montant(succes.bibliotheque) })}</p>
               </div>
             </div>
@@ -156,10 +156,10 @@ export function VenteGroupeAutresModal({ livres, commission, vendre, onHide }: P
             )}
 
             {/* Total, commission de DAR AL-TAYSIR et part de la bibliothèque, en direct */}
-            <div className="space-y-1.5 rounded-lg border-2 border-[#22804f] bg-[#f1f9f4] px-4 py-3" aria-live="polite" data-totaux>
+            <div className="space-y-1.5 rounded-lg border-2 border-[#1b5e3b] bg-[#eef6f1] px-4 py-3" aria-live="polite" data-totaux>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-[#1d6b43] uppercase">{t("total")}</span>
-                <span className="text-xl font-bold text-[#1d6b43] tabular-nums" data-total>{montant(total)}</span>
+                <span className="text-sm font-bold text-[#17533a] uppercase">{t("total")}</span>
+                <span className="text-xl font-bold text-[#17533a] tabular-nums" data-total>{montant(total)}</span>
               </div>
               <div className="flex items-center justify-between gap-2 text-sm text-page-fg">
                 <span>{t("commissionLine", { rate: taux(commission) })}</span><span className="font-semibold tabular-nums" data-commission>{montant(partage.commission)}</span>
