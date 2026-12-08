@@ -40,7 +40,7 @@
     "myBooks": "Les livres, classés par type.",
     "clientOrders": "Demandes des clients, achats effectués et ventes correspondantes.",
     "payments": "Les PDF des ventes par groupe, au nom de chaque client.",
-    "reports": "Rapports PDF des ventes de ma librairie, par mois ou par période."
+    "reports": "Rapports PDF de la bibliothèque, des autres bibliothèques et de l'entrepôt, par mois ou par période."
   },
   "common": {
     "comingSoon": "Contenu à venir",
@@ -600,7 +600,11 @@
     "colBooks": "Livres vendus",
     "colCreated": "Date de création",
     "colActions": "Actions",
-    "booksUnit": "{n, plural, one {livre} other {livres}}"
+    "booksUnit": "{n, plural, one {livre} other {livres}}",
+    "sources": {
+      "label": "Type de rapport",
+      "comingSoon": "Les rapports « {source} » seront bientôt disponibles."
+    }
   },
   "multiAdd": {
     "button": "Ajouter plusieurs livres",

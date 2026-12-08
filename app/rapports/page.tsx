@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { getFormatter, getTranslations, getLocale } from "next-intl/server";
-import { FileChartColumn } from "lucide-react";
+import { FileChartColumn, Library, Store, Warehouse, type LucideIcon } from "lucide-react";
 import { sectionMetadata } from "@/components/layout/page-placeholder";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
 import { ActionsRapport } from "@/components/livres/rapports/actions-rapport";
@@ -13,12 +14,57 @@ import { formaterMontant } from "@/lib/format/montant";
 
 export const generateMetadata = () => sectionMetadata("reports");
 
+type Props = { searchParams: Promise<{ [cle: string]: string | string[] | undefined }> };
+
+/** Options de la rubrique : la bibliothèque, les autres bibliothèques, l'entrepôt. */
+const SOURCES = ["librairie", "autres", "entrepot"] as const;
+type Source = (typeof SOURCES)[number];
+const NAV_SOURCE = { librairie: "bookstore", autres: "otherLibraries", entrepot: "warehouse" } as const;
+const ICONES_SOURCE: Record<Source, LucideIcon> = { librairie: Store, autres: Library, entrepot: Warehouse };
+
 /**
  * Rapports de Ma librairie : génération d'un rapport PDF pour un mois ou une
  * période, et liste des rapports déjà générés (« 2026-11-01 - 2026-11-30.pdf »),
  * conservés d'un mois à l'autre, supprimables (x). Les ventes ne sont jamais remises à zéro.
  */
-export default async function RapportsPage() {
+export default async function RapportsPage({ searchParams }: Props) {
+  const { source: brute } = await searchParams;
+  const source: Source = SOURCES.includes(brute as Source) ? (brute as Source) : "librairie";
+  const tn = await getTranslations("nav");
+  const tp = await getTranslations("pages");
+  const t = await getTranslations("reports");
+
+  // Trois options : la bibliothèque (rapports existants), les autres bibliothèques et l'entrepôt
+  const options = (
+    <nav aria-label={t("sources.label")} className="min-w-0 max-w-full" data-sources-rapports>
+      <ul className="m-0 flex list-none gap-2 overflow-x-auto p-0 scrollbar-none">
+        {SOURCES.map((s) => {
+          const actif = s === source;
+          const Icone = ICONES_SOURCE[s];
+          return (
+            <li key={s} className="shrink-0">
+              <Link href={s === "librairie" ? "/rapports" : `/rapports?source=${s}`} scroll={false} aria-current={actif ? "page" : undefined} data-source-rapport={s}
+                className={`inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-xl border px-4 text-sm font-semibold no-underline transition-colors ${actif ? "border-[#1b5e3b] bg-[#1b5e3b] text-white" : "border-card-border bg-white text-page-fg hover:bg-[#f2f5f2]"}`}>
+                <Icone className="size-4" aria-hidden="true" />
+                {tn(NAV_SOURCE[s])}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+
+  if (source !== "librairie") {
+    return (
+      <div className="space-y-7">
+        <PageHeader titre={tn("reports")} description={tp("reports")} />
+        {options}
+        <EtatVide icone={ICONES_SOURCE[source]} message={t("sources.comingSoon", { source: tn(NAV_SOURCE[source]) })} data-rapports-a-venir={source} />
+      </div>
+    );
+  }
+
   let rapports: DocumentRapport[];
   try {
     rapports = await listerRapports();
@@ -26,14 +72,11 @@ export default async function RapportsPage() {
     console.error("Chargement des rapports :", e);
     return <ErreurChargement />;
   }
-  const t = await getTranslations("reports");
   const format = await getFormatter();
   const locale = await getLocale();
   const montant = (n: number) => formaterMontant(n, locale);
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
 
-  const tn = await getTranslations("nav");
-  const tp = await getTranslations("pages");
   const date = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short", timeZone: FUSEAU, numberingSystem: "latn" });
   const jour = (j: string) => format.dateTime(new Date(`${j}T00:00:00Z`), { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC", numberingSystem: "latn" });
   // Libellé de la période : « décembre 2026 » pour un mois entier, sinon « Du … au … »
@@ -47,6 +90,7 @@ export default async function RapportsPage() {
   return (
     <div className="space-y-7">
       <PageHeader titre={tn("reports")} description={tp("reports")} />
+      {options}
 
       <GenerateurRapport preparer={preparerRapportVentes} preparerEnvoi={preparerEnvoiRapportVentes} enregistrer={enregistrerRapportVentes} />
 
