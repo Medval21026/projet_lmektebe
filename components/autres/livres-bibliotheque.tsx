@@ -11,7 +11,7 @@ import {
   supprimerLivreAutres,
   vendreGroupeAutres,
   vendreLivreAutres,
-} from "@/app/bibliotheques-autres/actions";
+} from "@/app/bibliotheques/actions";
 import { VenteGroupeAutresModal } from "./vente-groupe-autres-modal";
 import { partagerMontant } from "@/lib/livres/autres-types";
 import type { Livre } from "@/lib/livres/types";

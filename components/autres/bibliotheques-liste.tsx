@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { BookOpen, ChevronRight, Library, Pencil, Percent, Phone, Plus, TrendingUp } from "lucide-react";
-import { creerBibliothequeAutres, modifierBibliothequeAutres } from "@/app/bibliotheques-autres/actions";
+import { creerBibliothequeAutres, modifierBibliothequeAutres } from "@/app/bibliotheques/actions";
 import type { BibliothequeAutre } from "@/lib/livres/autres-types";
 import { ChampRecherche } from "@/components/livres/champ-recherche";
 import { StatCard } from "@/components/livres/stat-card";
@@ -65,7 +65,7 @@ export function BibliothequesListe({ bibliotheques, toutes, recherche, commissio
     if (recherche) p.set("q", recherche);
     if (c) p.set("commission", c);
     const r = p.toString();
-    return r ? `/bibliotheques-autres?${r}` : "/bibliotheques-autres";
+    return r ? `/bibliotheques?${r}` : "/bibliotheques";
   };
 
   const filtres = [
@@ -90,7 +90,7 @@ export function BibliothequesListe({ bibliotheques, toutes, recherche, commissio
           {/* Recherche (nom ou téléphone) et filtre par commission */}
           <div className="card flex-row flex-wrap items-center gap-3 p-2.5" data-barre-filtres>
             <div className="order-1 min-w-0 flex-1 sm:w-72 sm:flex-none [&_form]:w-full! [&_form]:sm:ms-0!">
-              <ChampRecherche valeurInitiale={recherche} chemin="/bibliotheques-autres" parametres={commission ? { commission } : {}}
+              <ChampRecherche valeurInitiale={recherche} chemin="/bibliotheques" parametres={commission ? { commission } : {}}
                 libelle={t("searchLabel")} placeholder={t("searchPlaceholder")} libelleEffacer={t("searchClear")} />
             </div>
             <nav aria-label={t("filters.label")} className="order-3 w-full min-w-0 sm:order-2 sm:w-auto">
@@ -164,7 +164,7 @@ export function BibliothequesListe({ bibliotheques, toutes, recherche, commissio
               </div>
 
               <div className="mt-auto flex items-center gap-2 border-t border-card-border pt-4 [margin-top:1rem]">
-                <Link href={`/bibliotheques-autres/${b.id}`} className="btn btn-soft inline-flex h-10 flex-1 items-center justify-center gap-1.5 no-underline" data-voir-bibliotheque>
+                <Link href={`/bibliotheques/${b.id}`} className="btn btn-soft inline-flex h-10 flex-1 items-center justify-center gap-1.5 no-underline" data-voir-bibliotheque>
                   {t("card.details")}<ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
                 </Link>
                 <button type="button" className="btn btn-light flex size-10 shrink-0 items-center justify-center rounded-xl p-0" onClick={() => setEdition({ cle: Date.now(), bibliotheque: b })}
@@ -187,7 +187,7 @@ export function BibliothequesListe({ bibliotheques, toutes, recherche, commissio
 
       {ajout > 0 && (
         <BibliothequeFormModal key={ajout} action={creerBibliothequeAutres} onHide={() => setAjout(0)}
-          onSuccess={(_nom, id) => { setAjout(0); router.push(`/bibliotheques-autres/${id}`); }} />
+          onSuccess={(_nom, id) => { setAjout(0); router.push(`/bibliotheques/${id}`); }} />
       )}
       {edition && (
         <BibliothequeFormModal key={edition.cle} bibliotheque={edition.bibliotheque} action={modifierBibliothequeAutres.bind(null, edition.bibliotheque.id)}

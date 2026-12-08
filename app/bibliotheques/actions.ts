@@ -35,8 +35,8 @@ import {
  */
 
 const rafraichir = (bibliothequeId?: number) => {
-  revalidatePath("/bibliotheques-autres");
-  if (bibliothequeId) revalidatePath(`/bibliotheques-autres/${bibliothequeId}`);
+  revalidatePath("/bibliotheques");
+  if (bibliothequeId) revalidatePath(`/bibliotheques/${bibliothequeId}`);
   revalidatePath("/mouvements");
 };
 

@@ -4,6 +4,7 @@ import {
   ChartColumn,
   ClipboardList,
   FileText,
+  LayoutDashboard,
   LayoutGrid,
   Library,
   Store,
@@ -12,7 +13,7 @@ import {
 } from "lucide-react";
 
 /** Clé de rubrique : sert pour les traductions (nav.* et pages.*). */
-export type SectionKey = "dashboard" | "warehouse" | "bookstore" | "myBooks" | "clientOrders" | "payments" | "reports" | "otherLibraries" | "movements";
+export type SectionKey = "dashboard" | "warehouse" | "bookstore" | "overview" | "myBooks" | "clientOrders" | "payments" | "reports" | "otherLibraries" | "movements";
 
 export type NavigationItem = {
   key: SectionKey;
@@ -22,33 +23,42 @@ export type NavigationItem = {
   children?: NavigationItem[];
 };
 
-/** Groupes du menu latéral (titres « Principal » / « Librairie »), comme le design de référence. */
-export type GroupeNavigation = { key: "main" | "library"; items: NavigationItem[] };
+/** Groupe du menu latéral (titre « Principal »). */
+export type GroupeNavigation = { key: "main"; items: NavigationItem[] };
 
+/**
+ * Menu latéral : six rubriques principales ; Ma librairie a quatre
+ * sous-rubriques (Vue d'ensemble, Livres, Achats pour clients, Historique des paiements).
+ */
 export const groupesNavigation: GroupeNavigation[] = [
   {
     key: "main",
     items: [
       { key: "dashboard", href: "/", icon: LayoutGrid },
       { key: "warehouse", href: "/entrepot", icon: Warehouse },
-      { key: "bookstore", href: "/librairie", icon: Store },
-    ],
-  },
-  {
-    key: "library",
-    items: [
-      { key: "myBooks", href: "/librairie/livres", icon: BookOpen },
-      { key: "clientOrders", href: "/librairie/demandes-clients", icon: ClipboardList },
-      { key: "payments", href: "/librairie/paiements", icon: FileText },
-      { key: "reports", href: "/librairie/rapports", icon: ChartColumn },
-      { key: "otherLibraries", href: "/bibliotheques-autres", icon: Library },
+      {
+        key: "bookstore", href: "/librairie", icon: Store,
+        children: [
+          { key: "overview", href: "/librairie", icon: LayoutDashboard },
+          { key: "myBooks", href: "/librairie/livres", icon: BookOpen },
+          { key: "clientOrders", href: "/librairie/demandes-clients", icon: ClipboardList },
+          { key: "payments", href: "/librairie/paiements", icon: FileText },
+        ],
+      },
+      { key: "otherLibraries", href: "/bibliotheques", icon: Library },
       { key: "movements", href: "/mouvements", icon: ArrowLeftRight },
+      { key: "reports", href: "/rapports", icon: ChartColumn },
     ],
   },
 ];
 
-/** Toutes les rubriques, à plat. */
-export const navigation: NavigationItem[] = groupesNavigation.flatMap((g) => g.items);
+/** Rubrique parente de chaque sous-rubrique. */
+const parents = new Map<NavigationItem, NavigationItem>(
+  groupesNavigation.flatMap((g) => g.items.flatMap((p) => (p.children ?? []).map((c) => [c, p] as const))),
+);
+
+/** Rubriques et sous-rubriques, à plat (une rubrique ayant des sous-rubriques est représentée par elles). */
+export const navigation: NavigationItem[] = groupesNavigation.flatMap((g) => g.items.flatMap((i) => i.children ?? [i]));
 
 /** L'URL est dans la rubrique (elle-même ou une de ses pages). */
 export function isActive(pathname: string, href: string): boolean {
@@ -56,14 +66,17 @@ export function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** Rubrique courante : la plus précise correspondant à l'URL (ex. /librairie/livres -> Livres, pas Ma librairie). */
+/** Rubrique courante : la plus précise correspondant à l'URL (ex. /librairie/livres -> Livres). */
 export function getCurrentItem(pathname: string): NavigationItem | undefined {
   return navigation
     .filter((item) => isActive(pathname, item.href))
     .sort((a, b) => b.href.length - a.href.length)[0];
 }
 
+/** Rubrique parente (ex. Ma librairie pour Livres), si c'est une sous-rubrique. */
+export const getParent = (item: NavigationItem): NavigationItem | undefined => parents.get(item);
+
 /** La rubrique est la rubrique courante. */
 export function isCurrent(pathname: string, item: NavigationItem): boolean {
-  return getCurrentItem(pathname)?.href === item.href;
+  return getCurrentItem(pathname) === item;
 }

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { Pencil, Phone } from "lucide-react";
-import { modifierBibliothequeAutres } from "@/app/bibliotheques-autres/actions";
+import { modifierBibliothequeAutres } from "@/app/bibliotheques/actions";
 import type { BibliothequeAutre } from "@/lib/livres/autres-types";
 import { DefinirFilAriane } from "@/components/layout/fil-ariane";
 import { BibliothequeFormModal } from "./bibliotheque-form-modal";

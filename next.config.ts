@@ -7,7 +7,12 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 const nextConfig: NextConfig = {
   // Les anciennes pages par catégorie n'existent plus (classement par type uniquement)
   async redirects() {
-    return [{ source: "/librairie/livres/:categorieId", destination: "/librairie/livres", permanent: false }];
+    return [
+      { source: "/librairie/livres/:categorieId", destination: "/librairie/livres", permanent: false },
+      // Rubriques déplacées : « Bibliothèques » et « Rapports » sont des rubriques principales
+      { source: "/bibliotheques-autres/:chemin*", destination: "/bibliotheques/:chemin*", permanent: false },
+      { source: "/librairie/rapports/:chemin*", destination: "/rapports/:chemin*", permanent: false },
+    ];
   },
   experimental: {
     // Images de couverture jusqu’à 10 Mo (+ champs du formulaire)

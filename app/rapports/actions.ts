@@ -22,13 +22,13 @@ export async function preparerEnvoiRapportVentes(debut: string, fin: string, rem
 /** PDF envoyé : vérifié puis enregistré dans la section Rapports. */
 export async function enregistrerRapportVentes(debut: string, fin: string, remplacer: boolean): Promise<ResultatEnregistrement> {
   const resultat = await enregistrerRapport(debut, fin, remplacer === true);
-  if (resultat.statut === "succes") revalidatePath("/librairie/rapports");
+  if (resultat.statut === "succes") revalidatePath("/rapports");
   return resultat;
 }
 
 /** Croix (x) : supprime le rapport (ligne + PDF) ; les ventes ne changent pas. */
 export async function supprimerRapportVentes(id: number): Promise<ResultatSuppression> {
   const resultat = await supprimerRapport(id);
-  if (resultat.statut === "succes") revalidatePath("/librairie/rapports");
+  if (resultat.statut === "succes") revalidatePath("/rapports");
   return resultat;
 }

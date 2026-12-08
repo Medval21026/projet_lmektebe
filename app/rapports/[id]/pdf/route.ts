@@ -7,7 +7,7 @@ import { nomFichierRapport } from "@/lib/livres/rapports-types";
  * ?telecharger=1 : téléchargement ; sinon affichage (consultation, impression).
  * Nom du fichier : « 2026-11-01 - 2026-11-30.pdf ».
  */
-export async function GET(request: NextRequest, ctx: RouteContext<"/librairie/rapports/[id]/pdf">) {
+export async function GET(request: NextRequest, ctx: RouteContext<"/rapports/[id]/pdf">) {
   const { id } = await ctx.params;
   if (!/^\d{1,15}$/.test(id)) return new Response("Introuvable", { status: 404 });
 

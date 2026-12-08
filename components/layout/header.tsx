@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ChevronRight, Menu } from "lucide-react";
 import { BRAND_NAME, BRAND_NAME_AR } from "@/i18n/brand";
 import { LanguageSwitcher } from "./language-switcher";
-import { getCurrentItem } from "./navigation";
+import { getCurrentItem, getParent } from "./navigation";
 import { useFilAriane } from "./fil-ariane";
 
 type HeaderProps = {
@@ -21,9 +21,12 @@ type HeaderProps = {
 export function Header({ sidebarOpen, onOpenSidebar }: HeaderProps) {
   const pathname = usePathname();
   const t = useTranslations();
-  const current = getCurrentItem(pathname);
+  const sousRubrique = getCurrentItem(pathname);
+  const parent = sousRubrique && getParent(sousRubrique);
+  // Sous-rubrique (ex. Livres) : « Ma librairie › Livres »
+  const current = parent ?? sousRubrique;
   const marque = useLocale() === "ar" ? BRAND_NAME_AR : BRAND_NAME;
-  const dernier = useFilAriane();
+  const dernier = useFilAriane() ?? (parent && sousRubrique ? t(`nav.${sousRubrique.key}`) : null);
 
   return (
     <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-header-border bg-header px-4 text-header-fg sm:px-6 lg:h-[4.5rem] lg:px-10">

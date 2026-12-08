@@ -62,20 +62,25 @@ export function Sidebar({ open, onClose }: SidebarProps) {
             <p className="m-0 px-3 pb-2 text-xs font-medium text-sidebar-subtle">{t(`nav.groups.${groupe.key}`)}</p>
             <ul className="m-0 list-none space-y-1 p-0">
               {groupe.items.map((item) => {
-                const { key, href, icon: Icon } = item;
+                const { key, href, icon: Icon, children } = item;
                 const courant = isCurrent(pathname, item);
+                // Rubrique dont une sous-rubrique est la page courante
+                const ouverte = !!children?.some((c) => isCurrent(pathname, c));
                 return (
                   <li key={href}>
                     <Link
                       href={href}
                       onClick={onClose}
                       aria-current={courant ? "page" : undefined}
+                      data-rubrique-nav={key}
                       className={[
                         "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.95rem] no-underline",
                         "transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-accent",
                         courant
                           ? "bg-sidebar-active font-bold text-white"
-                          : "font-medium text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg",
+                          : ouverte
+                            ? "font-bold text-white hover:bg-sidebar-hover"
+                            : "font-medium text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg",
                       ].join(" ")}
                     >
                       {courant && (
@@ -83,11 +88,41 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                         <span className="absolute inset-y-0 end-0 w-[3px] rounded-full bg-brand-gold" aria-hidden="true" />
                       )}
                       <Icon
-                        className={["size-5 shrink-0 transition-colors", courant ? "text-brand-gold" : "text-sidebar-muted group-hover:text-sidebar-fg"].join(" ")}
+                        className={["size-5 shrink-0 transition-colors", courant || ouverte ? "text-brand-gold" : "text-sidebar-muted group-hover:text-sidebar-fg"].join(" ")}
                         aria-hidden="true"
                       />
                       <span className="truncate">{t(`nav.${key}`)}</span>
                     </Link>
+                    {children && (
+                      // Sous-rubriques, en retrait sous la rubrique
+                      <ul className="m-0 mt-1 list-none space-y-0.5 border-s border-white/10 p-0 ms-[1.4rem] ps-2" data-sous-rubriques={key}>
+                        {children.map((sous) => {
+                          const SousIcone = sous.icon;
+                          const sousCourant = isCurrent(pathname, sous);
+                          return (
+                            <li key={sous.key}>
+                              <Link
+                                href={sous.href}
+                                onClick={onClose}
+                                aria-current={sousCourant ? "page" : undefined}
+                                data-sous-rubrique={sous.key}
+                                className={[
+                                  "group relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm no-underline",
+                                  "transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-accent",
+                                  sousCourant
+                                    ? "bg-sidebar-active font-bold text-white"
+                                    : "font-medium text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg",
+                                ].join(" ")}
+                              >
+                                {sousCourant && <span className="absolute inset-y-0 end-0 w-[3px] rounded-full bg-brand-gold" aria-hidden="true" />}
+                                <SousIcone className={["size-4 shrink-0", sousCourant ? "text-brand-gold" : "text-sidebar-muted group-hover:text-sidebar-fg"].join(" ")} aria-hidden="true" />
+                                <span className="truncate">{t(`nav.${sous.key}`)}</span>
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
                   </li>
                 );
               })}

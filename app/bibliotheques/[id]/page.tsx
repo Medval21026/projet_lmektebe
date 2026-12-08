@@ -22,7 +22,7 @@ function cheminBibliotheque(id: number, type?: TypeLivre | null, recherche?: str
   if (stock) params.set("stock", stock);
   if (recherche) params.set("q", recherche);
   const r = params.toString();
-  return r ? `/bibliotheques-autres/${id}?${r}` : `/bibliotheques-autres/${id}`;
+  return r ? `/bibliotheques/${id}?${r}` : `/bibliotheques/${id}`;
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -124,7 +124,7 @@ export default async function BibliothequePage({ params, searchParams }: Props) 
                 })}
               </ul>
             </nav>
-            <ChampRecherche valeurInitiale={recherche} chemin={`/bibliotheques-autres/${bibliotheque.id}`}
+            <ChampRecherche valeurInitiale={recherche} chemin={`/bibliotheques/${bibliotheque.id}`}
               parametres={{ ...(type ? { type } : {}), ...(etatStock ? { stock: etatStock } : {}) }}
               libelle={tl("books.searchLabel")} placeholder={tl("books.searchPlaceholder")} libelleEffacer={tl("books.searchClear")} />
           </div>
