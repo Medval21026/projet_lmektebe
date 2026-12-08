@@ -25,6 +25,8 @@ import {
   type ResultatVente,
   type TypeLivre,
 } from "@/lib/livres/types";
+import { apercuReglement, enregistrerPdfReglement, lireReglement, preparerEnvoiPdfReglement, reglerBibliotheque } from "@/lib/livres/reglements";
+import type { Reglement, ResultatApercu, ResultatEnvoiReglement, ResultatPdfReglement, ResultatReglement } from "@/lib/livres/reglements-types";
 
 /*
  * Server Actions de « Bibliothèques des autres » (tables *_autres uniquement).
@@ -355,4 +357,40 @@ export async function vendreGroupeAutres(bibliothequeId: number, lignesBrutes: L
     bibliotheque: somme("montant_proprietaire"),
     taux: Number(details?.[0]?.pourcentage_commission ?? 0),
   };
+}
+
+/* ------------------------------------------------------------------------- */
+/* Règlement périodique (« Faire le règlement ») : voir lib/livres/reglements */
+/* ------------------------------------------------------------------------- */
+
+/** Aperçu de la confirmation (rien n'est enregistré : « Annuler » ne change rien). */
+export async function apercuReglementAction(bibliothequeId: number): Promise<ResultatApercu> {
+  return apercuReglement(Number(bibliothequeId));
+}
+
+/** Enregistre le règlement confirmé (une transaction, sans doublon), puis rafraîchit la page. */
+export async function faireReglementAction(bibliothequeId: number, derniereLigne: number, totalVentes: number): Promise<ResultatReglement> {
+  const r = await reglerBibliotheque(Number(bibliothequeId), Number(derniereLigne), Number(totalVentes));
+  if (r.statut === "succes" || r.erreur === "alreadySettled") rafraichir(Number(bibliothequeId));
+  return r;
+}
+
+/** Règlement déjà enregistré (régénération de son PDF). */
+export async function lireReglementAction(bibliothequeId: number, id: number): Promise<Reglement | null> {
+  try {
+    return await lireReglement(Number(bibliothequeId), Number(id));
+  } catch (e) {
+    console.error("lireReglementAction :", e);
+    return null;
+  }
+}
+
+export async function preparerEnvoiPdfReglementAction(bibliothequeId: number, id: number): Promise<ResultatEnvoiReglement> {
+  return preparerEnvoiPdfReglement(Number(bibliothequeId), Number(id));
+}
+
+export async function enregistrerPdfReglementAction(bibliothequeId: number, id: number): Promise<ResultatPdfReglement> {
+  const r = await enregistrerPdfReglement(Number(bibliothequeId), Number(id));
+  if (r.statut === "succes") revalidatePath(`/bibliotheques/${Number(bibliothequeId)}`);
+  return r;
 }

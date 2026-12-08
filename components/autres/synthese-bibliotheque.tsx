@@ -3,23 +3,27 @@
 import { useFormatter, useTranslations, useLocale } from "next-intl";
 import type { StatistiquesBibliotheque } from "@/lib/livres/autres-types";
 import { formaterMontant } from "@/lib/format/montant";
+import { FUSEAU } from "@/lib/livres/rapports-types";
+import { ReglementBibliotheque } from "./reglement-bibliotheque";
 
-type Props = { bibliothequeId: number; nom: string; stats: StatistiquesBibliotheque };
+type Props = { bibliothequeId: number; nom: string; stats: StatistiquesBibliotheque; jours: number };
 
 /**
  * Synthèse d'une bibliothèque (maquette) : carte « Stock » (titres, déposé,
- * vendu, restant, taux de vente) et carte « Finances » (ventes, commission,
- * montant dû à la bibliothèque).
+ * vendu, restant, taux de vente) et carte « Finances » de la PÉRIODE EN COURS
+ * (ventes, commission, part de la bibliothèque à régler) avec le compteur de
+ * jours et « Faire le règlement ».
  */
-export function SyntheseBibliotheque({ stats }: Props) {
+export function SyntheseBibliotheque({ bibliothequeId, stats, jours }: Props) {
   const t = useTranslations("autres.detail");
   const ts = useTranslations("autres.stats");
   const format = useFormatter();
   const locale = useLocale();
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
   const montant = (n: number) => formaterMontant(n, locale);
-  const taux = stats.quantiteDeposee > 0 ? Math.round((stats.quantiteVendue / stats.quantiteDeposee) * 1000) / 10 : 0;
-  const reste = Math.max(0, Math.round((stats.montantBibliotheque - stats.totalRegle) * 100) / 100);
+  const taux = stats.quantiteDeposee > 0 ? Math.round((stats.quantiteVendueTotale / stats.quantiteDeposee) * 1000) / 10 : 0;
+  const reste = stats.montantBibliotheque;
+  const debutPeriode = format.dateTime(new Date(stats.periode.debut), { day: "2-digit", month: "2-digit", year: "numeric", timeZone: FUSEAU, numberingSystem: "latn" });
 
   const Case = ({ libelle, valeur, classe = "bg-[#f4f6f3]", texte = "text-page-fg", detail, ...rest }: { libelle: string; valeur: string; classe?: string; texte?: string; detail?: string; [d: `data-${string}`]: string | undefined }) => (
     <div className={`rounded-xl px-4 py-3.5 ${classe}`} {...rest}>
@@ -37,7 +41,7 @@ export function SyntheseBibliotheque({ stats }: Props) {
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Case libelle={ts("books")} valeur={nombre(stats.livresDifferents)} />
           <Case libelle={ts("deposited")} valeur={nombre(stats.quantiteDeposee)} />
-          <Case libelle={ts("sold")} valeur={nombre(stats.quantiteVendue)} />
+          <Case libelle={ts("sold")} valeur={nombre(stats.quantiteVendueTotale)} />
           <Case libelle={ts("remaining")} valeur={nombre(stats.quantiteRestante)} />
         </div>
         <div className="mt-4" data-taux-vente>
@@ -52,13 +56,18 @@ export function SyntheseBibliotheque({ stats }: Props) {
       </section>
 
       {/* Finances */}
-      <section className="card p-5" aria-labelledby="synthese-finances">
-        <h2 id="synthese-finances" className="m-0 text-sm font-semibold text-page-muted">{t("finance")}</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+      <section className="card space-y-4 p-5" aria-labelledby="synthese-finances" data-finances-periode={stats.periode.debut}>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h2 id="synthese-finances" className="m-0 text-sm font-semibold text-page-muted">{t("finance")}</h2>
+          <span className="text-xs text-page-muted" data-debut-periode>{t("periodSince", { date: debutPeriode })}</span>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
           <Case libelle={ts("revenue")} valeur={montant(stats.chiffreAffaires)} />
           <Case libelle={ts("commission")} valeur={montant(stats.commission)} classe="bg-[#e8f1eb]" texte="text-[#17533a]" />
-          <Case libelle={t("owed")} valeur={montant(reste)} classe="bg-[#fbf1dc]" texte="text-[#7a5200]"
-            detail={stats.totalRegle > 0 ? t("owedDetail", { paid: montant(stats.totalRegle), total: montant(stats.montantBibliotheque) }) : undefined} data-reste-a-payer={String(reste)} />
+          <Case libelle={t("owed")} valeur={montant(reste)} classe="bg-[#fbf1dc]" texte="text-[#7a5200]" data-reste-a-payer={String(reste)} />
+        </div>
+        <div className="border-t border-card-border pt-4">
+          <ReglementBibliotheque bibliothequeId={bibliothequeId} debut={stats.periode.debut} premier={stats.periode.premier} jours={jours} />
         </div>
       </section>
 

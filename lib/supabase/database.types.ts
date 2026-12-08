@@ -330,6 +330,58 @@ export type Database = {
           },
         ]
       }
+      details_reglements_bibliotheques_autres: {
+        Row: {
+          id: number
+          livre_id: number
+          nom_livre: string
+          part_bibliotheque: number
+          prix_unitaire: number
+          quantite: number
+          reglement_id: number
+          total_commission: number
+          total_ventes: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: never
+          livre_id: number
+          nom_livre: string
+          part_bibliotheque: number
+          prix_unitaire: number
+          quantite: number
+          reglement_id: number
+          total_commission: number
+          total_ventes: number
+        }
+        Update: {
+          id?: never
+          livre_id?: number
+          nom_livre?: string
+          part_bibliotheque?: number
+          prix_unitaire?: number
+          quantite?: number
+          reglement_id?: number
+          total_commission?: number
+          total_ventes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "details_reglements_bibliotheques_autres_livre_id_fkey"
+            columns: ["livre_id"]
+            isOneToOne: false
+            referencedRelation: "livres_autres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "details_reglements_bibliotheques_autres_reglement_id_fkey"
+            columns: ["reglement_id"]
+            isOneToOne: false
+            referencedRelation: "reglements_bibliotheques_autres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       details_ventes_entrepot: {
         Row: {
           id: number
@@ -687,22 +739,46 @@ export type Database = {
       reglements_bibliotheques_autres: {
         Row: {
           bibliotheque_id: number
+          created_at: string
+          date_debut: string | null
+          date_fin: string | null
           date_reglement: string
+          derniere_ligne_vente_id: number | null
           id: number
           montant: number
+          pdf_chemin: string | null
+          quantite_vendue: number | null
+          total_commission: number | null
+          total_ventes: number | null
         }
         ComputedFields: never
         Insert: {
           bibliotheque_id: number
+          created_at?: string
+          date_debut?: string | null
+          date_fin?: string | null
           date_reglement?: string
+          derniere_ligne_vente_id?: number | null
           id?: never
           montant: number
+          pdf_chemin?: string | null
+          quantite_vendue?: number | null
+          total_commission?: number | null
+          total_ventes?: number | null
         }
         Update: {
           bibliotheque_id?: number
+          created_at?: string
+          date_debut?: string | null
+          date_fin?: string | null
           date_reglement?: string
+          derniere_ligne_vente_id?: number | null
           id?: never
           montant?: number
+          pdf_chemin?: string | null
+          quantite_vendue?: number | null
+          total_commission?: number | null
+          total_ventes?: number | null
         }
         Relationships: [
           {
@@ -1056,6 +1132,14 @@ export type Database = {
         Returns: number
       }
       normaliser_nom_livre: { Args: { p_nom: string }; Returns: string }
+      regler_bibliotheque_autres: {
+        Args: {
+          p_bibliotheque_id: number
+          p_derniere_ligne: number
+          p_total_ventes: number
+        }
+        Returns: number
+      }
       supprimer_demande_client_librairie: {
         Args: { p_demande_id: number }
         Returns: undefined

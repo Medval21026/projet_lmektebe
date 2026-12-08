@@ -8,6 +8,9 @@ import { BibliothequeEntete } from "@/components/autres/bibliotheque-entete";
 import { LivresBibliotheque } from "@/components/autres/livres-bibliotheque";
 import { RepartitionVentes } from "@/components/autres/repartition-ventes";
 import { SyntheseBibliotheque } from "@/components/autres/synthese-bibliotheque";
+import { HistoriqueReglements } from "@/components/autres/historique-reglements";
+import { listerReglements } from "@/lib/livres/reglements";
+import { joursDepuis } from "@/lib/livres/reglements-types";
 import { ChampRecherche } from "@/components/livres/champ-recherche";
 import { lireBibliothequeAutres, listerLivresBibliotheque, statistiquesBibliotheque } from "@/lib/livres/autres";
 import { nomCorrespond, normaliserRecherche, RECHERCHE_LONGUEUR_MAX } from "@/lib/livres/recherche";
@@ -48,14 +51,15 @@ export default async function BibliothequePage({ params, searchParams }: Props) 
     const bibliotheque = await lireBibliothequeAutres(Number(id));
     if (bibliotheque) {
       const livres = await listerLivresBibliotheque(bibliotheque.id);
-      donnees = { bibliotheque, livres, stats: await statistiquesBibliotheque(bibliotheque.id, livres) };
+      const [stats, reglements] = await Promise.all([statistiquesBibliotheque(bibliotheque.id, livres), listerReglements(bibliotheque.id)]);
+      donnees = { bibliotheque, livres, stats, reglements };
     }
   } catch (e) {
     console.error("Chargement d'une bibliothèque des autres :", e);
     return <ErreurChargement />;
   }
   if (!donnees) notFound();
-  const { bibliotheque, livres, stats } = donnees;
+  const { bibliotheque, livres, stats, reglements } = donnees;
   const tl = await getTranslations("librairie");
   const tTypes = await getTranslations("common.bookTypes");
   const ta = await getTranslations("autres");
@@ -77,11 +81,11 @@ export default async function BibliothequePage({ params, searchParams }: Props) 
     <section className="space-y-6">
       <BibliothequeEntete bibliotheque={bibliotheque} />
 
-      {/* Stock et finances de CETTE bibliothèque uniquement */}
-      <SyntheseBibliotheque bibliothequeId={bibliotheque.id} nom={bibliotheque.nom} stats={stats} />
+      {/* Stock et finances de CETTE bibliothèque uniquement ; finances de la période en cours (depuis le dernier règlement) */}
+      <SyntheseBibliotheque bibliothequeId={bibliotheque.id} nom={bibliotheque.nom} stats={stats} jours={joursDepuis(stats.periode.debut)} />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <LivresPlusVendus livres={stats.plusVendus} />
+        <LivresPlusVendus livres={stats.plusVendus} periode />
         <RepartitionVentes commission={stats.commission} bibliotheque={stats.montantBibliotheque} />
       </div>
 
@@ -129,6 +133,9 @@ export default async function BibliothequePage({ params, searchParams }: Props) 
               libelle={tl("books.searchLabel")} placeholder={tl("books.searchPlaceholder")} libelleEffacer={tl("books.searchClear")} />
           </div>
         } />
+
+      {/* Règlements déjà faits : définitifs, consultables à tout moment */}
+      <HistoriqueReglements bibliothequeId={bibliotheque.id} reglements={reglements} />
     </section>
   );
 }
