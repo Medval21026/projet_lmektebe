@@ -13,7 +13,9 @@ import {
   vendreLivreLibrairie,
 } from "@/app/librairie/actions";
 import type { Livre, ProprieteLivre, TypeLivre } from "@/lib/livres/types";
+import { enregistrerPdfVenteGroupe, vendreParGroupe } from "@/app/librairie/paiements/actions";
 import { AchatMultipleModal } from "./achat-multiple/achat-multiple-modal";
+import { BoutonVenteGroupe } from "./vente-groupe/bouton-vente-groupe";
 import { ConfirmDeleteModal } from "./confirm-delete-modal";
 import { LivreCard } from "./livre-card";
 import { LivreFormModal } from "./livre-form-modal";
@@ -69,7 +71,15 @@ export function LivresManager({ onglets, children, typeParDefaut, proprieteParDe
       <div className="flex items-center gap-2 border-b border-card-border">
         {onglets}
         {tousLesLivres && (
-          <button type="button" className="btn btn-outline-primary btn-sm mb-1 ms-auto inline-flex h-8 shrink-0 items-center gap-1.5 px-2"
+          <div className="ms-auto">
+            <BoutonVenteGroupe compact
+              livres={tousLesLivres.map((l) => ({ id: l.id, nom: l.nom, prixVente: l.prixVente, stock: l.stock }))}
+              vendre={vendreParGroupe}
+              enregistrerPdf={enregistrerPdfVenteGroupe} />
+          </div>
+        )}
+        {tousLesLivres && (
+          <button type="button" className="btn btn-outline-primary btn-sm mb-1 inline-flex h-8 shrink-0 items-center gap-1.5 px-2"
             onClick={() => setAjoutMultiple(Date.now())} title={t("multiAdd.button")} data-ajout-multiple>
             <ListPlus className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline">{t("multiAdd.button")}</span>
