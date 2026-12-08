@@ -3,15 +3,17 @@
 import { useState, type ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import Toast from "react-bootstrap/Toast";
-import { BookOpen, Check, Plus, X } from "lucide-react";
+import { BookOpen, Check, ListPlus, Plus, X } from "lucide-react";
 import {
   ajusterQuantiteLibrairie,
   creerLivreLibrairie,
+  enregistrerPlusieursLivresLibrairie,
   modifierLivreLibrairie,
   supprimerLivreLibrairie,
   vendreLivreLibrairie,
 } from "@/app/librairie/actions";
 import type { Livre, ProprieteLivre, TypeLivre } from "@/lib/livres/types";
+import { AchatMultipleModal } from "./achat-multiple/achat-multiple-modal";
 import { ConfirmDeleteModal } from "./confirm-delete-modal";
 import { LivreCard } from "./livre-card";
 import { LivreFormModal } from "./livre-form-modal";
@@ -37,13 +39,15 @@ type LivresManagerProps = {
   livres?: Livre[];
   /** Message si `livres` est vide */
   messageVide?: string;
+  /** Tous les livres de Ma librairie (ajout de plusieurs livres : un nom connu désigne ce livre) */
+  tousLesLivres?: Livre[];
 };
 
 /**
  * Gestion des livres de « Ma librairie » : bouton d'ajout, cartes et modales
  * (ajout / modification, suppression, quantité) + notifications.
  */
-export function LivresManager({ onglets, children, typeParDefaut, proprieteParDefaut, livres, messageVide }: LivresManagerProps) {
+export function LivresManager({ onglets, children, typeParDefaut, proprieteParDefaut, livres, messageVide, tousLesLivres }: LivresManagerProps) {
   const t = useTranslations();
   const format = useFormatter();
   const [formulaire, setFormulaire] = useState<Formulaire | null>(null);
@@ -52,6 +56,7 @@ export function LivresManager({ onglets, children, typeParDefaut, proprieteParDe
   const [aAjuster, setAAjuster] = useState<Livre | null>(null);
   const [aVendre, setAVendre] = useState<Livre | null>(null);
   const [notification, setNotification] = useState<Notification | null>(null);
+  const [ajoutMultiple, setAjoutMultiple] = useState(0); // 0 : fermé ; sinon clé (modale vierge à chaque ouverture)
 
   const ouvrir = (f: Formulaire) => { setFormulaire(f); setOuvertures((n) => n + 1); };
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
@@ -63,7 +68,15 @@ export function LivresManager({ onglets, children, typeParDefaut, proprieteParDe
     <section className="space-y-6">
       <div className="flex items-center gap-2 border-b border-card-border">
         {onglets}
-        <button type="button" className="btn btn-primary btn-sm mb-1 ms-auto inline-flex size-8 shrink-0 items-center justify-center p-0"
+        {tousLesLivres && (
+          <button type="button" className="btn btn-outline-primary btn-sm mb-1 ms-auto inline-flex h-8 shrink-0 items-center gap-1.5 px-2"
+            onClick={() => setAjoutMultiple(Date.now())} title={t("multiAdd.button")} data-ajout-multiple>
+            <ListPlus className="size-4" aria-hidden="true" />
+            <span className="hidden sm:inline">{t("multiAdd.button")}</span>
+            <span className="sr-only sm:hidden">{t("multiAdd.button")}</span>
+          </button>
+        )}
+        <button type="button" className={`btn btn-primary btn-sm mb-1 inline-flex size-8 shrink-0 items-center justify-center p-0 ${tousLesLivres ? "" : "ms-auto"}`}
           onClick={() => ouvrir({ mode: "ajout" })} title={t("librairie.addBook")} data-ajouter-livre>
           <Plus className="size-4" aria-hidden="true" />
           <span className="sr-only">{t("librairie.addBook")}</span>
@@ -90,6 +103,10 @@ export function LivresManager({ onglets, children, typeParDefaut, proprieteParDe
           ))}
         </div>
       ))}
+
+      {ajoutMultiple > 0 && tousLesLivres && (
+        <AchatMultipleModal key={ajoutMultiple} livres={tousLesLivres} enregistrer={enregistrerPlusieursLivresLibrairie} onHide={() => setAjoutMultiple(0)} />
+      )}
 
       {formulaire && (
         <LivreFormModal

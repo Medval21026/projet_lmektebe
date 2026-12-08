@@ -554,5 +554,46 @@
       "notFound": "Ce rapport a déjà été supprimé.",
       "generic": "La suppression a échoué. Réessayez."
     }
+  },
+  "multiAdd": {
+    "button": "Ajouter plusieurs livres",
+    "title": "Ajouter plusieurs livres",
+    "hint": "Une ligne par livre. Chaque ligne crée un nouveau livre dans « Les livres de commerce », avec son prix et sa quantité, même si un livre du même nom existe déjà.",
+    "book": "Livre",
+    "bookN": "Livre {n}",
+    "quantity": "Quantité",
+    "unitPrice": "Prix unitaire",
+    "lineTotal": "Total",
+    "linesLabel": "Livres à enregistrer",
+    "namePlaceholder": "Nom du livre",
+    "newBook": "Nouveau livre",
+    "newBookDetail": "Livres de commerce · prix de vente {price}",
+    "type": "Type",
+    "typeAuto": "{type} (auto)",
+    "typeAutoEmpty": "Auto (d'après le prix)",
+    "addLine": "Ajouter un autre livre",
+    "remove": "Supprimer la ligne",
+    "removeLine": "Supprimer la ligne {n}",
+    "grandTotal": "Total général",
+    "grandTotalDetail": "{n, plural, =0 {Aucune ligne complète} one {{formatted} livre} other {{formatted} livres}}",
+    "toConfirm": "Prix total à confirmer : <b>{total}</b>",
+    "confirm": "Confirmer et enregistrer",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "success": "{n, plural, one {{formatted} livre enregistré} other {{formatted} livres enregistrés}}",
+    "successDetail": "{copies, plural, one {{copiesFormatted} exemplaire ajouté au stock} other {{copiesFormatted} exemplaires ajoutés au stock}}, dans « Les livres de commerce ».",
+    "successTotal": "Total enregistré : {total}",
+    "again": "Ajouter d'autres livres",
+    "close": "Fermer",
+    "errors": {
+      "noBooks": "Ajoutez au moins un livre.",
+      "tooManyLines": "200 lignes au maximum par opération.",
+      "nameRequired": "Saisissez le nom du livre.",
+      "nameTooLong": "Nom trop long.",
+      "quantityInvalid": "Quantité : nombre entier de 1 à 1 000 000.",
+      "priceInvalid": "Prix unitaire invalide.",
+      "generic": "L'enregistrement a échoué : rien n'a été enregistré. Réessayez."
+    },
+    "sameName": "Un livre du même nom existe déjà (stock {stock}, {price}) : il ne change pas."
   }
 }

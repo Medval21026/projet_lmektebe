@@ -554,5 +554,46 @@
       "notFound": "تم حذف هذا التقرير مسبقًا.",
       "generic": "تعذّر الحذف. حاول مرة أخرى."
     }
+  },
+  "multiAdd": {
+    "button": "إضافة عدة كتب",
+    "title": "إضافة عدة كتب",
+    "hint": "سطر لكل كتاب. كل سطر يُنشئ كتابًا جديدًا في «الكتب المشتراة» بسعره وكميته، حتى لو وُجد كتاب بالاسم نفسه.",
+    "book": "الكتاب",
+    "bookN": "الكتاب {n}",
+    "quantity": "الكمية",
+    "unitPrice": "سعر الوحدة",
+    "lineTotal": "المجموع",
+    "linesLabel": "الكتب المراد تسجيلها",
+    "namePlaceholder": "اسم الكتاب",
+    "newBook": "كتاب جديد",
+    "newBookDetail": "الكتب المشتراة · سعر البيع {price}",
+    "type": "النوع",
+    "typeAuto": "{type} (تلقائي)",
+    "typeAutoEmpty": "تلقائي (حسب السعر)",
+    "addLine": "إضافة كتاب آخر",
+    "remove": "حذف السطر",
+    "removeLine": "حذف السطر {n}",
+    "grandTotal": "المجموع الكلي",
+    "grandTotalDetail": "{n, plural, =0 {لا يوجد سطر مكتمل} one {كتاب واحد} two {كتابان} few {{formatted} كتب} many {{formatted} كتابًا} other {{formatted} كتاب}}",
+    "toConfirm": "المبلغ الإجمالي للتأكيد: <b>{total}</b>",
+    "confirm": "تأكيد وتسجيل",
+    "saving": "جارٍ التسجيل…",
+    "cancel": "إلغاء",
+    "success": "{n, plural, one {تم تسجيل كتاب واحد} two {تم تسجيل كتابين} few {تم تسجيل {formatted} كتب} many {تم تسجيل {formatted} كتابًا} other {تم تسجيل {formatted} كتاب}}",
+    "successDetail": "{copies, plural, one {أُضيفت نسخة واحدة إلى المخزون} two {أُضيفت نسختان إلى المخزون} few {أُضيفت {copiesFormatted} نسخ إلى المخزون} many {أُضيفت {copiesFormatted} نسخة إلى المخزون} other {أُضيفت {copiesFormatted} نسخة إلى المخزون}}، في «الكتب المشتراة».",
+    "successTotal": "المجموع المسجل: {total}",
+    "again": "إضافة كتب أخرى",
+    "close": "إغلاق",
+    "errors": {
+      "noBooks": "أضف كتابًا واحدًا على الأقل.",
+      "tooManyLines": "200 سطر كحد أقصى في العملية الواحدة.",
+      "nameRequired": "أدخل اسم الكتاب.",
+      "nameTooLong": "الاسم طويل جدًا.",
+      "quantityInvalid": "الكمية: عدد صحيح من 1 إلى 1000000.",
+      "priceInvalid": "سعر الوحدة غير صالح.",
+      "generic": "فشل التسجيل: لم يُسجَّل أي شيء. حاول مرة أخرى."
+    },
+    "sameName": "يوجد كتاب بالاسم نفسه (المخزون {stock}، {price}): لن يتغير."
   }
 }

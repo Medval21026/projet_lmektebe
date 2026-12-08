@@ -76,6 +76,7 @@ export default async function MesLivresPage({ searchParams }: Props) {
       typeParDefaut={type ?? undefined}
       proprieteParDefaut={propriete}
       livres={affiches}
+      tousLesLivres={livres}
       messageVide={recherche ? t("books.noResults", { q: recherche }) : etatStock ? t(`books.emptyStock.${etatStock}`) : type ? t("books.emptyFiltered") : t("books.emptyOwnership")}
       onglets={
         <>

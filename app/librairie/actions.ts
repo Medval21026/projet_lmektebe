@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { BUCKET_LIVRES, supabaseServer } from "@/lib/supabase/server";
 import { enregistrerVenteLibrairie } from "@/lib/livres/vente-librairie";
+import { enregistrerAchatMultiple } from "@/lib/livres/achat-multiple";
+import type { ResultatAchatMultiple, SaisieAchatMultiple } from "@/lib/livres/achat-multiple-types";
 import {
   EDITION_LONGUEUR_MAX,
   IMAGE_TAILLE_MAX,
@@ -217,4 +219,17 @@ export async function supprimerLivreLibrairie(id: number): Promise<EtatAction> {
   await supprimerImage(data.image_url);
   rafraichirPages();
   return { statut: "succes", nom: data.nom, jeton: Date.now() };
+}
+
+/**
+ * Plusieurs livres en une opération (bouton « Ajouter plusieurs livres ») :
+ * un seul achat, stock et historique mis à jour, tout ou rien.
+ */
+export async function enregistrerPlusieursLivresLibrairie(saisie: SaisieAchatMultiple): Promise<ResultatAchatMultiple> {
+  const resultat = await enregistrerAchatMultiple(saisie);
+  if (resultat.statut === "succes") {
+    rafraichirPages();
+    revalidatePath("/mouvements");
+  }
+  return resultat;
 }

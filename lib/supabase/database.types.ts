@@ -989,6 +989,13 @@ export type Database = {
         Args: { p_date_achat?: string; p_lignes: Json }
         Returns: number
       }
+      enregistrer_achat_multiple_librairie: {
+        Args: { p_lignes: Json }
+        Returns: {
+          achat_id: number
+          livres_crees: number
+        }[]
+      }
       enregistrer_depot_autres: {
         Args: {
           p_bibliotheque_id: number
