@@ -6,8 +6,12 @@
 
 /** Fuseau de la Mauritanie : les jours commencent et finissent à l'heure locale. */
 export const FUSEAU = "Africa/Nouakchott";
-/** Taille maximale d'un rapport PDF (identique au bucket « rapports »). */
-export const RAPPORT_TAILLE_MAX = 20 * 1024 * 1024;
+/**
+ * Taille maximale d'un rapport PDF (identique au bucket « rapports »).
+ * Environ 4 500 livres vendus différents ; le PDF est envoyé directement au
+ * bucket (adresse signée), il ne passe pas par le serveur de l'application.
+ */
+export const RAPPORT_TAILLE_MAX = 50 * 1024 * 1024;
 /** Une période ne peut pas dépasser 10 ans (protège le serveur). */
 export const PERIODE_JOURS_MAX = 3660;
 
@@ -106,25 +110,16 @@ export type Rapport = {
   debut: string;
   fin: string;
   chiffreAffaires: number;
-  /** Ventes distinctes : une vente de plusieurs livres compte une fois */
+  /** Ventes distinctes : une vente de plusieurs livres compte une fois (enregistré, non affiché) */
   transactions: number;
   quantite: number;
   livresDifferents: number;
-  /** Chiffre d'affaires / quantité (null si rien n'est vendu) */
-  prixMoyen: number | null;
-  /** Bénéfice estimé, seulement si le coût d'achat de CHAQUE livre vendu est connu */
-  benefice: number | null;
-  /** Livres vendus dont le coût d'achat est inconnu */
-  livresSansCout: number;
-  /** Une ligne par livre (identifiant), du plus gros chiffre d'affaires au plus petit */
+  /** Une ligne par livre vendu (identifiant), du plus gros chiffre d'affaires au plus petit ; aucune limite */
   livres: LivreRapport[];
 };
 
-/**
- * Calcule le rapport d'une période à partir de ses lignes de vente.
- * `couts` : coût d'achat unitaire moyen connu par livre (absent = inconnu).
- */
-export function calculerRapport(debut: string, fin: string, lignes: LigneVenteRapport[], couts: Map<number, number>): Rapport {
+/** Calcule le rapport d'une période à partir de TOUTES ses lignes de vente. */
+export function calculerRapport(debut: string, fin: string, lignes: LigneVenteRapport[]): Rapport {
   const parLivre = new Map<number, { nom: string; quantite: number; montant: number }>();
   const ventes = new Set<number>();
   // Montants en centimes entiers : pas d'erreur d'arrondi en additionnant
@@ -149,36 +144,7 @@ export function calculerRapport(debut: string, fin: string, lignes: LigneVenteRa
   }));
   livres.sort((a, b) => b.chiffreAffaires - a.chiffreAffaires || b.quantite - a.quantite || a.nom.localeCompare(b.nom) || a.livreId - b.livreId);
 
-  const sansCout = livres.filter((l) => !couts.has(l.livreId));
-  const benefice = livres.length > 0 && sansCout.length === 0
-    ? arrondir(total / 100 - livres.reduce((s, l) => s + l.quantite * couts.get(l.livreId)!, 0))
-    : null;
-
-  return {
-    debut,
-    fin,
-    chiffreAffaires: total / 100,
-    transactions: ventes.size,
-    quantite,
-    livresDifferents: livres.length,
-    prixMoyen: quantite > 0 ? arrondir(total / 100 / quantite) : null,
-    benefice,
-    livresSansCout: sansCout.length,
-    livres,
-  };
-}
-
-/** Coût unitaire moyen pondéré de chaque livre, d'après ses achats (details_achats_librairie). */
-export function coutsMoyens(achats: { livreId: number; quantite: number; prixAchatUnitaire: number }[]): Map<number, number> {
-  const somme = new Map<number, { q: number; m: number }>();
-  for (const a of achats) {
-    if (!(a.quantite > 0)) continue;
-    const s = somme.get(a.livreId) ?? { q: 0, m: 0 };
-    s.q += a.quantite;
-    s.m += a.quantite * a.prixAchatUnitaire;
-    somme.set(a.livreId, s);
-  }
-  return new Map([...somme].map(([id, s]) => [id, s.m / s.q]));
+  return { debut, fin, chiffreAffaires: total / 100, transactions: ventes.size, quantite, livresDifferents: livres.length, livres };
 }
 
 /* ---------- Échanges avec l'interface ---------- */
@@ -189,7 +155,6 @@ export type DocumentRapport = {
   debut: string;
   fin: string;
   chiffreAffaires: number;
-  transactions: number;
   quantite: number;
   dateGeneration: string;
 };
@@ -198,7 +163,13 @@ export type ResultatPreparation =
   | { statut: "succes"; rapport: Rapport; existe: boolean }
   | { statut: "erreur"; erreur: ErreurPeriode | "generic" };
 
+export type ResultatSuppression = { statut: "succes" } | { statut: "erreur"; erreur: "notFound" | "generic" };
+
 export type CleErreurEnregistrement = ErreurPeriode | "exists" | "pdfInvalid" | "pdfTooLarge" | "generic";
+/** Adresse signée (valable pour ce seul fichier) où le navigateur envoie le PDF. */
+export type ResultatEnvoi =
+  | { statut: "succes"; url: string }
+  | { statut: "erreur"; erreur: CleErreurEnregistrement };
 export type ResultatEnregistrement =
   | { statut: "succes"; id: number }
   | { statut: "erreur"; erreur: CleErreurEnregistrement };

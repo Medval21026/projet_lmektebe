@@ -9,12 +9,12 @@
 \set ON_ERROR_STOP 1
 begin;
 
--- R1 : bucket privé, PDF seulement, 20 Mo
+-- R1 : bucket privé, PDF seulement, 50 Mo (migration 20261217090000)
 do $$
 begin
-  assert (select not public and file_size_limit = 20971520 and allowed_mime_types = array['application/pdf']
+  assert (select not public and file_size_limit = 52428800 and allowed_mime_types = array['application/pdf']
           from storage.buckets where id = 'rapports'), 'R1 bucket rapports';
-  raise notice 'OK  R1 : bucket « rapports » privé, PDF, 20 Mo';
+  raise notice 'OK  R1 : bucket « rapports » privé, PDF, 50 Mo';
 end $$;
 
 set local role authenticated;
@@ -85,17 +85,17 @@ begin
   raise notice 'OK  R4 : régénération sur la même ligne ; la période et la date de création ne changent pas';
 end $$;
 
--- R5 : aucun rapport ne peut être supprimé ; les ventes ne sont pas touchées
+-- R5 : un rapport peut être supprimé (migration 20261217090000) ; les autres et les ventes restent
 do $$
+declare n bigint;
 begin
-  begin
-    delete from public.rapports_librairie;
-    assert false, 'R5 suppression';
-  exception when insufficient_privilege then null;
-  end;
+  select count(*) into n from public.rapports_librairie;
+  delete from public.rapports_librairie where pdf_chemin = 'TEST_un_jour.pdf';
+  assert (select count(*) from public.rapports_librairie) = n - 1, 'R5 suppression';
+  assert exists (select 1 from public.rapports_librairie where pdf_chemin = 'TEST_2026-11-01_2026-11-30.pdf'), 'R5 autre rapport supprimé';
   assert (select ventes = (select count(*) from public.ventes_librairie)
              and lignes = (select count(*) from public.details_ventes_librairie) from t_ref), 'R5 ventes modifiées';
-  raise notice 'OK  R5 : rapports conservés (pas de suppression) ; ventes et lignes inchangées';
+  raise notice 'OK  R5 : suppression d''un seul rapport ; les autres rapports, les ventes et les lignes restent';
 end $$;
 
 -- R6 : anon n'a aucun accès
@@ -112,7 +112,12 @@ begin
     assert false, 'R6 anon crée';
   exception when insufficient_privilege then null;
   end;
-  raise notice 'OK  R6 : anon ne peut ni lire ni créer de rapport';
+  begin
+    delete from public.rapports_librairie;
+    assert false, 'R6 anon supprime';
+  exception when insufficient_privilege then null;
+  end;
+  raise notice 'OK  R6 : anon ne peut ni lire, ni créer, ni supprimer de rapport';
 end $$;
 
 rollback;

@@ -1,7 +1,8 @@
 /*
  * PDF « Rapport des ventes » de Ma librairie, généré dans le navigateur
  * (pages A4 dessinées sur canvas : voir ../pdf/pdf-canvas).
- * Contenu : en-tête Dar Al-Tayseer, période, résumé, tableau des livres vendus.
+ * Contenu : en-tête Dar Al-Tayseer, période, résumé (chiffre d'affaires,
+ * livres vendus, livres différents), tableau de TOUS les livres vendus.
  */
 
 import type { Rapport } from "@/lib/livres/rapports-types";
@@ -19,15 +20,8 @@ export type LibellesRapport = {
   generation: string;
   resume: string;
   chiffreAffaires: string;
-  transactions: string;
   quantite: string;
   livresDifferents: string;
-  prixMoyen: string;
-  benefice: string;
-  /** Valeur affichée quand le bénéfice n'est pas calculé */
-  beneficeNonCalcule: string;
-  /** Explication sous le résumé (coûts inconnus), ou null */
-  noteBenefice: string | null;
   detail: string;
   numero: string;
   livre: string;
@@ -38,6 +32,9 @@ export type LibellesRapport = {
   pied: string;
   page: (n: number, total: number) => string;
 };
+
+/** Qualité JPEG des pages du rapport */
+export const QUALITE_RAPPORT = 0.72;
 
 type Options = {
   rapport: Rapport;
@@ -127,41 +124,25 @@ function dessiner({ rapport, libelles, rtl, montant, nombre }: Options): HTMLCan
   ecrire(libelles.generation, MARGE + pt(14), y + pt(36), { taille: 9.5, couleur: GRIS });
   y += pt(46) + pt(22);
 
-  // Résumé : 6 cases (3 × 2)
+  // Résumé : 3 cases sur une ligne
   titreSection(libelles.resume);
-  const cases: { libelle: string; valeur: string; fort?: boolean; discret?: boolean }[] = [
+  const cases: { libelle: string; valeur: string; fort?: boolean }[] = [
     { libelle: libelles.chiffreAffaires, valeur: montant(rapport.chiffreAffaires), fort: true },
-    { libelle: libelles.transactions, valeur: nombre(rapport.transactions) },
     { libelle: libelles.quantite, valeur: nombre(rapport.quantite) },
     { libelle: libelles.livresDifferents, valeur: nombre(rapport.livresDifferents) },
-    { libelle: libelles.prixMoyen, valeur: rapport.prixMoyen === null ? "—" : montant(rapport.prixMoyen) },
-    rapport.benefice === null
-      ? { libelle: libelles.benefice, valeur: libelles.beneficeNonCalcule, discret: true }
-      : { libelle: libelles.benefice, valeur: montant(rapport.benefice) },
   ];
   const ecart = pt(10);
   const caseL = (utile - 2 * ecart) / 3, caseH = pt(58);
   cases.forEach((c, i) => {
-    const x = MARGE + (i % 3) * (caseL + ecart);
-    const yc = y + Math.floor(i / 3) * (caseH + ecart);
-    rect(x, yc, caseL, caseH, c.fort ? VERT_CLAIR : "#f6f8fa");
-    if (c.fort) rect(x, yc, pt(3), caseH, VERT);
+    const x = MARGE + i * (caseL + ecart);
+    rect(x, y, caseL, caseH, c.fort ? VERT_CLAIR : "#f6f8fa");
+    if (c.fort) rect(x, y, pt(3), caseH, VERT);
     ctx.font = `400 ${pt(9.5)}px ${famille}`;
-    ecrire(couper(ctx, c.libelle, caseL - pt(24), 1)[0], x + pt(12), yc + pt(20), { taille: 9.5, couleur: GRIS });
-    const taille = c.discret ? 11 : 15;
-    ctx.font = `700 ${pt(taille)}px ${famille}`;
-    ecrire(couper(ctx, c.valeur, caseL - pt(24), 1)[0], x + pt(12), yc + pt(44), { taille, gras: true, couleur: c.fort ? VERT : c.discret ? GRIS : ENCRE });
+    ecrire(couper(ctx, c.libelle, caseL - pt(24), 1)[0], x + pt(12), y + pt(20), { taille: 9.5, couleur: GRIS });
+    ctx.font = `700 ${pt(15)}px ${famille}`;
+    ecrire(couper(ctx, c.valeur, caseL - pt(24), 1)[0], x + pt(12), y + pt(44), { taille: 15, gras: true, couleur: c.fort ? VERT : ENCRE });
   });
-  y += 2 * caseH + ecart;
-  if (libelles.noteBenefice) {
-    y += pt(16);
-    ctx.font = `400 ${pt(9)}px ${famille}`;
-    for (const ligne of couper(ctx, libelles.noteBenefice, utile, 3)) {
-      ecrire(ligne, MARGE, y, { taille: 9, couleur: GRIS });
-      y += pt(13);
-    }
-  }
-  y += pt(22);
+  y += caseH + pt(28);
 
   // Tableau détaillé : une ligne par livre
   titreSection(libelles.detail);
@@ -171,6 +152,7 @@ function dessiner({ rapport, libelles, rtl, montant, nombre }: Options): HTMLCan
   } else {
     if (y + pt(28) + pt(26) > basDePage) nouvellePage();
     enTeteTableau();
+    // Tous les livres vendus, sans limite : autant de pages que nécessaire
     rapport.livres.forEach((livre, i) => {
       ctx.font = `400 ${pt(10.5)}px ${famille}`;
       const nomLignes = couper(ctx, livre.nom, livreL - 2 * pad);
@@ -202,5 +184,7 @@ function dessiner({ rapport, libelles, rtl, montant, nombre }: Options): HTMLCan
 /** Génère le PDF du rapport (A4, prêt à imprimer). */
 export async function genererPdfRapport(options: Options): Promise<Blob> {
   await document.fonts?.ready;
-  return pagesEnPdf(dessiner(options), `${options.rapport.debut} - ${options.rapport.fin}`);
+  // Qualité réduite : pages de texte sur fond blanc, et un rapport peut compter
+  // des dizaines de pages (1000 livres et plus) : il doit rester sous la taille maximale.
+  return pagesEnPdf(dessiner(options), `${options.rapport.debut} - ${options.rapport.fin}`, QUALITE_RAPPORT);
 }

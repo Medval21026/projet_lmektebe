@@ -512,7 +512,6 @@
     "cancel": "إلغاء",
     "listTitle": "التقارير المُنشأة",
     "empty": "لا توجد تقارير بعد. ستظهر التقارير المُنشأة هنا.",
-    "transactionsCount": "{n, plural, one {عملية واحدة} two {عمليتان} few {{formatted} عمليات} many {{formatted} عملية} other {{formatted} عملية}}",
     "generatedOn": "أُنشئ في {date}",
     "open": "فتح «{name}»",
     "download": "تنزيل «{name}»",
@@ -523,7 +522,7 @@
       "periodTooLong": "لا يمكن أن تتجاوز الفترة 10 سنوات.",
       "exists": "يوجد تقرير لهذه الفترة مسبقًا.",
       "pdfInvalid": "ملف PDF غير صالح.",
-      "pdfTooLarge": "ملف PDF كبير جدًا (20 ميغابايت كحد أقصى).",
+      "pdfTooLarge": "ملف PDF كبير جدًا (50 ميغابايت كحد أقصى).",
       "pdfGeneration": "تعذّر إنشاء ملف PDF. حاول مرة أخرى.",
       "generic": "تعذّر حفظ التقرير. حاول مرة أخرى."
     },
@@ -533,13 +532,8 @@
       "generatedOn": "أُنشئ في {date}",
       "summary": "الملخص",
       "revenue": "إجمالي المبيعات",
-      "transactions": "عدد العمليات",
       "quantity": "الكتب المباعة",
       "distinctBooks": "عدد العناوين المختلفة",
-      "averagePrice": "متوسط سعر الكتاب",
-      "profit": "الربح التقديري",
-      "profitUnavailable": "غير محسوب",
-      "profitNote": "لم يُحسب الربح: سعر الشراء غير معروف لـ {n, plural, one {كتاب مبيع واحد} two {كتابين مبيعين} few {# كتب مبيعة} many {# كتابًا مبيعًا} other {# كتاب مبيع}}.",
       "detail": "تفاصيل الكتب المباعة",
       "number": "رقم",
       "book": "الكتاب",
@@ -548,6 +542,17 @@
       "revenueColumn": "قيمة المبيعات",
       "noSales": "لا توجد مبيعات في هذه الفترة.",
       "page": "صفحة {n} / {total}"
+    },
+    "booksCount": "{n, plural, one {كتاب واحد مبيع} two {كتابان مبيعان} few {{formatted} كتب مبيعة} many {{formatted} كتابًا مبيعًا} other {{formatted} كتاب مبيع}}",
+    "remove": "حذف {name}",
+    "removeTitle": "حذف التقرير",
+    "removeMessage": "حذف التقرير <b>{name}</b>؟",
+    "removeNote": "سيُحذف ملف PDF نهائيًا. لا تتغير المبيعات: يمكنك إعادة إنشاء هذا التقرير في أي وقت.",
+    "removeConfirm": "حذف",
+    "removing": "جارٍ الحذف…",
+    "removeErrors": {
+      "notFound": "تم حذف هذا التقرير مسبقًا.",
+      "generic": "تعذّر الحذف. حاول مرة أخرى."
     }
   }
 }

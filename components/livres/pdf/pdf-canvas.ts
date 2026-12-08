@@ -104,8 +104,8 @@ function assemblerPdf(jpegs: Uint8Array[], titre: string): Blob {
   return new Blob(morceaux as BlobPart[], { type: "application/pdf" });
 }
 
-/** Convertit les pages dessinées en un PDF A4. */
-export function pagesEnPdf(pages: HTMLCanvasElement[], titre: string): Blob {
-  const jpegs = pages.map((c) => base64EnOctets(c.toDataURL("image/jpeg", 0.9)));
+/** Convertit les pages dessinées en un PDF A4 (qualité JPEG : 0.9 par défaut). */
+export function pagesEnPdf(pages: HTMLCanvasElement[], titre: string, qualite = 0.9): Blob {
+  const jpegs = pages.map((c) => base64EnOctets(c.toDataURL("image/jpeg", qualite)));
   return assemblerPdf(jpegs, titre);
 }

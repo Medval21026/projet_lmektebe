@@ -9,12 +9,14 @@ import { AlertTriangle, CheckCircle2, Download, ExternalLink, FileChartColumn, R
 import { BRAND_FULL_NAME_AR, BRAND_NAME } from "@/i18n/brand";
 import {
   FUSEAU,
+  RAPPORT_TAILLE_MAX,
   nomFichierRapport,
   periodeDuMois,
   verifierPeriode,
   type CleErreurEnregistrement,
   type Rapport,
   type ResultatEnregistrement,
+  type ResultatEnvoi,
   type ResultatPreparation,
 } from "@/lib/livres/rapports-types";
 import { genererPdfRapport } from "./pdf-rapport";
@@ -22,7 +24,8 @@ import { urlRapport, urlTelechargementRapport } from "./urls";
 
 type Props = {
   preparer: (debut: string, fin: string) => Promise<ResultatPreparation>;
-  enregistrer: (debut: string, fin: string, form: FormData, remplacer: boolean) => Promise<ResultatEnregistrement>;
+  preparerEnvoi: (debut: string, fin: string, remplacer: boolean) => Promise<ResultatEnvoi>;
+  enregistrer: (debut: string, fin: string, remplacer: boolean) => Promise<ResultatEnregistrement>;
 };
 
 type Etat =
@@ -43,7 +46,7 @@ const aujourdhui = () => new Intl.DateTimeFormat("en-CA", { timeZone: FUSEAU, ye
  * puis enregistré dans la section Rapports. Une période déjà générée n'est
  * remplacée qu'après confirmation.
  */
-export function GenerateurRapport({ preparer, enregistrer }: Props) {
+export function GenerateurRapport({ preparer, preparerEnvoi, enregistrer }: Props) {
   const t = useTranslations("reports");
   const format = useFormatter();
   const locale = useLocale();
@@ -86,13 +89,8 @@ export function GenerateurRapport({ preparer, enregistrer }: Props) {
           generation: t("pdf.generatedOn", { date: format.dateTime(new Date(), { dateStyle: "long", timeStyle: "short", timeZone: FUSEAU, numberingSystem: "latn" }) }),
           resume: t("pdf.summary"),
           chiffreAffaires: t("pdf.revenue"),
-          transactions: t("pdf.transactions"),
           quantite: t("pdf.quantity"),
           livresDifferents: t("pdf.distinctBooks"),
-          prixMoyen: t("pdf.averagePrice"),
-          benefice: t("pdf.profit"),
-          beneficeNonCalcule: t("pdf.profitUnavailable"),
-          noteBenefice: rapport.benefice === null && rapport.livresSansCout > 0 ? t("pdf.profitNote", { n: rapport.livresSansCout }) : null,
           detail: t("pdf.detail"),
           numero: t("pdf.number"),
           livre: t("pdf.book"),
@@ -111,11 +109,19 @@ export function GenerateurRapport({ preparer, enregistrer }: Props) {
     }
     setEtat({ etat: "envoi" });
     const nom = nomFichierRapport(rapport.debut, rapport.fin);
-    const form = new FormData();
-    form.append("pdf", new File([pdf], nom, { type: "application/pdf" }));
-    const r: ResultatEnregistrement = await enregistrer(rapport.debut, rapport.fin, form, remplacer).catch(() => ({ statut: "erreur", erreur: "generic" }));
-    if (r.statut === "erreur") {
+    if (pdf.size > RAPPORT_TAILLE_MAX) { setEtat({ etat: "erreur", cle: "pdfTooLarge" }); return; }
+    // 1) adresse signée (ce fichier seulement) ; 2) envoi direct au bucket privé ; 3) vérification et enregistrement
+    const envoi: ResultatEnvoi = await preparerEnvoi(rapport.debut, rapport.fin, remplacer).catch(() => ({ statut: "erreur", erreur: "generic" }));
+    if (envoi.statut === "erreur") {
       // Créé entre-temps (autre onglet) : on redemande la confirmation
+      if (envoi.erreur === "exists" && !remplacer) { setEtat({ etat: "confirmation", rapport }); return; }
+      setEtat({ etat: "erreur", cle: envoi.erreur });
+      return;
+    }
+    const televerse = await fetch(envoi.url, { method: "PUT", headers: { "content-type": "application/pdf", "x-upsert": "true" }, body: pdf }).catch(() => null);
+    if (!televerse?.ok) { setEtat({ etat: "erreur", cle: televerse?.status === 413 ? "pdfTooLarge" : "generic" }); return; }
+    const r: ResultatEnregistrement = await enregistrer(rapport.debut, rapport.fin, remplacer).catch(() => ({ statut: "erreur", erreur: "generic" }));
+    if (r.statut === "erreur") {
       if (r.erreur === "exists" && !remplacer) { setEtat({ etat: "confirmation", rapport }); return; }
       setEtat({ etat: "erreur", cle: r.erreur });
       return;

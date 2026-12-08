@@ -6,14 +6,14 @@ import { ActionsRapport } from "@/components/livres/rapports/actions-rapport";
 import { GenerateurRapport } from "@/components/livres/rapports/generateur-rapport";
 import { listerRapports } from "@/lib/livres/rapports";
 import { FUSEAU, nomFichierRapport, type DocumentRapport } from "@/lib/livres/rapports-types";
-import { enregistrerRapportVentes, preparerRapportVentes } from "./actions";
+import { enregistrerRapportVentes, preparerEnvoiRapportVentes, preparerRapportVentes, supprimerRapportVentes } from "./actions";
 
 export const generateMetadata = () => sectionMetadata("reports");
 
 /**
  * Rapports de Ma librairie : génération d'un rapport PDF pour un mois ou une
  * période, et liste des rapports déjà générés (« 2026-11-01 - 2026-11-30.pdf »),
- * conservés d'un mois à l'autre. Les ventes ne sont jamais remises à zéro.
+ * conservés d'un mois à l'autre, supprimables (x). Les ventes ne sont jamais remises à zéro.
  */
 export default async function RapportsPage() {
   let rapports: DocumentRapport[];
@@ -30,7 +30,7 @@ export default async function RapportsPage() {
 
   return (
     <div className="space-y-6">
-      <GenerateurRapport preparer={preparerRapportVentes} enregistrer={enregistrerRapportVentes} />
+      <GenerateurRapport preparer={preparerRapportVentes} preparerEnvoi={preparerEnvoiRapportVentes} enregistrer={enregistrerRapportVentes} />
 
       <section aria-labelledby="rapports-titre" className="space-y-3">
         <h2 id="rapports-titre" className="m-0 text-base font-semibold text-page-fg">{t("listTitle")}</h2>
@@ -56,13 +56,13 @@ export default async function RapportsPage() {
                       <bdi dir="ltr">{nom}</bdi>
                     </div>
                     <div className="truncate text-xs text-page-muted" data-infos-rapport>
-                      {montant(r.chiffreAffaires)} · {t("transactionsCount", { n: r.transactions, formatted: nombre(r.transactions) })}
+                      {montant(r.chiffreAffaires)} · {t("booksCount", { n: r.quantite, formatted: nombre(r.quantite) })}
                     </div>
                     <div className="truncate text-xs text-page-subtle">
                       {t("generatedOn", { date: format.dateTime(new Date(r.dateGeneration), { dateStyle: "medium", timeStyle: "short", timeZone: FUSEAU, numberingSystem: "latn" }) })}
                     </div>
                   </div>
-                  <ActionsRapport id={r.id} nom={nom} />
+                  <ActionsRapport id={r.id} nom={nom} supprimer={supprimerRapportVentes} />
                 </li>
               );
             })}

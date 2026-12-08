@@ -512,7 +512,6 @@
     "cancel": "Annuler",
     "listTitle": "Rapports générés",
     "empty": "Aucun rapport pour l’instant. Les rapports générés apparaîtront ici.",
-    "transactionsCount": "{n, plural, one {{formatted} transaction} other {{formatted} transactions}}",
     "generatedOn": "Généré le {date}",
     "open": "Ouvrir « {name} »",
     "download": "Télécharger « {name} »",
@@ -523,7 +522,7 @@
       "periodTooLong": "La période ne peut pas dépasser 10 ans.",
       "exists": "Un rapport existe déjà pour cette période.",
       "pdfInvalid": "Le fichier PDF est invalide.",
-      "pdfTooLarge": "Le PDF est trop volumineux (20 Mo maximum).",
+      "pdfTooLarge": "Le PDF est trop volumineux (50 Mo maximum).",
       "pdfGeneration": "Le PDF n'a pas pu être créé. Réessayez.",
       "generic": "Le rapport n'a pas pu être enregistré. Réessayez."
     },
@@ -533,13 +532,8 @@
       "generatedOn": "Généré le {date}",
       "summary": "Résumé",
       "revenue": "Chiffre d'affaires total",
-      "transactions": "Transactions",
       "quantity": "Livres vendus",
       "distinctBooks": "Livres différents",
-      "averagePrice": "Prix moyen par livre",
-      "profit": "Bénéfice estimé",
-      "profitUnavailable": "Non calculé",
-      "profitNote": "Bénéfice non calculé : le coût d'achat est inconnu pour {n, plural, one {# livre vendu} other {# livres vendus}}.",
       "detail": "Détail des livres vendus",
       "number": "N°",
       "book": "Livre",
@@ -548,6 +542,17 @@
       "revenueColumn": "Chiffre d'affaires",
       "noSales": "Aucune vente sur cette période.",
       "page": "Page {n} / {total}"
+    },
+    "booksCount": "{n, plural, one {{formatted} livre vendu} other {{formatted} livres vendus}}",
+    "remove": "Supprimer {name}",
+    "removeTitle": "Supprimer le rapport",
+    "removeMessage": "Supprimer le rapport <b>{name}</b> ?",
+    "removeNote": "Le fichier PDF sera effacé définitivement. Les ventes ne changent pas : vous pourrez régénérer ce rapport à tout moment.",
+    "removeConfirm": "Supprimer",
+    "removing": "Suppression…",
+    "removeErrors": {
+      "notFound": "Ce rapport a déjà été supprimé.",
+      "generic": "La suppression a échoué. Réessayez."
     }
   }
 }
