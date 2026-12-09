@@ -17,7 +17,13 @@ const COULEUR_SUIVANTS = "#6a9f80";
  * « Voir tout » ou la ligne de résumé pour les autres. Survol ou focus clavier :
  * infobulle (quantité et montant). En arabe, les barres partent de la droite.
  */
-export function LivresPlusVendus({ livres, periode = false }: { livres: LivreVendu[]; /** Ventes de la période en cours (bibliothèque : depuis le dernier règlement) */ periode?: boolean }) {
+export function LivresPlusVendus({ livres, periode = false, sousTitre }: {
+  livres: LivreVendu[];
+  /** Ventes de la période en cours (bibliothèque : depuis le dernier règlement) */
+  periode?: boolean;
+  /** Sous-titre imposé (Entrepôt : période choisie) ; sinon le texte par défaut */
+  sousTitre?: string;
+}) {
   const t = useTranslations("librairie.topBooks");
   const format = useFormatter();
   const locale = useLocale();
@@ -38,7 +44,7 @@ export function LivresPlusVendus({ livres, periode = false }: { livres: LivreVen
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 id="plus-vendus-titre" className="m-0 text-lg font-bold text-page-fg">{t("title")}</h2>
-            <p className="m-0 mt-0.5 text-xs text-page-muted">{total > 0 ? t(periode ? "subtitleTotalPeriod" : "subtitleTotal", { n: nombre(total) }) : t(periode ? "subtitlePeriod" : "subtitle")}</p>
+            <p className="m-0 mt-0.5 text-xs text-page-muted">{sousTitre ?? (total > 0 ? t(periode ? "subtitleTotalPeriod" : "subtitleTotal", { n: nombre(total) }) : t(periode ? "subtitlePeriod" : "subtitle"))}</p>
           </div>
           {livres.length > NOMBRE_INITIAL && (
             <button type="button" className="shrink-0 border-0 bg-transparent p-0 text-xs font-semibold text-[#17533a] hover:underline" onClick={() => setTous(!tous)}

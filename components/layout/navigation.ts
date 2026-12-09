@@ -4,16 +4,18 @@ import {
   ChartColumn,
   ClipboardList,
   FileText,
+  History,
   LayoutDashboard,
   LayoutGrid,
   Library,
+  Receipt,
   Store,
   Warehouse,
   type LucideIcon,
 } from "lucide-react";
 
 /** Clé de rubrique : sert pour les traductions (nav.* et pages.*). */
-export type SectionKey = "dashboard" | "warehouse" | "bookstore" | "overview" | "myBooks" | "clientOrders" | "payments" | "reports" | "otherLibraries" | "movements";
+export type SectionKey = "dashboard" | "warehouse" | "warehouseOverview" | "warehouseBooks" | "warehouseSales" | "warehouseMovements" | "bookstore" | "overview" | "myBooks" | "clientOrders" | "payments" | "reports" | "otherLibraries" | "movements";
 
 export type NavigationItem = {
   key: SectionKey;
@@ -27,15 +29,24 @@ export type NavigationItem = {
 export type GroupeNavigation = { key: "main"; items: NavigationItem[] };
 
 /**
- * Menu latéral : six rubriques principales ; Ma librairie a quatre
- * sous-rubriques (Vue d'ensemble, Livres, Achats pour clients, Historique des paiements).
+ * Menu latéral : six rubriques principales ; l'Entrepôt a quatre sous-rubriques
+ * (Vue d'ensemble, Livres, Ventes, Mouvements) et Ma librairie quatre aussi
+ * (Vue d'ensemble, Livres, Achats pour clients, Historique des paiements).
  */
 export const groupesNavigation: GroupeNavigation[] = [
   {
     key: "main",
     items: [
       { key: "dashboard", href: "/", icon: LayoutGrid },
-      { key: "warehouse", href: "/entrepot", icon: Warehouse },
+      {
+        key: "warehouse", href: "/entrepot", icon: Warehouse,
+        children: [
+          { key: "warehouseOverview", href: "/entrepot", icon: LayoutDashboard },
+          { key: "warehouseBooks", href: "/entrepot/livres", icon: BookOpen },
+          { key: "warehouseSales", href: "/entrepot/ventes", icon: Receipt },
+          { key: "warehouseMovements", href: "/entrepot/mouvements", icon: History },
+        ],
+      },
       {
         key: "bookstore", href: "/librairie", icon: Store,
         children: [

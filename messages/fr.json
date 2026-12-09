@@ -21,7 +21,11 @@
     "groups": {
       "main": "Principal",
       "library": "Librairie"
-    }
+    },
+    "warehouseOverview": "Vue d'ensemble",
+    "warehouseBooks": "Livres",
+    "warehouseSales": "Ventes",
+    "warehouseMovements": "Mouvements"
   },
   "header": {
     "openMenu": "Ouvrir le menu",
@@ -33,7 +37,7 @@
   },
   "pages": {
     "dashboard": "Vue d'ensemble de l'activité des trois espaces : entrepôt, librairie et bibliothèques des autres.",
-    "warehouse": "Livres, achats, ventes et stock propres à l'entrepôt.",
+    "warehouse": "Livres, stock, ventes et statistiques propres à l'entrepôt.",
     "bookstore": "Livres, achats, ventes et stock propres à ma librairie.",
     "overview": "Vue d’ensemble de ma librairie : chiffres clés, ventes et livres les plus vendus.",
     "otherLibraries": "Bibliothèques partenaires : livres confiés, ventes et commissions.",
@@ -41,7 +45,11 @@
     "myBooks": "Les livres, classés par type.",
     "clientOrders": "Demandes des clients, achats effectués et ventes correspondantes.",
     "payments": "Les PDF des ventes par groupe, au nom de chaque client.",
-    "reports": "Rapports PDF de la bibliothèque, des autres bibliothèques et de l'entrepôt, par mois ou par période."
+    "reports": "Rapports PDF de la bibliothèque, des autres bibliothèques et de l'entrepôt, par mois ou par période.",
+    "warehouseOverview": "Statistiques de l'entrepôt : chiffres clés, ventes par jour et par mois, livres les plus et les moins vendus, état du stock.",
+    "warehouseBooks": "Les livres de l'entrepôt, classés par type, avec leur stock.",
+    "warehouseSales": "Ventes de l'entrepôt : nouvelle vente d'un ou plusieurs livres et historique détaillé.",
+    "warehouseMovements": "Entrées, ventes et corrections de stock de l'entrepôt uniquement."
   },
   "common": {
     "comingSoon": "Contenu à venir",
@@ -876,5 +884,154 @@
   },
   "dashboard": {
     "sections": "Rubriques"
+  },
+  "entrepot": {
+    "books": {
+      "empty": "Aucun livre dans l'entrepôt pour l'instant : ajoutez un premier livre.",
+      "entryRecorded": "entrée de stock enregistrée",
+      "correctionRecorded": "correction de stock enregistrée"
+    },
+    "multiSale": {
+      "button": "Vendre plusieurs livres",
+      "title": "Vente de plusieurs livres",
+      "hint": "Choisissez les livres de l'entrepôt à vendre : une seule vente. Le prix de chaque ligne peut être modifié sans changer la fiche du livre.",
+      "linesLabel": "Livres de la vente",
+      "remove": "Retirer « {name} » de la vente",
+      "total": "Total",
+      "confirm": "Confirmer la vente",
+      "saving": "Enregistrement…",
+      "cancel": "Annuler",
+      "close": "Fermer",
+      "success": "{n, plural, one {Vente enregistrée : {formatted} livre, {copies} exemplaires} other {Vente enregistrée : {formatted} livres, {copies} exemplaires}}",
+      "successTotal": "Total : {total}",
+      "successStock": "Le stock de l'entrepôt a été mis à jour.",
+      "errors": {
+        "noBooks": "Ajoutez au moins un livre.",
+        "duplicateBook": "Ce livre est déjà dans la vente.",
+        "quantityInvalid": "Quantité invalide.",
+        "priceInvalid": "Prix invalide.",
+        "bookNotFound": "Ce livre n'appartient pas à l'entrepôt.",
+        "stockInsufficient": "Stock insuffisant : {n} disponible(s).",
+        "generic": "La vente n'a pas pu être enregistrée : rien n'a été vendu. Réessayez."
+      }
+    },
+    "period": {
+      "label": "Période",
+      "presets": {
+        "7j": "7 jours",
+        "30j": "30 jours",
+        "mois": "Ce mois",
+        "annee": "Cette année",
+        "tout": "Tout"
+      },
+      "from": "Du",
+      "to": "Au",
+      "apply": "Appliquer"
+    },
+    "pagination": {
+      "label": "Pages",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "status": "Page {page} sur {pages}"
+    },
+    "sales": {
+      "count": "Ventes",
+      "copies": "Exemplaires vendus",
+      "revenue": "Chiffre d'affaires",
+      "history": "Historique des ventes",
+      "results": "{n, plural, =0 {Aucune vente} one {{formatted} vente} other {{formatted} ventes}}",
+      "empty": "Aucune vente enregistrée dans l'entrepôt.",
+      "emptyPeriod": "Aucune vente sur cette période.",
+      "summary": "{books, plural, one {# livre} other {# livres}} · {copies, plural, one {# exemplaire} other {# exemplaires}}",
+      "detailCaption": "Détail de la vente n° {id}",
+      "colBook": "Livre",
+      "colType": "Type",
+      "colQuantity": "Quantité",
+      "colUnitPrice": "Prix unitaire",
+      "colTotal": "Total"
+    },
+    "movements": {
+      "directionLabel": "Filtrer par sens",
+      "directions": {
+        "all": "Tous",
+        "entrees": "Entrées",
+        "ventes": "Ventes",
+        "corrections": "Corrections"
+      },
+      "book": "Livre",
+      "allBooks": "Tous les livres",
+      "apply": "Filtrer",
+      "history": "Historique des mouvements",
+      "results": "{n, plural, =0 {Aucun mouvement} one {{formatted} mouvement} other {{formatted} mouvements}}",
+      "empty": "Aucun mouvement de stock dans l'entrepôt.",
+      "emptyFiltered": "Aucun mouvement ne correspond à ces filtres.",
+      "colDate": "Date",
+      "colBook": "Livre",
+      "colKind": "Mouvement",
+      "colQuantity": "Quantité",
+      "kinds": {
+        "entree": "Entrée",
+        "sortie": "Vente",
+        "entryAdjust": "Entrée de stock",
+        "correction": "Correction"
+      }
+    },
+    "stats": {
+      "showData": "Afficher les données",
+      "noSales": "Aucune vente sur cette période",
+      "chartAria": "{title} : {n} barres",
+      "tooltipCopies": "{n} exemplaires",
+      "copies": "exemplaires",
+      "salesCount": "{n, plural, =0 {aucune vente} one {{formatted} vente} other {{formatted} ventes}}",
+      "colDay": "Jour",
+      "colMonth": "Mois",
+      "colSales": "Ventes",
+      "colCopies": "Exemplaires",
+      "colRevenue": "Chiffre d'affaires",
+      "revenueAria": "Chiffre d'affaires cumulé : {total} à la fin de la période",
+      "cumulated": "cumulé",
+      "colCumulated": "Cumul",
+      "periodRange": "Du {from} au {to}",
+      "periodFrom": "Depuis le {from}",
+      "periodTo": "Jusqu'au {to}",
+      "periodAll": "Depuis le début",
+      "revenue": "Chiffre d'affaires",
+      "sold": "Exemplaires vendus",
+      "salesCountLabel": "Ventes",
+      "averageSale": "Vente moyenne",
+      "books": "Livres différents",
+      "booksHint": "Titres de l'entrepôt (aujourd'hui)",
+      "stock": "Exemplaires en stock",
+      "outOfStockPill": "{count, plural, one {{n} livre en rupture} other {{n} livres en rupture}}",
+      "stockHint": "Aucun livre en rupture",
+      "stockValue": "Valeur du stock",
+      "atSalePrice": "Au prix de vente actuel",
+      "byDay": "Ventes par jour",
+      "byDayHint": "Exemplaires vendus chaque jour de la période",
+      "byDayTruncated": "Exemplaires vendus : les {n} derniers jours de la période",
+      "byMonth": "Ventes par mois",
+      "byMonthHint": "Exemplaires vendus chaque mois de la période",
+      "revenueTrend": "Évolution du chiffre d'affaires",
+      "revenueTrendHint": "Chiffre d'affaires cumulé, jour par jour",
+      "byType": "Ventes par type de livre",
+      "byTypeHint": "Exemplaires vendus : petit, moyen et grand",
+      "topBooksTotal": "Exemplaires vendus sur la période, et part de chaque livre sur {n}.",
+      "topBooksHint": "Exemplaires vendus sur la période, du plus vendu au moins vendu",
+      "leastSold": "Livres les moins vendus",
+      "leastSoldHint": "Livres de l'entrepôt les moins vendus sur la période (0 compris)",
+      "noBooks": "Aucun livre dans l'entrepôt",
+      "noSale": "Aucune vente",
+      "stockStatus": "État du stock",
+      "stockStatusHint": "Situation actuelle des livres de l'entrepôt",
+      "stockStatusAria": "{available} disponibles, {low} en stock faible, {out} en rupture",
+      "stockAvailable": "Disponibles",
+      "stockLow": "Stock faible (1 à {n})",
+      "stockOut": "Rupture",
+      "alerts": "{n, plural, =0 {Alertes de stock} one {{formatted} alerte de stock} other {{formatted} alertes de stock}}",
+      "noAlerts": "Aucun livre en rupture ou en stock faible.",
+      "copiesLeft": "{count, plural, one {{n} exemplaire} other {{n} exemplaires}}",
+      "viewOut": "Voir les ruptures",
+      "viewLow": "Voir le stock faible"
+    }
   }
 }
