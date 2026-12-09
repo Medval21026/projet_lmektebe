@@ -6,7 +6,11 @@ import { ChampRecherche } from "@/components/livres/champ-recherche";
 import { LivresEntrepot } from "@/components/entrepot/livres-entrepot";
 import { listerLivresEntrepot } from "@/lib/livres/entrepot";
 import { nomCorrespond, normaliserRecherche, RECHERCHE_LONGUEUR_MAX } from "@/lib/livres/recherche";
-import { ETATS_STOCK, TYPES_LIVRE, aEtatStock, estEtatStock, type EtatStock, type Livre, type TypeLivre } from "@/lib/livres/types";
+import { ETATS_STOCK, TYPES_LIVRE, estEtatStock, type EtatStock, type Livre, type TypeLivre } from "@/lib/livres/types";
+import { etatStockEntrepot } from "@/lib/livres/entrepot-types";
+
+/** Seuils de l'ENTREPÔT (rupture ≤ 30, faible 31 à 70), comme ses badges et ses statistiques. */
+const aEtatStock = (livre: Pick<Livre, "stock">, etat: EtatStock) => etatStockEntrepot(livre.stock) === etat;
 
 type Props = { searchParams: Promise<{ [cle: string]: string | string[] | undefined }> };
 
@@ -24,8 +28,8 @@ function cheminLivresEntrepot(type?: TypeLivre | null, recherche?: string | null
 }
 
 /**
- * Livres de l'Entrepôt : filtres par type et par stock (rupture : 0 ; stock faible :
- * 1 à 9 exemplaires), recherche par nom, cartes avec Vendre / Quantité / Modifier / Supprimer.
+ * Livres de l'Entrepôt : filtres par type et par stock (rupture : 30 ou moins ; stock faible :
+ * 31 à 70 exemplaires), recherche par nom, cartes avec Quantité / Modifier / Supprimer (vente par groupe dans l'en-tête).
  */
 export default async function LivresEntrepotPage({ searchParams }: Props) {
   const parametres = await searchParams;

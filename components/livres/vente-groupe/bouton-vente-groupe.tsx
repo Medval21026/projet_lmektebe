@@ -12,10 +12,13 @@ type BoutonVenteGroupeProps = {
   enregistrerPdf: (id: number, form: FormData) => Promise<ResultatPdf>;
   /** Format de l'en-tête de la page Livres (petit, libellé masqué sur téléphone) */
   compact?: boolean;
+  /** Adresse des PDF et message « PDF enregistré » (Entrepôt) ; par défaut : Ma librairie */
+  cheminPdf?: string;
+  textePdfEnregistre?: string;
 };
 
 /** Bouton « Vendu par groupe » de Ma librairie ; la modale repart vierge à chaque ouverture. */
-export function BoutonVenteGroupe({ livres, vendre, enregistrerPdf, compact }: BoutonVenteGroupeProps) {
+export function BoutonVenteGroupe({ livres, vendre, enregistrerPdf, compact, cheminPdf, textePdfEnregistre }: BoutonVenteGroupeProps) {
   const t = useTranslations("groupSale");
   const [ouvertures, setOuvertures] = useState(0);
   const [ouvert, setOuvert] = useState(false);
@@ -37,7 +40,8 @@ export function BoutonVenteGroupe({ livres, vendre, enregistrerPdf, compact }: B
         ) : t("button")}
       </button>
       {ouvert && (
-        <VenteGroupeModal key={ouvertures} livres={livres} vendre={vendre} enregistrerPdf={enregistrerPdf} onHide={() => setOuvert(false)} />
+        <VenteGroupeModal key={ouvertures} livres={livres} vendre={vendre} enregistrerPdf={enregistrerPdf} onHide={() => setOuvert(false)}
+          cheminPdf={cheminPdf} textePdfEnregistre={textePdfEnregistre} />
       )}
     </>
   );

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f2a20">
+  <title>DAR AL-TAYSIR — Hors connexion</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+      background: #f4f7f5; color: #10231a; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    main { width: 100%; max-width: 26rem; background: #fff; border: 1px solid #dde6e0; border-radius: 18px; padding: 28px 24px; text-align: center;
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
+    img { width: 72px; height: 72px; border-radius: 18px; }
+    h1 { margin: 16px 0 6px; font-size: 1.2rem; }
+    p { margin: 0 0 6px; color: #55665c; font-size: 0.95rem; line-height: 1.55; }
+    .ar { direction: rtl; margin-top: 18px; padding-top: 16px; border-top: 1px solid #eef2ee; }
+    button { margin-top: 20px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 12px; background: #1b5e3b; color: #fff;
+      font: inherit; font-weight: 600; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #c8a858; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/icons/icon-192.png" alt="DAR AL-TAYSIR">
+    <h1>Vous êtes hors connexion</h1>
+    <p>DAR AL-TAYSIR a besoin d'Internet pour afficher vos données.</p>
+    <p>Les ventes, achats et opérations de stock sont impossibles hors connexion : rien n'a été enregistré.</p>
+    <div class="ar" lang="ar">
+      <h1>أنت غير متصل بالإنترنت</h1>
+      <p>يحتاج تطبيق دار التيسير إلى الإنترنت لعرض بياناتك.</p>
+      <p>لا يمكن إجراء المبيعات أو المشتريات أو عمليات المخزون دون اتصال: لم يُسجَّل أي شيء.</p>
+    </div>
+    <button type="button" onclick="location.reload()">Réessayer · أعد المحاولة</button>
+  </main>
+</body>
+</html>

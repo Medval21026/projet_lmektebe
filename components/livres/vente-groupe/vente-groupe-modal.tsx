@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { BRAND_FULL_NAME_AR, BRAND_NAME } from "@/i18n/brand";
 import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
 import { AlertTriangle, CheckCircle2, Download, ExternalLink, FileText, Printer, RotateCcw, ShoppingBag, X } from "lucide-react";
@@ -22,7 +21,7 @@ import {
   type VenteGroupeEnregistree,
 } from "@/lib/livres/vente-groupe-types";
 import { SelecteurLivres } from "./selecteur-livres";
-import { genererPdfVenteGroupe } from "./pdf-vente-groupe";
+import { useGenererPdfVenteGroupe } from "./use-generer-pdf";
 import { imprimerPdf, urlPdf, urlTelechargement } from "./imprimer";
 import { formaterMontant, uniteMonnaie } from "@/lib/format/montant";
 
@@ -39,6 +38,10 @@ type VenteGroupeModalProps = {
   vendre: (saisie: SaisieVenteGroupe) => Promise<ResultatVenteGroupe>;
   enregistrerPdf: (id: number, form: FormData) => Promise<ResultatPdf>;
   onHide: () => void;
+  /** Adresse des PDF (par défaut : Ma librairie, /librairie/paiements ; Entrepôt : /entrepot/ventes) */
+  cheminPdf?: string;
+  /** Message « PDF enregistré » propre à l'espace (par défaut : historique des paiements) */
+  textePdfEnregistre?: string;
 };
 
 /**
@@ -47,7 +50,7 @@ type VenteGroupeModalProps = {
  * totaux recalculés en direct. Après validation : PDF généré, enregistré dans
  * l'historique des paiements, puis ouvrable, téléchargeable et imprimable.
  */
-export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide }: VenteGroupeModalProps) {
+export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide, cheminPdf, textePdfEnregistre }: VenteGroupeModalProps) {
   const t = useTranslations("groupSale");
   const tc = useTranslations("common");
   const format = useFormatter();
@@ -63,6 +66,7 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide }: Ven
   const fichier = useRef<Blob | null>(null);
   const [lienLocal, setLienLocal] = useState<string | null>(null);
   const champClient = useRef<HTMLInputElement>(null);
+  const genererPdf = useGenererPdfVenteGroupe();
 
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
   const montant = (n: number) => formaterMontant(n, locale);
@@ -117,29 +121,7 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide }: Ven
     try {
       if (!fichier.current) {
         setPdf({ etat: "generation" });
-        fichier.current = await genererPdfVenteGroupe({
-          vente: v,
-          rtl: locale === "ar",
-          montant,
-          nombre,
-          dateTexte: format.dateTime(new Date(v.date), { dateStyle: "long", timeStyle: "short", numberingSystem: "latn" }),
-          libelles: {
-            marque: locale === "ar" ? BRAND_FULL_NAME_AR : BRAND_NAME,
-            marqueSecondaire: locale === "ar" ? null : BRAND_FULL_NAME_AR,
-            titre: t("pdf.title"),
-            date: t("pdf.date"),
-            client: t("pdf.client"),
-            telephone: t("pdf.phone"),
-            numero: t("pdf.number"),
-            livre: t("pdf.book"),
-            quantite: t("pdf.quantity"),
-            prixUnitaire: t("pdf.unitPrice"),
-            total: t("pdf.total"),
-            totalGeneral: t("pdf.grandTotal"),
-            merci: t("pdf.thanks"),
-            page: (n, total) => t("pdf.page", { n: nombre(n), total: nombre(total) }),
-          },
-        });
+        fichier.current = await genererPdf(v);
       }
     } catch (e) {
       console.error("PDF vente par groupe :", e);
@@ -225,7 +207,7 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide }: Ven
                     {pdf.etat === "generation" ? t("pdfGenerating") : t("pdfSaving")}
                   </span>
                 )}
-                {pdf.etat === "enregistre" && <span className="mt-0.5 block text-[#17533a]" data-pdf-enregistre>{t("pdfSaved")}</span>}
+                {pdf.etat === "enregistre" && <span className="mt-0.5 block text-[#17533a]" data-pdf-enregistre>{textePdfEnregistre ?? t("pdfSaved")}</span>}
                 {pdf.etat === "erreur" && (
                   <span className="mt-0.5 flex items-start gap-1.5 text-[#a3302a]" role="alert" data-pdf-erreur>
                     <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
@@ -238,13 +220,13 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide }: Ven
           <Modal.Footer className="flex-wrap gap-2 px-4 py-2.5">
             {pdf.etat === "enregistre" && (
               <>
-                <a href={urlPdf(vente.id)} target="_blank" rel="noopener" className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5" data-pdf-ouvrir>
+                <a href={urlPdf(vente.id, cheminPdf)} target="_blank" rel="noopener" className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5" data-pdf-ouvrir>
                   <ExternalLink className="size-4" aria-hidden="true" />{t("open")}
                 </a>
-                <a href={urlTelechargement(vente.id)} className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5" data-pdf-telecharger>
+                <a href={urlTelechargement(vente.id, cheminPdf)} className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5" data-pdf-telecharger>
                   <Download className="size-4" aria-hidden="true" />{t("download")}
                 </a>
-                <button type="button" className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5" onClick={() => imprimerPdf(urlPdf(vente.id))} data-pdf-imprimer>
+                <button type="button" className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5" onClick={() => imprimerPdf(urlPdf(vente.id, cheminPdf))} data-pdf-imprimer>
                   <Printer className="size-4" aria-hidden="true" />{t("print")}
                 </button>
               </>
@@ -275,7 +257,7 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide }: Ven
                   onChange={(e) => { setNomClient(e.target.value); setErreurs((x) => ({ ...x, client: undefined })); }}
                   placeholder={t("clientPlaceholder")} required aria-required="true" aria-invalid={!!erreurs.client || undefined}
                   aria-describedby={erreurs.client ? "vg-client-erreur" : undefined} autoComplete="off" data-champ="client" autoFocus />
-                {erreurs.client && <div id="vg-client-erreur" className="invalid-feedback d-block">{t(`errors.${erreurs.client}`)}</div>}
+                {erreurs.client && <div id="vg-client-erreur" className="invalid-feedback block!">{t(`errors.${erreurs.client}`)}</div>}
               </div>
               <div>
                 <label htmlFor="vg-telephone" className="form-label mb-1 text-sm font-medium">{t("phone")}</label>
@@ -283,13 +265,13 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide }: Ven
                   onChange={(e) => { setTelephone(e.target.value); setErreurs((x) => ({ ...x, telephone: undefined })); }}
                   placeholder={t("phonePlaceholder")} aria-invalid={!!erreurs.telephone || undefined}
                   aria-describedby={erreurs.telephone ? "vg-telephone-erreur" : undefined} autoComplete="off" data-champ="telephone" />
-                {erreurs.telephone && <div id="vg-telephone-erreur" className="invalid-feedback d-block">{t(`errors.${erreurs.telephone}`)}</div>}
+                {erreurs.telephone && <div id="vg-telephone-erreur" className="invalid-feedback block!">{t(`errors.${erreurs.telephone}`)}</div>}
               </div>
             </div>
 
             <div>
               <SelecteurLivres livres={livres} exclus={exclus} onChoisir={ajouter} invalide={!!erreurs.livres} />
-              {erreurs.livres && <div className="invalid-feedback d-block">{t(`errors.${erreurs.livres}`)}</div>}
+              {erreurs.livres && <div className="invalid-feedback block!">{t(`errors.${erreurs.livres}`)}</div>}
             </div>
 
             {/* Livres de la transaction */}

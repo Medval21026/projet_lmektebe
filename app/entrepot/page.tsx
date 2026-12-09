@@ -5,38 +5,27 @@ import { sectionMetadata } from "@/components/layout/page-placeholder";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
 import { LivresPlusVendus } from "@/components/livres/livres-plus-vendus";
 import { PageHeader } from "@/components/ui/page-header";
-import { FiltrePeriode } from "@/components/entrepot/filtre-periode";
-import { CourbeChiffreAffaires, HistogrammeVentes } from "@/components/entrepot/graphiques";
-import { BoutonVenteMultiple } from "@/components/entrepot/vente-multiple-modal";
-import { vendrePlusieursLivresEntrepot } from "@/app/entrepot/actions";
 import { lignesVentesEntrepot, listerLivresEntrepot } from "@/lib/livres/entrepot";
-import { calculerStatistiquesEntrepot, etatStockEntrepot, JOURS_MAX, lirePeriode, SEUIL_STOCK_FAIBLE_ENTREPOT, type CodePeriode } from "@/lib/livres/entrepot-types";
-import { jourLocal } from "@/lib/livres/reglements-types";
+import { calculerStatistiquesEntrepot, etatStockEntrepot, SEUIL_RUPTURE_ENTREPOT, SEUIL_STOCK_FAIBLE_ENTREPOT } from "@/lib/livres/entrepot-types";
 import { formaterMontant } from "@/lib/format/montant";
-
-type Props = { searchParams: Promise<{ [cle: string]: string | string[] | undefined }> };
 
 // Comme « Ma librairie » : la vue d'ensemble porte le nom de l'espace (onglet et titre)
 export const generateMetadata = () => sectionMetadata("warehouse");
 
-const PAR_DEFAUT: CodePeriode = "30j";
 const NOMBRE_MOINS_VENDUS = 5;
 const NOMBRE_ALERTES = 8;
 
 /**
  * Vue d'ensemble / statistiques de l'Entrepôt, calculées UNIQUEMENT à partir de
  * ses livres, de son stock et de ses ventes. Stock : état actuel ; ventes :
- * période choisie (30 derniers jours par défaut).
+ * depuis le début (ni période, ni graphiques).
  */
-export default async function EntrepotPage({ searchParams }: Props) {
-  const parametres = await searchParams;
-  const aujourdhui = jourLocal(new Date());
-  const periode = lirePeriode(parametres, aujourdhui, PAR_DEFAUT);
+export default async function EntrepotPage() {
 
   let donnees;
   try {
     const [livres, lignes] = await Promise.all([listerLivresEntrepot(), lignesVentesEntrepot()]);
-    donnees = { livres, stats: calculerStatistiquesEntrepot(lignes, livres, periode, aujourdhui) };
+    donnees = { livres, stats: calculerStatistiquesEntrepot(lignes, livres) };
   } catch (e) {
     console.error("Chargement des statistiques de l'entrepôt :", e);
     return <ErreurChargement />;
@@ -44,28 +33,23 @@ export default async function EntrepotPage({ searchParams }: Props) {
   const { livres, stats } = donnees;
 
   const t = await getTranslations("entrepot.stats");
+  const te = await getTranslations("entrepot");
   const tn = await getTranslations("nav");
   const tp = await getTranslations("pages");
-  const tTypes = await getTranslations("common.bookTypes");
   const format = await getFormatter();
   const locale = await getLocale();
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
   const montant = (n: number) => formaterMontant(n, locale);
-  const jour = (j: string) => format.dateTime(new Date(`${j}T12:00:00Z`), { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC", numberingSystem: "latn" });
   const parties = (n: number) => { const [chiffres, ...unite] = montant(n).split(" "); return { chiffres, unite: unite.join(" ") }; };
 
-  const textePeriode = periode.du && periode.au ? t("periodRange", { from: jour(periode.du), to: jour(periode.au) })
-    : periode.du ? t("periodFrom", { from: jour(periode.du) }) : periode.au ? t("periodTo", { to: jour(periode.au) }) : t("periodAll");
   const ca = parties(stats.chiffreAffaires);
   const valeurStock = Math.round(livres.reduce((s, l) => s + l.stock * Math.round(l.prixVente * 100), 0)) / 100;
   const valeur = parties(valeurStock);
   const venteMoyenne = stats.nombreVentes > 0 ? stats.chiffreAffaires / stats.nombreVentes : 0;
-  const totalType = stats.parType.reduce((s, p) => s + p.quantite, 0);
-  const pct = (n: number, total: number) => (total > 0 ? Math.round((n / total) * 100) : 0);
   const etats = [
     { cle: "disponible" as const, nombre: stats.disponibles, couleur: "bg-[#1b5e3b]", libelle: t("stockAvailable") },
-    { cle: "faible" as const, nombre: stats.stockFaible, couleur: "bg-[#f4b740]", libelle: t("stockLow", { n: nombre(SEUIL_STOCK_FAIBLE_ENTREPOT) }) },
-    { cle: "rupture" as const, nombre: stats.enRupture, couleur: "bg-[#c2413a]", libelle: t("stockOut") },
+    { cle: "faible" as const, nombre: stats.stockFaible, couleur: "bg-[#f4b740]", libelle: t("stockLow", { from: nombre(SEUIL_RUPTURE_ENTREPOT + 1), to: nombre(SEUIL_STOCK_FAIBLE_ENTREPOT) }) },
+    { cle: "rupture" as const, nombre: stats.enRupture, couleur: "bg-[#c2413a]", libelle: t("stockOutUpTo", { n: nombre(SEUIL_RUPTURE_ENTREPOT) }) },
   ];
 
   const tuile = (Icone: typeof BookOpen, teinte: string, libelle: string, valeurAffichee: React.ReactNode, bas: React.ReactNode, cle: string) => (
@@ -82,11 +66,13 @@ export default async function EntrepotPage({ searchParams }: Props) {
   return (
     <section className="space-y-6" data-espace="entrepot">
       <PageHeader titre={tn("warehouse")} description={tp("warehouseOverview")}
-        actions={<BoutonVenteMultiple livres={livres} vendre={vendrePlusieursLivresEntrepot} />} />
+        actions={
+          <Link href="/entrepot/livres" className="btn btn-primary inline-flex h-10 shrink-0 items-center gap-2 px-3 no-underline sm:px-4" data-voir-livres>
+            <BookOpen className="size-4" aria-hidden="true" />{te("viewBooks")}
+          </Link>
+        } />
 
-      <FiltrePeriode chemin="/entrepot" periode={periode} parDefaut={PAR_DEFAUT} />
-
-      {/* Ventes de la période (carte verte) et stock actuel (3 tuiles) */}
+      {/* Ventes depuis le début (carte verte) et stock actuel (3 tuiles) */}
       <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-[1.45fr_1fr_1fr_1fr]" data-stats="entrepot">
         <div className="flex flex-col justify-between gap-5 rounded-2xl bg-sidebar p-5 text-white shadow-sm md:col-span-3 xl:col-span-1" data-carte-ventes>
           <div className="flex items-start justify-between gap-3">
@@ -96,7 +82,7 @@ export default async function EntrepotPage({ searchParams }: Props) {
               <p className="m-0 mt-1 whitespace-nowrap text-[2.1rem] font-bold leading-tight tabular-nums" data-stat-valeur data-ca={stats.chiffreAffaires}>
                 {ca.chiffres} <span className="text-base font-semibold text-sidebar-muted">{ca.unite}</span>
               </p>
-              <p className="m-0 mt-0.5 text-xs text-sidebar-muted" data-texte-periode>{textePeriode}</p>
+              <p className="m-0 mt-0.5 text-xs text-sidebar-muted" data-texte-periode>{t("periodAll")}</p>
             </div>
           </div>
           <div className="grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
@@ -111,43 +97,6 @@ export default async function EntrepotPage({ searchParams }: Props) {
             ? <span className="inline-flex rounded-full bg-[#fbe9e7] px-2 py-0.5 font-semibold text-[#b23b31]">{t("outOfStockPill", { count: stats.enRupture, n: nombre(stats.enRupture) })}</span>
             : t("stockHint"), "stock")}
         {tuile(Coins, "bg-[#fbf1dc] text-[#9a6a00]", t("stockValue"), <>{valeur.chiffres} <span className="text-sm font-semibold text-page-muted">{valeur.unite}</span></>, t("atSalePrice"), "valeur")}
-      </div>
-
-      {/* Ventes par jour et par mois */}
-      <div className="grid gap-4 xl:grid-cols-2">
-        <HistogrammeVentes id="ventes-jour" points={stats.parJour} granularite="jour" titre={t("byDay")}
-          sousTitre={stats.joursTronques ? t("byDayTruncated", { n: JOURS_MAX }) : t("byDayHint")} />
-        <HistogrammeVentes id="ventes-mois" points={stats.parMois} granularite="mois" titre={t("byMonth")} sousTitre={t("byMonthHint")} />
-      </div>
-
-      {/* Évolution du chiffre d'affaires et répartition par type */}
-      <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
-        <CourbeChiffreAffaires points={stats.cumulParJour} titre={t("revenueTrend")} sousTitre={t("revenueTrendHint")} />
-        <section className="card h-full" aria-labelledby="repartition-type-titre" data-repartition-type>
-          <div className="card-body flex flex-col gap-4 p-5">
-            <div>
-              <h2 id="repartition-type-titre" className="m-0 text-lg font-bold text-page-fg">{t("byType")}</h2>
-              <p className="m-0 mt-0.5 text-xs text-page-muted">{t("byTypeHint")}</p>
-            </div>
-            {totalType === 0 ? (
-              <div className="flex min-h-32 items-center justify-center rounded-xl border border-dashed border-card-border px-4 text-center text-sm text-page-muted" data-graphique-vide>{t("noSales")}</div>
-            ) : (
-              <ul className="m-0 list-none space-y-4 p-0">
-                {stats.parType.map((p) => (
-                  <li key={p.type} data-type-vente={p.type} data-quantite={p.quantite}>
-                    <div className="flex items-baseline justify-between gap-2 text-sm">
-                      <span className="font-semibold text-page-fg">{tTypes(p.type)}</span>
-                      <span className="text-page-muted tabular-nums"><span className="font-bold text-page-fg">{nombre(p.quantite)}</span> · {montant(p.montant)} · <span dir="ltr">{pct(p.quantite, totalType)}%</span></span>
-                    </div>
-                    <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#eef2ee]">
-                      <span className="block h-full rounded-full bg-[#22804f]" style={{ width: `${pct(p.quantite, totalType)}%`, minWidth: p.quantite > 0 ? 4 : 0 }} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
       </div>
 
       {/* Livres les plus et les moins vendus */}
@@ -219,7 +168,7 @@ export default async function EntrepotPage({ searchParams }: Props) {
                     <li key={l.id} className="flex items-center justify-between gap-3 py-2 text-sm" data-alerte={l.id}>
                       <span className="min-w-0 truncate font-medium text-page-fg"><bdi>{l.nom}</bdi></span>
                       <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${rupture ? "bg-[#c2413a] text-white" : "bg-[#f4b740] text-[#3d2a00]"}`}>
-                        {rupture ? t("stockOut") : t("copiesLeft", { count: l.stock, n: nombre(l.stock) })}
+                        {rupture && l.stock <= 0 ? t("stockOut") : t("copiesLeft", { count: l.stock, n: nombre(l.stock) })}
                       </span>
                     </li>
                   );

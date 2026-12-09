@@ -14,6 +14,19 @@ const nextConfig: NextConfig = {
       { source: "/librairie/rapports/:chemin*", destination: "/rapports/:chemin*", permanent: false },
     ];
   },
+  // Service worker de la PWA : toujours relu (mises à jour immédiates), servi comme JavaScript
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
+    ];
+  },
   experimental: {
     // Images de couverture jusqu’à 10 Mo (+ champs du formulaire)
     serverActions: { bodySizeLimit: "11mb" },

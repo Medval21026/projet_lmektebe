@@ -124,14 +124,29 @@ begin
   raise notice 'OK  T9 : nouvelle vente à 25 %%, ancienne vente conserve 20 %% (40 MRU) ; dû au propriétaire = 235';
 end $$;
 
--- Règlement partiel au propriétaire
-insert into public.reglements_bibliotheques_autres (bibliotheque_id, montant)
-select id, 100 from public.bibliotheques_autres where nom = 'Bibliothèque Test A';
+-- Règlement au propriétaire. Depuis la migration 20261222090000 (règlements par période),
+-- un règlement couvre TOUTES les ventes de la période et passe par regler_bibliotheque_autres :
+-- l'ancien règlement partiel (insertion directe d'un montant) est refusé par la base.
+-- La fonction est appelée par le serveur de l'application (rôle service_role).
+set local role service_role;
 do $$
+declare
+  v_bib   bigint := (select id from public.bibliotheques_autres where nom = 'Bibliothèque Test A');
+  v_der   bigint;
+  v_total numeric;
 begin
-  assert (select solde_restant from public.soldes_bibliotheques_autres where nom = 'Bibliothèque Test A') = 135, 'solde restant <> 135';
-  raise notice 'OK  Règlement de 100 MRU -> solde restant 135';
+  select max(id), sum(montant_total) into v_der, v_total from public.details_ventes_livres_autres where bibliotheque_id = v_bib;
+  perform public.regler_bibliotheque_autres(v_bib, v_der, v_total);
+  assert (select montant from public.reglements_bibliotheques_autres where bibliotheque_id = v_bib) = 235, 'montant réglé <> 235';
+  assert (select solde_restant from public.soldes_bibliotheques_autres where nom = 'Bibliothèque Test A') = 0, 'solde restant <> 0';
+  begin
+    insert into public.reglements_bibliotheques_autres (bibliotheque_id, montant) values (v_bib, 100);
+    raise exception 'règlement partiel accepté';
+  exception when check_violation then null;
+  end;
+  raise notice 'OK  Règlement de la période (235 MRU) -> solde restant 0 ; règlement partiel refusé';
 end $$;
+set local role authenticated;
 
 -- Test 10 : mouvements des trois espaces, cohérents avec les stocks
 do $$

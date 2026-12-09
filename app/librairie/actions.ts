@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { dernierMouvement } from "@/lib/livres/mouvements";
 import { BUCKET_LIVRES, supabaseServer } from "@/lib/supabase/server";
 import { enregistrerVenteLibrairie } from "@/lib/livres/vente-librairie";
 import { enregistrerAchatMultiple } from "@/lib/livres/achat-multiple";
@@ -252,4 +253,14 @@ export async function enregistrerPlusieursLivresLibrairie(saisie: SaisieAchatMul
     revalidatePath("/mouvements");
   }
   return resultat;
+}
+
+/** Fenêtre « Quantité » : variation du dernier mouvement de ce livre (librairie uniquement), null si aucun, « erreur » si la lecture échoue. */
+export async function dernierMouvementLibrairie(id: number): Promise<number | null | "erreur"> {
+  try {
+    return await dernierMouvement("librairie", id);
+  } catch (e) {
+    console.error("dernierMouvementLibrairie :", e);
+    return "erreur"; // affiché comme indisponible, jamais comme « Aucun mouvement »
+  }
 }

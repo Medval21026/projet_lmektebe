@@ -23,20 +23,23 @@ type LivreCardProps = {
   onDelete: (livre: Livre) => void;
   /** Gestion individuelle de la quantité (hors modale d'ajout) */
   onAdjust: (livre: Livre) => void;
-  onSell: (livre: Livre) => void;
+  /** Absent : pas de bouton « Vendre » (Entrepôt : seule la vente par groupe existe) */
+  onSell?: (livre: Livre) => void;
+  /** État du stock calculé par l'espace (Entrepôt : ses propres seuils) ; par défaut, règle de Ma librairie */
+  etat?: "rupture" | "faible" | "disponible";
 };
 
 /**
  * Carte compacte d'un livre : couverture bien visible, quantité et prix avec icônes,
  * disponibilité, et actions Vendre / Quantité / Supprimer (modifier en haut).
  */
-export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCardProps) {
+export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell, etat: etatImpose }: LivreCardProps) {
   const t = useTranslations();
   const format = useFormatter();
   const locale = useLocale();
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
 
-  const etat = etatStockLivre(livre);
+  const etat = etatImpose ?? etatStockLivre(livre);
   const badge = {
     disponible: { classe: "bg-[#1b5e3b] text-white", texte: t("librairie.card.available") },
     faible: { classe: "bg-[#f4b740] text-[#3d2a00]", texte: t("librairie.card.lowStock") },
@@ -118,7 +121,7 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
       </div>
 
       <div className="card-footer flex items-center gap-2 border-card-border bg-[#fafbfa] px-4 py-3 sm:px-5">
-        <button
+        {onSell && <button
           type="button"
           onClick={() => onSell(livre)}
           disabled={livre.stock === 0}
@@ -128,7 +131,7 @@ export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell }: LivreCa
         >
           <ShoppingCart className="size-4" aria-hidden="true" />
           {t("librairie.card.sell")}
-        </button>
+        </button>}
         <button
           type="button"
           onClick={() => onAdjust(livre)}

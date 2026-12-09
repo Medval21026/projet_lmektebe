@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
 import { ArrowDown, ArrowUp, BookOpen, Check, Layers, PackagePlus } from "lucide-react";
 import { QUANTITE_MAX, type CleErreur, type Livre, type ResultatQuantite } from "@/lib/livres/types";
+import { texteVariation } from "@/lib/livres/mouvements-types";
 import { Compteur } from "./compteur";
 
 type QuantiteModalProps = {
@@ -14,19 +15,29 @@ type QuantiteModalProps = {
   ajuster: (id: number, quantiteAttendue: number, nouvelle: string) => Promise<ResultatQuantite>;
   onHide: () => void;
   onSuccess: (resultat: Extract<ResultatQuantite, { statut: "succes" }>, ecart: number) => void;
+  /** Variation du dernier mouvement de ce livre dans le MÊME système (null : aucun ; « erreur » : lecture impossible) */
+  dernierMouvement: (id: number) => Promise<number | null | "erreur">;
 };
 
 /**
  * Ajustement de la quantité : écart à ajouter (ou retirer) avec − / +, aperçu en direct
  * (+5, nouvelle quantité 505) avant d'appliquer. Enregistré comme mouvement d'ajustement.
  */
-export function QuantiteModal({ livre, ajuster, onHide, onSuccess }: QuantiteModalProps) {
+export function QuantiteModal({ livre, ajuster, onHide, onSuccess, dernierMouvement }: QuantiteModalProps) {
   const t = useTranslations();
   const format = useFormatter();
   const [actuelle, setActuelle] = useState(livre.stock);
   const [saisie, setSaisie] = useState("0");
   const [erreur, setErreur] = useState<CleErreur | null>(null);
   const [enCours, startTransition] = useTransition();
+  // undefined : chargement ; lu une fois à l'ouverture (lecture seule)
+  const [dernier, setDernier] = useState<number | null | "erreur" | undefined>(undefined);
+
+  useEffect(() => {
+    let actif = true;
+    dernierMouvement(livre.id).then((v) => { if (actif) setDernier(v); }, () => { if (actif) setDernier("erreur"); });
+    return () => { actif = false; };
+  }, [dernierMouvement, livre.id]);
 
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
   const entier = /^[+-]?\d+$/.test(saisie.trim());
@@ -74,6 +85,12 @@ export function QuantiteModal({ livre, ajuster, onHide, onSuccess }: QuantiteMod
               <p className="m-0 truncate text-sm font-semibold text-page-fg">{livre.nom}</p>
               <p className="m-0 text-page-muted">
                 {t("librairie.quantity.current")} : <strong className="text-page-fg" data-quantite-actuelle={actuelle}>{nombre(actuelle)}</strong>
+              </p>
+              <p className="m-0 text-page-muted" data-dernier-mouvement={dernier === undefined ? "chargement" : dernier === null ? "aucun" : dernier}>
+                {dernier === undefined ? <span className="text-page-subtle">{t("librairie.quantity.lastMovement")} : …</span>
+                  : dernier === "erreur" ? <>{t("librairie.quantity.lastMovement")} : —</>
+                  : dernier === null ? t("librairie.quantity.noMovement")
+                  : <>{t("librairie.quantity.lastMovement")} : <strong className={dernier > 0 ? "text-[#17533a]" : "text-[#b4342d]"} dir="ltr">{texteVariation(dernier)}</strong></>}
               </p>
             </div>
           </div>

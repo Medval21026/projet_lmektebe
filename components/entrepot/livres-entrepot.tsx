@@ -1,26 +1,26 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { useFormatter, useTranslations, useLocale } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import Toast from "react-bootstrap/Toast";
 import { BookOpen, Check, Plus, X } from "lucide-react";
 import {
   ajusterQuantiteEntrepot,
   creerLivreEntrepot,
+  dernierMouvementEntrepot,
+  enregistrerPdfVenteGroupeEntrepot,
   modifierLivreEntrepot,
   supprimerLivreEntrepot,
-  vendreLivreEntrepot,
-  vendrePlusieursLivresEntrepot,
+  vendreParGroupeEntrepot,
 } from "@/app/entrepot/actions";
+import { CHEMIN_PDF_ENTREPOT, etatStockEntrepot } from "@/lib/livres/entrepot-types";
 import type { Livre, TypeLivre } from "@/lib/livres/types";
 import { PageHeader } from "@/components/ui/page-header";
 import { ConfirmDeleteModal } from "@/components/livres/confirm-delete-modal";
 import { LivreCard } from "@/components/livres/livre-card";
 import { LivreFormModal } from "@/components/livres/livre-form-modal";
 import { QuantiteModal } from "@/components/livres/quantite-modal";
-import { VenteModal } from "@/components/livres/vente-modal";
-import { BoutonVenteMultiple } from "./vente-multiple-modal";
-import { formaterMontant } from "@/lib/format/montant";
+import { BoutonVenteGroupe } from "@/components/livres/vente-groupe/bouton-vente-groupe";
 
 type Formulaire = { mode: "ajout" } | { mode: "modification"; livre: Livre };
 type Message = { titre: string; detail?: string };
@@ -30,7 +30,7 @@ type Props = {
   description: string;
   /** Livres affichés (après filtres et recherche) */
   livres: Livre[];
-  /** Tous les livres de l'entrepôt (vente de plusieurs livres) */
+  /** Tous les livres de l'entrepôt (vente par groupe) */
   tousLesLivres: Livre[];
   /** Type présélectionné à l'ajout (filtre actif) */
   typeParDefaut?: TypeLivre;
@@ -40,23 +40,21 @@ type Props = {
 };
 
 /**
- * Livres de l'Entrepôt : mêmes cartes et fenêtres que « Mes livres » (Vendre,
- * Quantité, Modifier, Supprimer), branchées sur les actions de l'entrepôt.
+ * Livres de l'Entrepôt : mêmes cartes et fenêtres que « Mes livres » (Quantité,
+ * Modifier, Supprimer), branchées sur les actions de l'entrepôt. La seule vente
+ * est la vente par groupe (bouton de l'en-tête) : pas de « Vendre » sur les cartes.
  * Pas d'ajout multiple, pas d'achats, pas de propriété (Mes livres / commerce).
  */
 export function LivresEntrepot({ titre, description, livres, tousLesLivres, typeParDefaut, children, messageVide }: Props) {
   const t = useTranslations();
   const format = useFormatter();
-  const locale = useLocale();
   const [formulaire, setFormulaire] = useState<Formulaire | null>(null);
   const [ouvertures, setOuvertures] = useState(0); // remonte la modale à chaque ouverture (état vierge)
   const [aSupprimer, setASupprimer] = useState<Livre | null>(null);
   const [aAjuster, setAAjuster] = useState<Livre | null>(null);
-  const [aVendre, setAVendre] = useState<Livre | null>(null);
   const [message, setMessage] = useState<(Message & { id: number }) | null>(null);
 
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
-  const montant = (n: number) => formaterMontant(n, locale);
   const notifier = (m: Message) => setMessage({ ...m, id: Date.now() });
   const ouvrir = (f: Formulaire) => { setFormulaire(f); setOuvertures((n) => n + 1); };
 
@@ -65,7 +63,8 @@ export function LivresEntrepot({ titre, description, livres, tousLesLivres, type
       <PageHeader titre={titre} description={description}
         actions={
           <>
-            <BoutonVenteMultiple livres={tousLesLivres} vendre={vendrePlusieursLivresEntrepot} />
+            <BoutonVenteGroupe compact livres={tousLesLivres.map((l) => ({ id: l.id, nom: l.nom, prixVente: l.prixVente, stock: l.stock }))} vendre={vendreParGroupeEntrepot} enregistrerPdf={enregistrerPdfVenteGroupeEntrepot}
+              cheminPdf={CHEMIN_PDF_ENTREPOT} textePdfEnregistre={t("entrepot.sales.pdfSaved")} />
             <button type="button" className="btn btn-outline-secondary inline-flex h-10 shrink-0 items-center gap-2 px-3 sm:px-4"
               onClick={() => ouvrir({ mode: "ajout" })} title={t("librairie.addBook")} data-ajouter-livre>
               <Plus className="size-4" aria-hidden="true" />
@@ -88,7 +87,7 @@ export function LivresEntrepot({ titre, description, livres, tousLesLivres, type
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" data-livres-entrepot>
           {livres.map((livre) => (
             <LivreCard key={livre.id} livre={livre} onEdit={(l) => ouvrir({ mode: "modification", livre: l })}
-              onDelete={setASupprimer} onAdjust={setAAjuster} onSell={setAVendre} />
+              onDelete={setASupprimer} onAdjust={setAAjuster} etat={etatStockEntrepot(livre.stock)} />
           ))}
         </div>
       )}
@@ -106,24 +105,13 @@ export function LivresEntrepot({ titre, description, livres, tousLesLivres, type
       )}
 
       {aAjuster && (
-        <QuantiteModal key={aAjuster.id} livre={aAjuster} ajuster={ajusterQuantiteEntrepot} onHide={() => setAAjuster(null)}
+        <QuantiteModal key={aAjuster.id} livre={aAjuster} ajuster={ajusterQuantiteEntrepot} dernierMouvement={dernierMouvementEntrepot} onHide={() => setAAjuster(null)}
           onSuccess={(r, ecart) => {
             setAAjuster(null);
             if (!r.modifiee) { notifier({ titre: t("librairie.toast.quantityUnchanged", { name: r.nom }) }); return; }
             notifier({
               titre: t("librairie.toast.quantity", { name: r.nom, delta: `${ecart > 0 ? "+" : "−"}${nombre(Math.abs(ecart))}` }),
               detail: `${t("librairie.toast.quantityNow", { quantity: nombre(r.quantite) })} · ${t(ecart > 0 ? "entrepot.books.entryRecorded" : "entrepot.books.correctionRecorded")}`,
-            });
-          }} />
-      )}
-
-      {aVendre && (
-        <VenteModal key={aVendre.id} livre={aVendre} vendre={vendreLivreEntrepot} onHide={() => setAVendre(null)}
-          onSuccess={(r) => {
-            setAVendre(null);
-            notifier({
-              titre: t("librairie.toast.sold", { count: r.quantite, n: nombre(r.quantite), name: r.nom }),
-              detail: t("librairie.toast.soldDetail", { price: montant(r.prixUnitaire), total: montant(r.total) }),
             });
           }} />
       )}

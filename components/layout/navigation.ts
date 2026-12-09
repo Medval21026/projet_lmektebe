@@ -4,7 +4,6 @@ import {
   ChartColumn,
   ClipboardList,
   FileText,
-  History,
   LayoutDashboard,
   LayoutGrid,
   Library,
@@ -15,7 +14,7 @@ import {
 } from "lucide-react";
 
 /** Clé de rubrique : sert pour les traductions (nav.* et pages.*). */
-export type SectionKey = "dashboard" | "warehouse" | "warehouseOverview" | "warehouseBooks" | "warehouseSales" | "warehouseMovements" | "bookstore" | "overview" | "myBooks" | "clientOrders" | "payments" | "reports" | "otherLibraries" | "movements";
+export type SectionKey = "dashboard" | "warehouse" | "warehouseOverview" | "warehouseBooks" | "warehouseSales" | "bookstore" | "overview" | "myBooks" | "clientOrders" | "payments" | "reports" | "otherLibraries" | "movements";
 
 export type NavigationItem = {
   key: SectionKey;
@@ -44,7 +43,6 @@ export const groupesNavigation: GroupeNavigation[] = [
           { key: "warehouseOverview", href: "/entrepot", icon: LayoutDashboard },
           { key: "warehouseBooks", href: "/entrepot/livres", icon: BookOpen },
           { key: "warehouseSales", href: "/entrepot/ventes", icon: Receipt },
-          { key: "warehouseMovements", href: "/entrepot/mouvements", icon: History },
         ],
       },
       {

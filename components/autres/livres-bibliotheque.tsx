@@ -6,6 +6,7 @@ import Toast from "react-bootstrap/Toast";
 import { BookOpen, Check, Plus, ShoppingBag, X } from "lucide-react";
 import {
   ajusterQuantiteAutres,
+  dernierMouvementAutres,
   creerLivreAutres,
   modifierLivreAutres,
   supprimerLivreAutres,
@@ -107,7 +108,7 @@ export function LivresBibliotheque({ bibliothequeId, commission, livres, tousLes
       )}
 
       {aAjuster && (
-        <QuantiteModal key={aAjuster.id} livre={aAjuster} ajuster={ajusterQuantiteAutres} onHide={() => setAAjuster(null)}
+        <QuantiteModal key={aAjuster.id} livre={aAjuster} ajuster={ajusterQuantiteAutres} dernierMouvement={dernierMouvementAutres} onHide={() => setAAjuster(null)}
           onSuccess={(r, ecart) => {
             setAAjuster(null);
             if (!r.modifiee) { notifier({ titre: t("librairie.toast.quantityUnchanged", { name: r.nom }) }); return; }

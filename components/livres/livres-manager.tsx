@@ -6,6 +6,7 @@ import Toast from "react-bootstrap/Toast";
 import { BookOpen, Check, ListPlus, Plus, X } from "lucide-react";
 import {
   ajusterQuantiteLibrairie,
+  dernierMouvementLibrairie,
   creerLivreLibrairie,
   enregistrerPlusieursLivresLibrairie,
   modifierLivreLibrairie,
@@ -152,6 +153,7 @@ export function LivresManager({ onglets, children, typeParDefaut, proprieteParDe
           key={aAjuster.id}
           livre={aAjuster}
           ajuster={ajusterQuantiteLibrairie}
+          dernierMouvement={dernierMouvementLibrairie}
           onHide={() => setAAjuster(null)}
           onSuccess={(r, ecart) => {
             setAAjuster(null);

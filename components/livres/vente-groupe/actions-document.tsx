@@ -12,8 +12,9 @@ import { imprimerPdf, urlPdf, urlTelechargement } from "./imprimer";
 /**
  * Consulter, télécharger, imprimer ou retirer (x) un PDF de l'historique des paiements.
  * Le retrait demande une confirmation ; la vente elle-même reste enregistrée.
+ * Entrepôt : `base` = /entrepot/ventes et pas de retrait (`retirer` absent).
  */
-export function ActionsDocument({ id, nom, retirer }: { id: number; nom: string; retirer: (id: number) => Promise<ResultatRetrait> }) {
+export function ActionsDocument({ id, nom, retirer, base }: { id: number; nom: string; retirer?: (id: number) => Promise<ResultatRetrait>; base?: string }) {
   const t = useTranslations("payments");
   const router = useRouter();
   const [confirmation, setConfirmation] = useState(false);
@@ -24,6 +25,7 @@ export function ActionsDocument({ id, nom, retirer }: { id: number; nom: string;
   const fermer = () => { if (!enCours) { setConfirmation(false); setErreur(null); } };
   const confirmer = () => {
     setErreur(null);
+    if (!retirer) return;
     demarrer(async () => {
       const r = await retirer(id);
       if (r.statut === "succes") { setConfirmation(false); router.refresh(); }
@@ -33,21 +35,21 @@ export function ActionsDocument({ id, nom, retirer }: { id: number; nom: string;
 
   return (
     <div className="flex shrink-0 gap-2">
-      <a href={urlPdf(id)} target="_blank" rel="noopener" className={bouton} aria-label={t("open", { name: nom })} title={t("open", { name: nom })} data-ouvrir>
+      <a href={urlPdf(id, base)} target="_blank" rel="noopener" className={bouton} aria-label={t("open", { name: nom })} title={t("open", { name: nom })} data-ouvrir>
         <ExternalLink className="size-4" aria-hidden="true" />
       </a>
-      <a href={urlTelechargement(id)} className={bouton} aria-label={t("download", { name: nom })} title={t("download", { name: nom })} data-telecharger>
+      <a href={urlTelechargement(id, base)} className={bouton} aria-label={t("download", { name: nom })} title={t("download", { name: nom })} data-telecharger>
         <Download className="size-4" aria-hidden="true" />
       </a>
-      <button type="button" className={bouton} onClick={() => imprimerPdf(urlPdf(id))} aria-label={t("print", { name: nom })} title={t("print", { name: nom })} data-imprimer>
+      <button type="button" className={bouton} onClick={() => imprimerPdf(urlPdf(id, base))} aria-label={t("print", { name: nom })} title={t("print", { name: nom })} data-imprimer>
         <Printer className="size-4" aria-hidden="true" />
       </button>
-      <button type="button" className={`${bouton} border-[#f0c7c4]! text-[#b23b31] hover:bg-red-50 hover:text-[#8a2621]`} onClick={() => setConfirmation(true)}
+      {retirer && <button type="button" className={`${bouton} border-[#f0c7c4]! text-[#b23b31] hover:bg-red-50 hover:text-[#8a2621]`} onClick={() => setConfirmation(true)}
         aria-label={t("remove", { name: nom })} title={t("remove", { name: nom })} data-retirer>
         <X className="size-4" aria-hidden="true" />
-      </button>
+      </button>}
 
-      <Modal show={confirmation} onHide={fermer} centered backdrop={enCours ? "static" : true} dialogClassName="sm:max-w-[25rem]"
+      {retirer && <Modal show={confirmation} onHide={fermer} centered backdrop={enCours ? "static" : true} dialogClassName="sm:max-w-[25rem]"
         aria-labelledby={`retrait-titre-${id}`} aria-describedby={`retrait-message-${id}`}>
         <Modal.Header closeButton={!enCours} closeLabel={t("cancel")} className="px-4 py-3">
           <Modal.Title id={`retrait-titre-${id}`} className="flex items-center gap-2.5 text-base font-semibold">
@@ -69,7 +71,7 @@ export function ActionsDocument({ id, nom, retirer }: { id: number; nom: string;
             {enCours ? t("removing") : t("removeConfirm")}
           </button>
         </Modal.Footer>
-      </Modal>
+      </Modal>}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { dernierMouvement } from "@/lib/livres/mouvements";
 import { BUCKET_LIVRES, supabaseServer } from "@/lib/supabase/server";
 import {
   NOM_BIBLIOTHEQUE_MAX,
@@ -393,4 +394,14 @@ export async function enregistrerPdfReglementAction(bibliothequeId: number, id: 
   const r = await enregistrerPdfReglement(Number(bibliothequeId), Number(id));
   if (r.statut === "succes") { revalidatePath(`/bibliotheques/${Number(bibliothequeId)}`); revalidatePath("/rapports"); }
   return r;
+}
+
+/** Fenêtre « Quantité » : variation du dernier mouvement de ce livre (autres uniquement), null si aucun, « erreur » si la lecture échoue. */
+export async function dernierMouvementAutres(id: number): Promise<number | null | "erreur"> {
+  try {
+    return await dernierMouvement("autres", id);
+  } catch (e) {
+    console.error("dernierMouvementAutres :", e);
+    return "erreur"; // affiché comme indisponible, jamais comme « Aucun mouvement »
+  }
 }

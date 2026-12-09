@@ -1,9 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { dernierMouvement } from "@/lib/livres/mouvements";
 import { BUCKET_LIVRES, supabaseServer } from "@/lib/supabase/server";
-import { enregistrerVenteEntrepot } from "@/lib/livres/entrepot";
-import type { LigneVenteMultiple, ResultatVenteMultiple } from "@/lib/livres/entrepot-types";
+import { attacherPdfVenteGroupeEntrepot, enregistrerVenteGroupeEntrepot } from "@/lib/livres/entrepot";
+import type { ResultatPdf, ResultatVenteGroupe, SaisieVenteGroupe } from "@/lib/livres/vente-groupe-types";
 import {
   EDITION_LONGUEUR_MAX,
   IMAGE_TAILLE_MAX,
@@ -14,14 +15,13 @@ import {
   type CleErreur,
   type EtatAction,
   type ResultatQuantite,
-  type ResultatVente,
   type TypeLivre,
 } from "@/lib/livres/types";
 
 /*
  * Server Actions de l'« Entrepôt » (tables *_entrepot et mouvements « entrepot » uniquement).
  * Aucune de ces actions ne lit ni n'écrit Ma librairie ou les bibliothèques partenaires.
- * Le stock n'est jamais écrit directement : ajustements et ventes passent par
+ * Le stock n'est jamais écrit directement : ajustements et ventes (par groupe) passent par
  * mouvements_stock, dont le trigger met à jour stocks_entrepot (jamais négatif).
  * Images : bucket « livres », dossier entrepot/.
  */
@@ -33,7 +33,6 @@ function rafraichir() {
   revalidatePath("/entrepot");
   revalidatePath("/entrepot/livres");
   revalidatePath("/entrepot/ventes");
-  revalidatePath("/entrepot/mouvements");
 }
 
 const erreur = (erreurGlobale?: CleErreur, champs?: Partial<Record<ChampFormulaire, CleErreur>>): EtatAction =>
@@ -171,62 +170,29 @@ export async function ajusterQuantiteEntrepot(id: number, quantiteAttendue: numb
   return { statut: "succes", nom: livre.nom, quantite: nouvelle, modifiee: true };
 }
 
-/** Vente d'un livre (bouton « Vendre » de sa carte). */
-export async function vendreLivreEntrepot(id: number, quantiteBrute: string, prixBrut: string): Promise<ResultatVente> {
-  const resultat = await enregistrerVenteEntrepot(id, quantiteBrute, prixBrut);
+/**
+ * Vente par groupe de l'entrepôt (la seule vente de l'entrepôt) : un client,
+ * plusieurs livres, une vente ; le PDF est ensuite généré et enregistré.
+ */
+export async function vendreParGroupeEntrepot(saisie: SaisieVenteGroupe): Promise<ResultatVenteGroupe> {
+  const resultat = await enregistrerVenteGroupeEntrepot(saisie);
   if (resultat.statut === "succes") rafraichir();
   return resultat;
 }
 
-/**
- * Vente de plusieurs livres de l'entrepôt en UNE vente (sans client ni PDF) :
- * fonction existante enregistrer_vente_entrepot, tout ou rien. Le prix de chaque
- * ligne est figé sur la ligne ; la fiche du livre n'est pas modifiée.
- */
-export async function vendrePlusieursLivresEntrepot(lignesBrutes: LigneVenteMultiple[]): Promise<ResultatVenteMultiple> {
-  const brutes = Array.isArray(lignesBrutes) ? lignesBrutes : [];
-  if (brutes.length === 0) return { statut: "erreur", erreur: "noBooks" };
-  const vus = new Set<number>();
-  const lignes: { livreId: number; quantite: number; prix: number }[] = [];
-  for (const l of brutes) {
-    const livreId = Number(l?.livreId);
-    if (!Number.isSafeInteger(livreId) || livreId < 1) return { statut: "erreur", erreur: "bookNotFound" };
-    if (vus.has(livreId)) return { statut: "erreur", erreur: "duplicateBook", livreId };
-    vus.add(livreId);
-    const q = String(l.quantite ?? "").trim();
-    const quantite = Number(q);
-    if (!/^\d+$/.test(q) || quantite < 1 || quantite > QUANTITE_MAX) return { statut: "erreur", erreur: "quantityInvalid", livreId };
-    const p = String(l.prix ?? "").replace(",", ".").trim();
-    const prix = Number(p);
-    if (!/^\d+(\.\d{1,2})?$/.test(p) || prix > 9_999_999_999) return { statut: "erreur", erreur: "priceInvalid", livreId };
-    lignes.push({ livreId, quantite, prix });
-  }
+/** PDF généré dans le navigateur après la vente, enregistré une seule fois (au nom du client). */
+export async function enregistrerPdfVenteGroupeEntrepot(id: number, form: FormData): Promise<ResultatPdf> {
+  const resultat = await attacherPdfVenteGroupeEntrepot(id, form.get("pdf"));
+  if (resultat.statut === "succes") revalidatePath("/entrepot/ventes");
+  return resultat;
+}
 
-  const db = supabaseServer();
-  // Livres de l'ENTREPÔT uniquement, et leur stock actuel
-  const { data: livres, error: lecture } = await db.from("livres_entrepot").select("id, stock:stocks_entrepot(quantite)").in("id", lignes.map((l) => l.livreId));
-  if (lecture) { console.error("vendrePlusieursLivresEntrepot :", lecture); return { statut: "erreur", erreur: "generic" }; }
-  const stocks = new Map((livres ?? []).map((l) => [l.id, l.stock?.quantite ?? 0]));
-  for (const l of lignes) {
-    if (!stocks.has(l.livreId)) return { statut: "erreur", erreur: "bookNotFound", livreId: l.livreId };
-    if (l.quantite > stocks.get(l.livreId)!) return { statut: "erreur", erreur: "stockInsufficient", livreId: l.livreId, stockActuel: stocks.get(l.livreId) };
+/** Fenêtre « Quantité » : variation du dernier mouvement de ce livre (entrepot uniquement), null si aucun, « erreur » si la lecture échoue. */
+export async function dernierMouvementEntrepot(id: number): Promise<number | null | "erreur"> {
+  try {
+    return await dernierMouvement("entrepot", id);
+  } catch (e) {
+    console.error("dernierMouvementEntrepot :", e);
+    return "erreur"; // affiché comme indisponible, jamais comme « Aucun mouvement »
   }
-
-  const { data: venteId, error } = await db.rpc("enregistrer_vente_entrepot", {
-    p_lignes: lignes.map((l) => ({ livre_id: l.livreId, quantite: l.quantite, prix_unitaire: l.prix })),
-  });
-  if (error) {
-    // 23514 : stock devenu insuffisant entre-temps -> rien n'est enregistré
-    if (error.code === "23514") return { statut: "erreur", erreur: "stockInsufficient" };
-    console.error("vendrePlusieursLivresEntrepot :", error);
-    return { statut: "erreur", erreur: "generic" };
-  }
-  rafraichir();
-  return {
-    statut: "succes",
-    venteId: Number(venteId),
-    livres: lignes.length,
-    exemplaires: lignes.reduce((s, l) => s + l.quantite, 0),
-    total: Math.round(lignes.reduce((s, l) => s + l.quantite * Math.round(l.prix * 100), 0)) / 100,
-  };
 }
