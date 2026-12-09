@@ -7,6 +7,8 @@
 //        -> CRÉE les 40 livres, leur stock (mouvements d'ajustement, comme l'application) et leurs couvertures
 //           (bucket « livres », entrepot/test/<id>.jpg). <ref> = premier mot de l'adresse Supabase (ex. abcd1234) :
 //           confirmation explicite de la base visée.
+//        Ajouter --reprendre après une interruption : complète les livres [TEST] du catalogue déjà créés
+//        (stock jusqu'à la valeur prévue, couverture manquante) puis crée les suivants, sans doublon.
 //   node scripts/donnees-test/entrepot-40-livres.mjs --verifier          -> contrôle (lecture seule) après création
 //
 // Variables : NEXT_PUBLIC_SUPABASE_URL et SUPABASE_SECRET_KEY (lues dans .env.local si absentes ; jamais affichées).
@@ -73,7 +75,8 @@ const H = { apikey: cle, Authorization: `Bearer ${cle}` };
 const rest = async (chemin, init = {}) => {
   const r = await fetch(`${url}/rest/v1/${chemin}`, { ...init, headers: { ...H, "Content-Type": "application/json", ...init.headers } });
   if (!r.ok) throw new Error(`${init.method ?? "GET"} ${chemin.split("?")[0]} : HTTP ${r.status} ${await r.text()}`);
-  return r.status === 204 ? null : r.json();
+  const texte = await r.text(); // 201/204 « return=minimal » : corps vide
+  return texte ? JSON.parse(texte) : null;
 };
 const existants = async () => rest(`livres_entrepot?select=id,nom,type,prix_vente,image_url,stock:stocks_entrepot(quantite)&nom=like.${encodeURIComponent("[TEST]*")}&order=id`);
 
@@ -112,16 +115,28 @@ if (!args.includes("--appliquer")) {
 if (valeur("--confirmer") !== ref) { console.error(`Refusé : ajoutez --confirmer=${ref} pour confirmer la base visée (${hote}).`); process.exit(1); }
 const dossierJpg = valeur("--couvertures");
 if (!dossierJpg || !CATALOGUE.every((x) => existsSync(`${dossierJpg}/${x.position}.jpg`))) { console.error("Refusé : --couvertures <dossier> doit contenir 1.jpg … 40.jpg."); process.exit(1); }
-if ((await existants()).length) { console.error("Refusé : des livres [TEST] existent déjà dans l'Entrepôt (aucun doublon créé)."); process.exit(1); }
+const deja = await existants();
+const reprendre = args.includes("--reprendre");
+if (deja.length && !reprendre) { console.error("Refusé : des livres [TEST] existent déjà dans l'Entrepôt (aucun doublon créé). Après une interruption : --reprendre."); process.exit(1); }
+const inconnus = deja.filter((b) => !CATALOGUE.some((x) => x.nom === b.nom));
+if (inconnus.length) { console.error(`Refusé : livres [TEST] hors catalogue présents (${inconnus.map((b) => "#" + b.id).join(", ")}) : rien n'est modifié.`); process.exit(1); }
+const parNom = new Map(deja.map((b) => [b.nom, b]));
 
 const crees = [];
 try {
   for (const x of CATALOGUE) {
-    const [livre] = await rest("livres_entrepot", { method: "POST", headers: { Prefer: "return=representation" },
-      body: JSON.stringify({ nom: x.nom, type: x.type, prix_vente: x.prix, edition: "Données de test" }) });
-    crees.push({ ...x, id: livre.id });
-    if (x.stock > 0) await rest("mouvements_stock", { method: "POST", headers: { Prefer: "return=minimal" },
-      body: JSON.stringify({ systeme: "entrepot", livre_id: livre.id, type_mouvement: "ajustement", quantite: x.stock }) });
+    const existant = parNom.get(x.nom);
+    if (existant && existant.image_url && (existant.stock?.quantite ?? 0) === x.stock) { console.log(`  déjà complet ${x.position}/40 : #${existant.id}`); continue; }
+    let livre = existant;
+    if (!livre) {
+      [livre] = await rest("livres_entrepot", { method: "POST", headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ nom: x.nom, type: x.type, prix_vente: x.prix, edition: "Données de test" }) });
+      crees.push({ ...x, id: livre.id });
+    }
+    const ecart = x.stock - (existant?.stock?.quantite ?? 0);
+    if (ecart !== 0) await rest("mouvements_stock", { method: "POST", headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ systeme: "entrepot", livre_id: livre.id, type_mouvement: "ajustement", quantite: ecart }) });
+    if (existant?.image_url) { console.log(`  complété ${x.position}/40 : #${livre.id}`); continue; }
     const chemin = `entrepot/test/${livre.id}.jpg`;
     const envoi = await fetch(`${url}/storage/v1/object/livres/${chemin}`, { method: "POST", headers: { ...H, "Content-Type": "image/jpeg", "x-upsert": "true" }, body: readFileSync(`${dossierJpg}/${x.position}.jpg`) });
     if (!envoi.ok) throw new Error(`Envoi ${chemin} : HTTP ${envoi.status} ${await envoi.text()}`);
