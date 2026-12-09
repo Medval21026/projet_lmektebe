@@ -1,4 +1,5 @@
 import "server-only";
+import { schemaManquant } from "@/lib/supabase/erreurs";
 import { supabaseServer, urlPubliqueImage } from "@/lib/supabase/server";
 import { TAILLE_PAGE_ENTREPOT, totalLignes, type LigneVenteEntrepot, type VenteEntrepot } from "./entrepot-types";
 import { QUANTITE_MAX, type Livre } from "./types";
@@ -145,6 +146,10 @@ export async function enregistrerVenteGroupeEntrepot(saisie: SaisieVenteGroupe):
       return erreur({ statut: "erreur", erreur: "stockInsufficient", livreId: manque?.livreId, stockActuel });
     }
     if (error.code === "23503") return erreur({ statut: "erreur", erreur: "bookNotFound" });
+    if (schemaManquant(error)) {
+      console.error("enregistrerVenteGroupeEntrepot : base de données non à jour (migration manquante) :", error);
+      return erreur({ statut: "erreur", erreur: "databaseOutdated" });
+    }
     console.error("enregistrerVenteGroupeEntrepot :", error);
     return erreur({ statut: "erreur", erreur: "generic" });
   }

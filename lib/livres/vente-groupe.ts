@@ -1,4 +1,5 @@
 import "server-only";
+import { schemaManquant } from "@/lib/supabase/erreurs";
 import { supabaseServer } from "@/lib/supabase/server";
 import { QUANTITE_MAX } from "./types";
 import {
@@ -81,6 +82,10 @@ export async function enregistrerVenteGroupe(saisie: SaisieVenteGroupe): Promise
       return erreur({ statut: "erreur", erreur: "stockInsufficient", livreId: manque?.livreId, stockActuel });
     }
     if (error.code === "23503") return erreur({ statut: "erreur", erreur: "bookNotFound" });
+    if (schemaManquant(error)) {
+      console.error("enregistrerVenteGroupe : base de données non à jour (migration manquante) :", error);
+      return erreur({ statut: "erreur", erreur: "databaseOutdated" });
+    }
     console.error("enregistrerVenteGroupe :", error);
     return erreur({ statut: "erreur", erreur: "generic" });
   }

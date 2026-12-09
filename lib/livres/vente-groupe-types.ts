@@ -25,6 +25,7 @@ export type CleErreurVenteGroupe =
   | "priceInvalid"
   | "bookNotFound"
   | "stockInsufficient"
+  | "databaseOutdated"
   | "generic";
 
 export type LigneVendue = { livreId: number; nom: string; quantite: number; prixUnitaire: number; total: number };
