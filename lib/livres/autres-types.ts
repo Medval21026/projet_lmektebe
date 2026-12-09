@@ -38,6 +38,7 @@ export type LivreVenduBibliotheque = { nom: string; quantite: number; montant: n
  */
 export type StatistiquesBibliotheque = {
   livresDifferents: number;
+  /** Avant le premier règlement : total déposé ; ensuite : restant + vendu de la période (la période repart du stock restant) */
   quantiteDeposee: number;
   /** Période en cours */
   quantiteVendue: number;

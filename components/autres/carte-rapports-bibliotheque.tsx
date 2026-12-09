@@ -7,7 +7,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Spinner from "react-bootstrap/Spinner";
 import { AlertTriangle, ChevronDown, ChevronRight, Download, ExternalLink, FileText, Printer } from "lucide-react";
 import { FUSEAU } from "@/lib/livres/rapports-types";
-import { nomReglement, totaliser, type CleErreurReglement, type ResumeReglement } from "@/lib/livres/reglements-types";
+import { nomFichierReglement, nomReglement, totaliser, type CleErreurReglement, type ResumeReglement } from "@/lib/livres/reglements-types";
 import type { BibliothequeAutre } from "@/lib/livres/autres-types";
 import { formaterMontant } from "@/lib/format/montant";
 import { lireReglementAction } from "@/app/bibliotheques/actions";
@@ -179,7 +179,7 @@ export function CarteRapportsBibliotheque({ bibliotheque, reglements }: Props) {
                               className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#1b5e3b] px-3.5 text-sm font-semibold text-white no-underline hover:bg-[#17533a]" data-ouvrir-reglement>
                               <ExternalLink className="size-4" aria-hidden="true" />{t("open")}
                             </a>
-                            <a href={urlPdfReglement(bibliotheque.id, r.id, true)} className={bouton} data-telecharger-reglement>
+                            <a href={urlPdfReglement(bibliotheque.id, r.id, true)} download={nomFichierReglement(r.debut, r.fin)} className={bouton} data-telecharger-reglement>
                               <Download className="size-4" aria-hidden="true" />{t("download")}
                             </a>
                             <button type="button" className={`${bouton} w-10 px-0`} onClick={() => imprimer(r.id)} aria-label={t("print")} title={t("print")} data-imprimer-reglement>

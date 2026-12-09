@@ -85,21 +85,29 @@ export function useProduirePdfReglement() {
     }
     if (pdf.size > REGLEMENT_PDF_TAILLE_MAX) return "pdfTooLarge";
 
-    // Copie sur l'appareil, sous le nom Reglement_AAAA-MM-JJ_AAAA-MM-JJ.pdf
+    // Conservation : envoi direct au bucket privé, puis vérification côté serveur
+    const envoi = await preparerEnvoiPdfReglementAction(r.bibliothequeId, r.id).catch(() => null);
+    const televerse = envoi?.statut === "succes"
+      ? await fetch(envoi.url, { method: "PUT", headers: { "content-type": "application/pdf", "x-upsert": "true" }, body: pdf }).catch(() => null)
+      : null;
+    const enregistre = televerse?.ok ? await enregistrerPdfReglementAction(r.bibliothequeId, r.id).catch(() => null) : null;
+
+    // Téléchargement sur l'appareil, sous le nom Reglement_AAAA-MM-JJ_AAAA-MM-JJ.pdf :
+    // depuis le serveur (fichier enregistré, réponse « attachment ») ; sinon, la copie
+    // dessinée ici, pour que le PDF soit toujours obtenu.
     const lien = document.createElement("a");
-    lien.href = URL.createObjectURL(pdf);
     lien.download = nom;
+    lien.rel = "noopener";
+    const local = enregistre?.statut !== "succes";
+    lien.href = local ? URL.createObjectURL(pdf) : urlPdfReglement(r.bibliothequeId, r.id, true);
+    lien.style.display = "none";
     document.body.appendChild(lien);
     lien.click();
     lien.remove();
-    setTimeout(() => URL.revokeObjectURL(lien.href), 60_000);
+    if (local) setTimeout(() => URL.revokeObjectURL(lien.href), 60_000);
 
-    // Conservation : envoi direct au bucket privé, puis vérification côté serveur
-    const envoi = await preparerEnvoiPdfReglementAction(r.bibliothequeId, r.id).catch(() => null);
     if (envoi?.statut !== "succes") return envoi?.erreur ?? "generic";
-    const televerse = await fetch(envoi.url, { method: "PUT", headers: { "content-type": "application/pdf", "x-upsert": "true" }, body: pdf }).catch(() => null);
     if (!televerse?.ok) return televerse?.status === 413 ? "pdfTooLarge" : "generic";
-    const enregistre = await enregistrerPdfReglementAction(r.bibliothequeId, r.id).catch(() => null);
     if (enregistre?.statut !== "succes") return enregistre?.erreur ?? "generic";
     return null;
   }, [format, locale, montant, nombre, t]);
@@ -229,7 +237,7 @@ export function ReglementBibliotheque({ bibliothequeId, debut, premier, jours: j
                   <a href={urlPdfReglement(bibliothequeId, etat.id)} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-[#17533a] underline-offset-2 hover:underline">
                     <ExternalLink className="size-3.5" aria-hidden="true" />{t("open")}
                   </a>
-                  <a href={urlPdfReglement(bibliothequeId, etat.id, true)} className="inline-flex items-center gap-1 text-[#17533a] underline-offset-2 hover:underline">
+                  <a href={urlPdfReglement(bibliothequeId, etat.id, true)} download className="inline-flex items-center gap-1 text-[#17533a] underline-offset-2 hover:underline">
                     <Download className="size-3.5" aria-hidden="true" />{t("download")}
                   </a>
                 </>

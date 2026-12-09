@@ -92,7 +92,8 @@ export async function statistiquesBibliotheque(bibliothequeId: number, livres: L
   }
   return {
     livresDifferents: livres.length,
-    quantiteDeposee: depots.data.reduce((s, d) => s + d.quantite, 0),
+    // Après un règlement, la période repart de ce qui restait : déposé = restant + vendu depuis
+    quantiteDeposee: periode.premier ? depots.data.reduce((s, d) => s + d.quantite, 0) : livres.reduce((s, l) => s + l.stock, 0) + vendue,
     quantiteVendue: vendue,
     quantiteRestante: livres.reduce((s, l) => s + l.stock, 0),
     chiffreAffaires: ca / 100,
