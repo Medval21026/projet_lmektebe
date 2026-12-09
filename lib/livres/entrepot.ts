@@ -122,7 +122,7 @@ export async function enregistrerVenteGroupeEntrepot(saisie: SaisieVenteGroupe):
 
   // Livres de l'ENTREPÔT uniquement, et leur stock actuel
   const db = supabaseServer();
-  const { data: livres, error: lecture } = await db.from("livres_entrepot").select("id, nom, stock:stocks_entrepot(quantite)").in("id", lignes.map((l) => l.livreId));
+  const { data: livres, error: lecture } = await db.from("livres_entrepot").select("id, nom, type, stock:stocks_entrepot(quantite)").in("id", lignes.map((l) => l.livreId));
   if (lecture) { console.error("enregistrerVenteGroupeEntrepot :", lecture); return erreur({ statut: "erreur", erreur: "generic" }); }
   const parId = new Map((livres ?? []).map((l) => [l.id, l]));
   for (const l of lignes) {
@@ -157,7 +157,7 @@ export async function enregistrerVenteGroupeEntrepot(saisie: SaisieVenteGroupe):
   if (!r) return erreur({ statut: "erreur", erreur: "generic" });
 
   const vendues: LigneVendue[] = lignes.map((l) => ({
-    livreId: l.livreId, nom: parId.get(l.livreId)!.nom, quantite: l.quantite, prixUnitaire: l.prix, total: arrondir(l.quantite * l.prix),
+    livreId: l.livreId, nom: parId.get(l.livreId)!.nom, type: parId.get(l.livreId)!.type, quantite: l.quantite, prixUnitaire: l.prix, total: arrondir(l.quantite * l.prix),
   }));
   return {
     statut: "succes",

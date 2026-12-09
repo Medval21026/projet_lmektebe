@@ -614,8 +614,7 @@
     "colActions": "Actions",
     "booksUnit": "{n, plural, one {livre} other {livres}}",
     "sources": {
-      "label": "Type de rapport",
-      "comingSoon": "Les rapports « {source} » seront bientôt disponibles."
+      "label": "Type de rapport"
     },
     "libraries": {
       "title": "Rapports de règlement par bibliothèque",
@@ -911,11 +910,35 @@
       "colTotal": "Total",
       "noClient": "Vente sans client",
       "reference": "Référence",
-      "pdfMissing": "PDF non enregistré",
-      "generatePdf": "Générer le PDF",
-      "generatingPdf": "Génération du PDF…",
-      "pdfError": "Le PDF n'a pas pu être enregistré. Réessayez.",
-      "pdfSaved": "PDF enregistré dans l'historique des ventes de l'entrepôt."
+      "pdfMissing": "Rapport non enregistré",
+      "generatePdf": "Générer le rapport",
+      "generatingPdf": "Génération du rapport…",
+      "pdfError": "Le rapport n'a pas pu être enregistré. Réessayez.",
+      "pdfSaved": "Rapport enregistré dans l'historique des ventes de l'entrepôt.",
+      "viewReport": "Voir le rapport",
+      "downloadReport": "Télécharger PDF",
+      "reportOf": "Rapport de la vente {ref}"
+    },
+    "report": {
+      "title": "Rapport de vente par groupe",
+      "reference": "N° de vente",
+      "date": "Date et heure",
+      "client": "Client",
+      "phone": "Téléphone",
+      "distinctBooks": "Livres différents",
+      "totalQuantity": "Quantité totale vendue",
+      "totalAmount": "Montant total",
+      "book": "Livre",
+      "type": "Type",
+      "quantity": "Quantité",
+      "unitPrice": "Prix unitaire",
+      "total": "Total",
+      "summary": "Résumé financier",
+      "saleTotal": "Total de la vente",
+      "items": "Nombre total d'articles",
+      "currency": "Devise",
+      "generatedOn": "Rapport généré le",
+      "page": "Page {n} / {total}"
     },
     "stats": {
       "periodAll": "Depuis le début",

@@ -4,6 +4,8 @@
  * (fonction SQL enregistrer_vente_groupe_librairie, qui réutilise la vente existante).
  */
 
+import type { TypeLivre } from "./types";
+
 export const NOM_CLIENT_MAX = 120;
 export const TELEPHONE_MAX = 30;
 /** Taille maximale d'un PDF (bucket « ventes-groupe » : 10 Mo). */
@@ -28,7 +30,8 @@ export type CleErreurVenteGroupe =
   | "databaseOutdated"
   | "generic";
 
-export type LigneVendue = { livreId: number; nom: string; quantite: number; prixUnitaire: number; total: number };
+/** `type` : renseigné par l'Entrepôt (colonne « Type » de son rapport de vente). */
+export type LigneVendue = { livreId: number; nom: string; type?: TypeLivre; quantite: number; prixUnitaire: number; total: number };
 
 export type VenteGroupeEnregistree = {
   id: number;

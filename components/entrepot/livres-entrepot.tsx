@@ -64,7 +64,7 @@ export function LivresEntrepot({ titre, description, livres, tousLesLivres, type
         actions={
           <>
             <BoutonVenteGroupe compact livres={tousLesLivres.map((l) => ({ id: l.id, nom: l.nom, prixVente: l.prixVente, stock: l.stock }))} vendre={vendreParGroupeEntrepot} enregistrerPdf={enregistrerPdfVenteGroupeEntrepot}
-              cheminPdf={CHEMIN_PDF_ENTREPOT} textePdfEnregistre={t("entrepot.sales.pdfSaved")} />
+              cheminPdf={CHEMIN_PDF_ENTREPOT} textePdfEnregistre={t("entrepot.sales.pdfSaved")} modeleDocument="rapport" />
             <button type="button" className="btn btn-outline-secondary inline-flex h-10 shrink-0 items-center gap-2 px-3 sm:px-4"
               onClick={() => ouvrir({ mode: "ajout" })} title={t("librairie.addBook")} data-ajouter-livre>
               <Plus className="size-4" aria-hidden="true" />

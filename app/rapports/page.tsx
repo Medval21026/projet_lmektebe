@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getFormatter, getTranslations, getLocale } from "next-intl/server";
-import { FileChartColumn, Library, Store, Warehouse, type LucideIcon } from "lucide-react";
+import { FileChartColumn, Library, Store, type LucideIcon } from "lucide-react";
 import { sectionMetadata } from "@/components/layout/page-placeholder";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
 import { ActionsRapport } from "@/components/livres/rapports/actions-rapport";
@@ -22,11 +22,11 @@ export const generateMetadata = () => sectionMetadata("reports");
 
 type Props = { searchParams: Promise<{ [cle: string]: string | string[] | undefined }> };
 
-/** Options de la rubrique : la bibliothèque, les autres bibliothèques, l'entrepôt. */
-const SOURCES = ["librairie", "autres", "entrepot"] as const;
+/** Options de la rubrique : Ma librairie et les bibliothèques partenaires. */
+const SOURCES = ["librairie", "autres"] as const;
 type Source = (typeof SOURCES)[number];
-const NAV_SOURCE = { librairie: "bookstore", autres: "otherLibraries", entrepot: "warehouse" } as const;
-const ICONES_SOURCE: Record<Source, LucideIcon> = { librairie: Store, autres: Library, entrepot: Warehouse };
+const NAV_SOURCE = { librairie: "bookstore", autres: "otherLibraries" } as const;
+const ICONES_SOURCE: Record<Source, LucideIcon> = { librairie: Store, autres: Library };
 
 /**
  * Rapports de Ma librairie : génération d'un rapport PDF pour un mois ou une
@@ -40,7 +40,7 @@ export default async function RapportsPage({ searchParams }: Props) {
   const tp = await getTranslations("pages");
   const t = await getTranslations("reports");
 
-  // Trois options : la bibliothèque (rapports existants), les autres bibliothèques et l'entrepôt
+  // Deux options : Ma librairie (rapports existants) et les bibliothèques partenaires
   const options = (
     <nav aria-label={t("sources.label")} className="min-w-0 max-w-full" data-sources-rapports>
       <ul className="m-0 flex list-none gap-2 overflow-x-auto p-0 scrollbar-none">
@@ -107,16 +107,6 @@ export default async function RapportsPage({ searchParams }: Props) {
             );
           })}
         </section>
-      </div>
-    );
-  }
-
-  if (source !== "librairie") {
-    return (
-      <div className="space-y-7">
-        <PageHeader titre={tn("reports")} description={tp("reports")} />
-        {options}
-        <EtatVide icone={ICONES_SOURCE[source]} message={t("sources.comingSoon", { source: tn(NAV_SOURCE[source]) })} data-rapports-a-venir={source} />
       </div>
     );
   }

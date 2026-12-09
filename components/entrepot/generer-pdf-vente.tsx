@@ -5,17 +5,18 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Spinner from "react-bootstrap/Spinner";
 import { FileText } from "lucide-react";
-import { useGenererPdfVenteGroupe } from "@/components/livres/vente-groupe/use-generer-pdf";
+import { useGenererRapportVenteEntrepot } from "./use-generer-rapport";
 import { nomFichierPdf, type ResultatPdf, type VenteGroupeEnregistree } from "@/lib/livres/vente-groupe-types";
 
 /**
- * Historique de l'entrepôt : le PDF d'une vente n'a pas pu être enregistré juste
- * après la vente (réseau…). Ce bouton le génère à nouveau et l'enregistre.
+ * Historique de l'entrepôt : le rapport PDF d'une vente n'a pas pu être enregistré juste
+ * après la vente (réseau…). Ce bouton le génère à nouveau, à partir des lignes
+ * ENREGISTRÉES de la vente (prix de la vente, pas les prix actuels), et l'enregistre.
  */
 export function GenererPdfVente({ vente, enregistrerPdf }: { vente: VenteGroupeEnregistree; enregistrerPdf: (id: number, form: FormData) => Promise<ResultatPdf> }) {
   const t = useTranslations("entrepot.sales");
   const router = useRouter();
-  const genererPdf = useGenererPdfVenteGroupe();
+  const genererPdf = useGenererRapportVenteEntrepot();
   const [erreur, setErreur] = useState(false);
   const [enCours, demarrer] = useTransition();
 

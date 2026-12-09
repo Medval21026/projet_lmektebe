@@ -614,8 +614,7 @@
     "colActions": "إجراءات",
     "booksUnit": "{n, plural, one {كتاب} two {كتابان} few {كتب} many {كتابًا} other {كتاب}}",
     "sources": {
-      "label": "نوع التقرير",
-      "comingSoon": "ستتوفر تقارير «{source}» قريبًا."
+      "label": "نوع التقرير"
     },
     "libraries": {
       "title": "تقارير التسوية حسب المكتبة",
@@ -911,11 +910,35 @@
       "colTotal": "المجموع",
       "noClient": "بيع بدون زبون",
       "reference": "المرجع",
-      "pdfMissing": "لم يُحفظ ملف PDF",
-      "generatePdf": "إنشاء ملف PDF",
-      "generatingPdf": "جارٍ إنشاء ملف PDF…",
-      "pdfError": "تعذّر حفظ ملف PDF. أعد المحاولة.",
-      "pdfSaved": "تم حفظ ملف PDF في سجل مبيعات المستودع."
+      "pdfMissing": "لم يُحفظ التقرير",
+      "generatePdf": "إنشاء التقرير",
+      "generatingPdf": "جارٍ إنشاء التقرير…",
+      "pdfError": "تعذّر حفظ التقرير. أعد المحاولة.",
+      "pdfSaved": "تم حفظ التقرير في سجل مبيعات المستودع.",
+      "viewReport": "عرض التقرير",
+      "downloadReport": "تنزيل PDF",
+      "reportOf": "تقرير عملية البيع {ref}"
+    },
+    "report": {
+      "title": "تقرير بيع مجموعة كتب",
+      "reference": "رقم عملية البيع",
+      "date": "التاريخ والوقت",
+      "client": "الزبون",
+      "phone": "الهاتف",
+      "distinctBooks": "عدد الكتب المختلفة",
+      "totalQuantity": "الكمية المبيعة",
+      "totalAmount": "المبلغ الإجمالي",
+      "book": "الكتاب",
+      "type": "النوع",
+      "quantity": "الكمية",
+      "unitPrice": "سعر الوحدة",
+      "total": "المجموع",
+      "summary": "الملخص المالي",
+      "saleTotal": "إجمالي البيع",
+      "items": "إجمالي النسخ",
+      "currency": "العملة",
+      "generatedOn": "تاريخ إنشاء التقرير",
+      "page": "صفحة {n} / {total}"
     },
     "stats": {
       "periodAll": "منذ البداية",

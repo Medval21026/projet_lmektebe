@@ -1,5 +1,5 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { ChevronDown, FileText, Receipt } from "lucide-react";
+import { ChevronDown, Download, FileText, Receipt } from "lucide-react";
 import { sectionMetadata } from "@/components/layout/page-placeholder";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
 import { ActionsDocument } from "@/components/livres/vente-groupe/actions-document";
@@ -11,6 +11,7 @@ import { enregistrerPdfVenteGroupeEntrepot, vendreParGroupeEntrepot } from "@/ap
 import { listerLivresEntrepot, listerVentesEntrepot } from "@/lib/livres/entrepot";
 import { CHEMIN_PDF_ENTREPOT, lirePage, TAILLE_PAGE_ENTREPOT } from "@/lib/livres/entrepot-types";
 import { nomFichierPdf } from "@/lib/livres/vente-groupe-types";
+import { urlPdf, urlTelechargement } from "@/components/livres/vente-groupe/imprimer";
 import { FUSEAU } from "@/lib/livres/rapports-types";
 import { formaterMontant } from "@/lib/format/montant";
 
@@ -20,8 +21,9 @@ export const generateMetadata = () => sectionMetadata("warehouseSales");
 
 /**
  * Ventes de l'Entrepôt : la seule vente est la vente par groupe (un client,
- * plusieurs livres, un PDF au nom du client, créé et enregistré aussitôt),
- * puis l'historique des ventes : client, référence, date, total, détail et PDF.
+ * plusieurs livres, un « Rapport de vente par groupe » PDF au nom du client,
+ * créé et enregistré aussitôt), puis l'historique des ventes : client,
+ * référence, date, total, détail et rapport (voir / télécharger).
  */
 export default async function VentesEntrepotPage({ searchParams }: Props) {
   const parametres = await searchParams;
@@ -53,7 +55,7 @@ export default async function VentesEntrepotPage({ searchParams }: Props) {
         actions={
           <BoutonVenteGroupe compact livres={livres.map((l) => ({ id: l.id, nom: l.nom, prixVente: l.prixVente, stock: l.stock }))}
             vendre={vendreParGroupeEntrepot} enregistrerPdf={enregistrerPdfVenteGroupeEntrepot}
-            cheminPdf={CHEMIN_PDF_ENTREPOT} textePdfEnregistre={t("pdfSaved")} />
+            cheminPdf={CHEMIN_PDF_ENTREPOT} textePdfEnregistre={t("pdfSaved")} modeleDocument="rapport" />
         } />
 
       <section className="card" aria-labelledby="historique-ventes-titre">
@@ -92,7 +94,7 @@ export default async function VentesEntrepotPage({ searchParams }: Props) {
                         ? <ActionsDocument id={g.id} nom={nomFichierPdf(g.nomClient)} base={CHEMIN_PDF_ENTREPOT} />
                         : <GenererPdfVente enregistrerPdf={enregistrerPdfVenteGroupeEntrepot} vente={{
                             id: g.id, reference: g.reference, date: v.date, nomClient: g.nomClient, telephone: g.telephone, total: v.total,
-                            lignes: v.lignes.map((l) => ({ livreId: l.livreId, nom: l.nom, quantite: l.quantite, prixUnitaire: l.prixUnitaire, total: l.total })),
+                            lignes: v.lignes.map((l) => ({ livreId: l.livreId, nom: l.nom, type: l.type, quantite: l.quantite, prixUnitaire: l.prixUnitaire, total: l.total })),
                           }} />)}
                     </div>
                     <details className="group border-t border-card-border">
@@ -131,6 +133,20 @@ export default async function VentesEntrepotPage({ searchParams }: Props) {
                             </tr>
                           </tfoot>
                         </table>
+                        {/* Rapport de la vente : celui enregistré au moment de la vente (prix de la vente, jamais les prix actuels) */}
+                        {g?.aPdf && (
+                          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#eef2ee] pt-3" data-rapport-vente={g.id}>
+                            <span className="me-auto flex items-center gap-1.5 text-sm font-medium text-page-fg">
+                              <FileText className="size-4 text-[#1b5e3b]" aria-hidden="true" />{t("reportOf", { ref: g.reference })}
+                            </span>
+                            <a href={urlPdf(g.id, CHEMIN_PDF_ENTREPOT)} target="_blank" rel="noopener" className="btn btn-outline-primary btn-sm inline-flex items-center gap-1.5" data-voir-rapport>
+                              <FileText className="size-4" aria-hidden="true" />{t("viewReport")}
+                            </a>
+                            <a href={urlTelechargement(g.id, CHEMIN_PDF_ENTREPOT)} className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5" data-telecharger-rapport>
+                              <Download className="size-4" aria-hidden="true" />{t("downloadReport")}
+                            </a>
+                          </div>
+                        )}
                       </div>
                     </details>
                   </li>

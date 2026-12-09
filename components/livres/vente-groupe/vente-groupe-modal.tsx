@@ -22,6 +22,7 @@ import {
 } from "@/lib/livres/vente-groupe-types";
 import { SelecteurLivres } from "./selecteur-livres";
 import { useGenererPdfVenteGroupe } from "./use-generer-pdf";
+import { useGenererRapportVenteEntrepot } from "@/components/entrepot/use-generer-rapport";
 import { imprimerPdf, urlPdf, urlTelechargement } from "./imprimer";
 import { formaterMontant, uniteMonnaie } from "@/lib/format/montant";
 
@@ -42,6 +43,8 @@ type VenteGroupeModalProps = {
   cheminPdf?: string;
   /** Message « PDF enregistré » propre à l'espace (par défaut : historique des paiements) */
   textePdfEnregistre?: string;
+  /** « rapport » (Entrepôt) : Rapport de vente par groupe, boutons « Voir le rapport » / « Télécharger PDF » */
+  modeleDocument?: "facture" | "rapport";
 };
 
 /**
@@ -50,7 +53,7 @@ type VenteGroupeModalProps = {
  * totaux recalculés en direct. Après validation : PDF généré, enregistré dans
  * l'historique des paiements, puis ouvrable, téléchargeable et imprimable.
  */
-export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide, cheminPdf, textePdfEnregistre }: VenteGroupeModalProps) {
+export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide, cheminPdf, textePdfEnregistre, modeleDocument = "facture" }: VenteGroupeModalProps) {
   const t = useTranslations("groupSale");
   const tc = useTranslations("common");
   const format = useFormatter();
@@ -66,7 +69,11 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide, chemi
   const fichier = useRef<Blob | null>(null);
   const [lienLocal, setLienLocal] = useState<string | null>(null);
   const champClient = useRef<HTMLInputElement>(null);
-  const genererPdf = useGenererPdfVenteGroupe();
+  const te = useTranslations("entrepot.sales");
+  const genererFacture = useGenererPdfVenteGroupe();
+  const genererRapport = useGenererRapportVenteEntrepot();
+  const rapport = modeleDocument === "rapport";
+  const genererPdf = rapport ? genererRapport : genererFacture;
 
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
   const montant = (n: number) => formaterMontant(n, locale);
@@ -221,10 +228,10 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide, chemi
             {pdf.etat === "enregistre" && (
               <>
                 <a href={urlPdf(vente.id, cheminPdf)} target="_blank" rel="noopener" className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5" data-pdf-ouvrir>
-                  <ExternalLink className="size-4" aria-hidden="true" />{t("open")}
+                  <ExternalLink className="size-4" aria-hidden="true" />{rapport ? te("viewReport") : t("open")}
                 </a>
                 <a href={urlTelechargement(vente.id, cheminPdf)} className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5" data-pdf-telecharger>
-                  <Download className="size-4" aria-hidden="true" />{t("download")}
+                  <Download className="size-4" aria-hidden="true" />{rapport ? te("downloadReport") : t("download")}
                 </a>
                 <button type="button" className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5" onClick={() => imprimerPdf(urlPdf(vente.id, cheminPdf))} data-pdf-imprimer>
                   <Printer className="size-4" aria-hidden="true" />{t("print")}
