@@ -12,6 +12,7 @@ import {
   REGLEMENT_PDF_TAILLE_MAX,
   joursDepuis,
   nomFichierReglement,
+  nomReglement,
   type ApercuReglement,
   type CleErreurReglement,
   type Reglement,
@@ -175,7 +176,7 @@ export function ReglementBibliotheque({ bibliothequeId, debut, premier, jours: j
       setEtat({ etat: "erreur", cle: r.erreur });
       return;
     }
-    const nom = nomFichierReglement(r.reglement.debut, r.reglement.fin);
+    const nom = nomReglement(r.reglement.debut, r.reglement.fin);
     setEtat({ etat: "pdf", nom });
     const erreurPdf = await produirePdf(r.reglement);
     setEtat({ etat: "succes", id: r.reglement.id, nom, erreurPdf });

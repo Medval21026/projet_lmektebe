@@ -7,7 +7,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Spinner from "react-bootstrap/Spinner";
 import { AlertTriangle, ChevronDown, ChevronRight, Download, ExternalLink, FileText, Printer } from "lucide-react";
 import { FUSEAU } from "@/lib/livres/rapports-types";
-import { nomFichierReglement, totaliser, type CleErreurReglement, type ResumeReglement } from "@/lib/livres/reglements-types";
+import { nomReglement, totaliser, type CleErreurReglement, type ResumeReglement } from "@/lib/livres/reglements-types";
 import type { BibliothequeAutre } from "@/lib/livres/autres-types";
 import { formaterMontant } from "@/lib/format/montant";
 import { lireReglementAction } from "@/app/bibliotheques/actions";
@@ -45,7 +45,6 @@ export function CarteRapportsBibliotheque({ bibliotheque, reglements }: Props) {
   const montant = (n: number) => formaterMontant(n, locale);
   const pourcent = (n: number) => `${format.number(n, { maximumFractionDigits: 1, numberingSystem: "latn" })}%`;
   const jour = (iso: string) => format.dateTime(new Date(iso), { day: "2-digit", month: "2-digit", year: "numeric", timeZone: FUSEAU, numberingSystem: "latn" });
-  const dateHeure = (iso: string) => format.dateTime(new Date(iso), { day: "2-digit", month: "2-digit", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: FUSEAU, numberingSystem: "latn" });
 
   const totaux = totaliser(reglements.map((r) => ({ quantite: r.quantite, totalVentes: r.totalVentes, commission: r.commission, partBibliotheque: r.partBibliotheque })));
   const partCommission = totaux.totalVentes > 0 ? Math.round((totaux.commission / totaux.totalVentes) * 1000) / 10 : 0;
@@ -141,7 +140,7 @@ export function CarteRapportsBibliotheque({ bibliotheque, reglements }: Props) {
               </div>
               <ul className="m-0 list-none space-y-2.5 p-0" aria-label={t("history")} data-reglements>
                 {reglements.map((r) => {
-                  const nom = nomFichierReglement(r.debut, r.fin);
+                  const nom = nomReglement(r.debut, r.fin);
                   // Jours couverts, bornes comprises : du 08/12 au 08/12 = 1 jour
                   const jours = r.jours + 1;
                   const pctCommission = r.totalVentes > 0 ? (r.commission / r.totalVentes) * 100 : 0;
@@ -155,10 +154,8 @@ export function CarteRapportsBibliotheque({ bibliotheque, reglements }: Props) {
                         </span>
                         <div className="min-w-0">
                           <div className="truncate text-[0.95rem] font-bold text-page-fg" data-nom-reglement><bdi dir="ltr">{nom}</bdi></div>
-                          <div className="text-xs text-page-muted">
-                            {t("period", { start: jour(r.debut), end: jour(r.fin), days: ts("days", { n: jours, formatted: nombre(jours) }) })}
-                            {" · "}{ts("settledOn", { date: dateHeure(r.fin) })}
-                          </div>
+                          {/* Seulement la date de début, la date de fin (le nom) et le nombre de jours */}
+                          <div className="text-xs text-page-muted" data-jours-reglement={jours}>{ts("days", { n: jours, formatted: nombre(jours) })}</div>
                         </div>
                       </div>
 

@@ -621,7 +621,6 @@
       "partPct": "Part de la bibliothèque · {pct}",
       "history": "Historique des règlements",
       "historyHint": "Chaque règlement est conservé définitivement avec son PDF",
-      "period": "Période : {start} — {end} ({days})",
       "barCommission": "Commission",
       "barLibrary": "Bibliothèque",
       "open": "Ouvrir",
@@ -847,8 +846,6 @@
       "colCommission": "Commission",
       "colPart": "Part bibliothèque",
       "colActions": "PDF",
-      "period": "Du {start} au {end}",
-      "settledOn": "Réglé le {date}",
       "pdf": {
         "title": "Règlement de la bibliothèque",
         "library": "Bibliothèque : {name}",

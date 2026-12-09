@@ -30,7 +30,10 @@ export function joursDepuis(debut: string, maintenant: Date | string = new Date(
   return Math.max(0, Math.round((b - a) / JOUR_MS));
 }
 
-/** « Reglement_2026-11-20_2026-12-08.pdf » */
+/** Nom affiché d'un règlement : « 2026-11-20 - 2026-12-08 » (date de début - date de fin) */
+export const nomReglement = (debut: string, fin: string) => `${jourLocal(debut)} - ${jourLocal(fin)}`;
+
+/** Nom du fichier PDF téléchargé : « Reglement_2026-11-20_2026-12-08.pdf » */
 export const nomFichierReglement = (debut: string, fin: string) => `Reglement_${jourLocal(debut)}_${jourLocal(fin)}.pdf`;
 
 /** Emplacement du PDF dans le bucket privé « rapports » */

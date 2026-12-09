@@ -621,7 +621,6 @@
       "partPct": "حصة المكتبة · {pct}",
       "history": "سجل التسويات",
       "historyHint": "تُحفظ كل تسوية نهائيًا مع ملف PDF الخاص بها",
-      "period": "الفترة: {start} — {end} ({days})",
       "barCommission": "العمولة",
       "barLibrary": "المكتبة",
       "open": "فتح",
@@ -847,8 +846,6 @@
       "colCommission": "العمولة",
       "colPart": "حصة المكتبة",
       "colActions": "PDF",
-      "period": "من {start} إلى {end}",
-      "settledOn": "سُوّيت في {date}",
       "pdf": {
         "title": "تسوية المكتبة",
         "library": "المكتبة: {name}",
