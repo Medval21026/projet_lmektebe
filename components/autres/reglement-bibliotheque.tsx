@@ -31,8 +31,8 @@ export const urlPdfReglement = (bibliothequeId: number, id: number, telecharger 
   `/bibliotheques/${bibliothequeId}/reglements/${id}/pdf${telecharger ? "?telecharger=1" : ""}`;
 
 /**
- * Dessine le PDF d'un règlement, l'envoie au bucket privé, le rattache au
- * règlement et le télécharge sur l'appareil. Le règlement est déjà enregistré :
+ * Dessine le PDF d'un règlement, l'envoie au bucket privé et le rattache au
+ * règlement (sans le télécharger sur l'appareil). Le règlement est déjà enregistré :
  * un échec ici ne l'annule pas (le PDF peut être généré depuis l'historique).
  */
 export function useProduirePdfReglement() {
@@ -92,20 +92,8 @@ export function useProduirePdfReglement() {
       : null;
     const enregistre = televerse?.ok ? await enregistrerPdfReglementAction(r.bibliothequeId, r.id).catch(() => null) : null;
 
-    // Téléchargement sur l'appareil, sous le nom Reglement_AAAA-MM-JJ_AAAA-MM-JJ.pdf :
-    // depuis le serveur (fichier enregistré, réponse « attachment ») ; sinon, la copie
-    // dessinée ici, pour que le PDF soit toujours obtenu.
-    const lien = document.createElement("a");
-    lien.download = nom;
-    lien.rel = "noopener";
-    const local = enregistre?.statut !== "succes";
-    lien.href = local ? URL.createObjectURL(pdf) : urlPdfReglement(r.bibliothequeId, r.id, true);
-    lien.style.display = "none";
-    document.body.appendChild(lien);
-    lien.click();
-    lien.remove();
-    if (local) setTimeout(() => URL.revokeObjectURL(lien.href), 60_000);
-
+    // Aucun téléchargement automatique : le PDF est seulement conservé (historique des
+    // règlements, Rapports > Bibliothèques) ; « Télécharger » le récupère à la demande.
     if (envoi?.statut !== "succes") return envoi?.erreur ?? "generic";
     if (!televerse?.ok) return televerse?.status === 413 ? "pdfTooLarge" : "generic";
     if (enregistre?.statut !== "succes") return enregistre?.erreur ?? "generic";
