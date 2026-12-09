@@ -627,7 +627,14 @@
       "download": "تنزيل",
       "print": "طباعة ملف PDF",
       "collapse": "طي",
-      "expand": "عرض التسويات"
+      "expand": "عرض التسويات",
+      "searchLabel": "البحث عن مكتبة",
+      "searchPlaceholder": "الاسم أو الهاتف…",
+      "searchClear": "مسح البحث",
+      "results": "{n, plural, one {تم العثور على مكتبة واحدة} two {تم العثور على مكتبتين} few {تم العثور على {formatted} مكتبات} many {تم العثور على {formatted} مكتبة} other {تم العثور على {formatted} مكتبة}}",
+      "noResults": "لا توجد مكتبة تطابق «{q}».",
+      "showAll": "عرض الكل ({formatted})",
+      "showLess": "عرض الأخيرة فقط"
     }
   },
   "multiAdd": {

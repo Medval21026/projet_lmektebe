@@ -38,6 +38,9 @@ export function CarteRapportsBibliotheque({ bibliotheque, reglements }: Props) {
   const router = useRouter();
   const produirePdf = useProduirePdfReglement();
   const [ouverte, setOuverte] = useState(reglements.length > 0);
+  // Historique : le dernier règlement, puis tous avec « Voir tout »
+  const [tous, setTous] = useState(false);
+  const affiches = tous ? reglements : reglements.slice(0, 1);
   const [enCours, setEnCours] = useState<number | null>(null);
   const [erreur, setErreur] = useState<{ id: number; cle: CleErreurReglement } | null>(null);
 
@@ -139,7 +142,7 @@ export function CarteRapportsBibliotheque({ bibliotheque, reglements }: Props) {
                 <p className="m-0 text-xs text-page-muted">{t("historyHint")}</p>
               </div>
               <ul className="m-0 list-none space-y-2.5 p-0" aria-label={t("history")} data-reglements>
-                {reglements.map((r) => {
+                {affiches.map((r) => {
                   const nom = nomReglement(r.debut, r.fin);
                   // Jours couverts, bornes comprises : du 08/12 au 08/12 = 1 jour
                   const jours = r.jours + 1;
@@ -153,7 +156,12 @@ export function CarteRapportsBibliotheque({ bibliotheque, reglements }: Props) {
                           <span className="absolute bottom-1 rounded bg-[#b23b31] px-1 text-[0.6rem] font-bold leading-4 text-white">PDF</span>
                         </span>
                         <div className="min-w-0">
-                          <div className="truncate text-[0.95rem] font-bold text-page-fg" data-nom-reglement><bdi dir="ltr">{nom}</bdi></div>
+                          {/* Début puis fin, de gauche à droite (éléments séparés : l'ordre ne dépend pas du sens arabe) */}
+                          <div className="flex" data-nom-reglement={nom}>
+                            <span dir="ltr" className="inline-flex items-center gap-1.5 whitespace-nowrap text-[0.95rem] font-bold tabular-nums text-page-fg" style={{ direction: "ltr" }}>
+                              <span data-debut-reglement>{nom.slice(0, 10)}</span><span aria-hidden="true">-</span><span data-fin-reglement>{nom.slice(-10)}</span>
+                            </span>
+                          </div>
                           {/* Seulement la date de début, la date de fin (le nom) et le nombre de jours */}
                           <div className="text-xs text-page-muted" data-jours-reglement={jours}>{ts("days", { n: jours, formatted: nombre(jours) })}</div>
                         </div>
@@ -202,6 +210,14 @@ export function CarteRapportsBibliotheque({ bibliotheque, reglements }: Props) {
                   );
                 })}
               </ul>
+              {reglements.length > 1 && (
+                <div className="flex justify-center">
+                  <button type="button" className={bouton} onClick={() => setTous(!tous)} aria-expanded={tous} data-voir-tout-reglements={reglements.length}>
+                    {tous ? t("showLess") : t("showAll", { n: reglements.length, formatted: nombre(reglements.length) })}
+                    <ChevronDown className={`size-4 transition-transform ${tous ? "rotate-180" : ""}`} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </div>
           </>
         )}

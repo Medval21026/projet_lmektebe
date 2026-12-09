@@ -627,7 +627,14 @@
       "download": "Télécharger",
       "print": "Imprimer le PDF",
       "collapse": "Réduire",
-      "expand": "Afficher les règlements"
+      "expand": "Afficher les règlements",
+      "searchLabel": "Rechercher une bibliothèque",
+      "searchPlaceholder": "Nom ou téléphone…",
+      "searchClear": "Effacer la recherche",
+      "results": "{n, plural, one {{formatted} bibliothèque trouvée} other {{formatted} bibliothèques trouvées}}",
+      "noResults": "Aucune bibliothèque ne correspond à « {q} ».",
+      "showAll": "Voir tout ({formatted})",
+      "showLess": "Afficher seulement le dernier"
     }
   },
   "multiAdd": {

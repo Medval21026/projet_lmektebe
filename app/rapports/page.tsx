@@ -12,6 +12,9 @@ import { EtatVide } from "@/components/ui/etat-vide";
 import { enregistrerRapportVentes, preparerEnvoiRapportVentes, preparerRapportVentes, supprimerRapportVentes } from "./actions";
 import { formaterMontant } from "@/lib/format/montant";
 import { CarteRapportsBibliotheque } from "@/components/autres/carte-rapports-bibliotheque";
+import { ChampRecherche } from "@/components/livres/champ-recherche";
+import { bibliothequeCorrespond } from "@/lib/livres/autres-types";
+import { normaliserRecherche, RECHERCHE_LONGUEUR_MAX } from "@/lib/livres/recherche";
 import { listerBibliothequesAutres } from "@/lib/livres/autres";
 import { listerReglementsParBibliotheque } from "@/lib/livres/reglements";
 
@@ -31,7 +34,7 @@ const ICONES_SOURCE: Record<Source, LucideIcon> = { librairie: Store, autres: Li
  * conservés d'un mois à l'autre, supprimables (x). Les ventes ne sont jamais remises à zéro.
  */
 export default async function RapportsPage({ searchParams }: Props) {
-  const { source: brute } = await searchParams;
+  const { source: brute, q: rechercheBrute } = await searchParams;
   const source: Source = SOURCES.includes(brute as Source) ? (brute as Source) : "librairie";
   const tn = await getTranslations("nav");
   const tp = await getTranslations("pages");
@@ -73,18 +76,30 @@ export default async function RapportsPage({ searchParams }: Props) {
     const nombreB = (n: number) => formatB.number(n, { numberingSystem: "latn" });
     // Bibliothèques ayant des règlements d'abord (la plus récente en tête), puis les autres par nom
     const dernier = (id: number) => donnees.reglements.get(id)?.[0]?.fin ?? "";
-    const triees = [...donnees.bibliotheques].sort((a, b) => dernier(b.id).localeCompare(dernier(a.id)) || a.nom.localeCompare(b.nom));
+    // Recherche par nom ou par téléphone (mêmes règles que la page Bibliothèques)
+    const recherche = typeof rechercheBrute === "string" ? rechercheBrute.replace(/s+/g, " ").trim().slice(0, RECHERCHE_LONGUEUR_MAX) : "";
+    const trouvees = donnees.bibliotheques.filter((b) => bibliothequeCorrespond(b, normaliserRecherche(recherche), normaliserRecherche));
+    const triees = [...trouvees].sort((a, b) => dernier(b.id).localeCompare(dernier(a.id)) || a.nom.localeCompare(b.nom));
     return (
       <div className="space-y-7">
         <PageHeader titre={tn("reports")} description={tp("reports")} />
         {options}
         <section aria-labelledby="rapports-bibliotheques-titre" className="space-y-4" data-rapports-bibliotheques>
-          <div>
-            <h2 id="rapports-bibliotheques-titre" className="m-0 text-xl font-bold text-page-fg">{tb("title")}</h2>
-            <p className="m-0 mt-1 text-sm text-page-muted">{tb("hint")}</p>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="rapports-bibliotheques-titre" className="m-0 text-xl font-bold text-page-fg">{tb("title")}</h2>
+              <p className="m-0 mt-1 text-sm text-page-muted">{tb("hint")}</p>
+            </div>
+            <div className="w-full sm:w-80" data-recherche-rapports-bibliotheques>
+              <ChampRecherche valeurInitiale={recherche} chemin="/rapports" parametres={{ source: "autres" }}
+                libelle={tb("searchLabel")} placeholder={tb("searchPlaceholder")} libelleEffacer={tb("searchClear")} />
+            </div>
           </div>
+          {recherche && triees.length > 0 && (
+            <p className="m-0 text-sm text-page-muted" data-resultats-recherche={triees.length}>{tb("results", { n: triees.length, formatted: nombreB(triees.length) })}</p>
+          )}
           {triees.length === 0 ? (
-            <EtatVide icone={Library} message={tb("empty")} data-rapports-bibliotheques-vide />
+            <EtatVide icone={Library} message={recherche ? tb("noResults", { q: recherche }) : tb("empty")} data-rapports-bibliotheques-vide />
           ) : triees.map((b) => {
             const reglements = donnees.reglements.get(b.id) ?? [];
             return (
