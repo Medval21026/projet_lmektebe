@@ -35,6 +35,7 @@
     "dashboard": "Vue d'ensemble de l'activité des trois espaces : entrepôt, librairie et bibliothèques des autres.",
     "warehouse": "Livres, achats, ventes et stock propres à l'entrepôt.",
     "bookstore": "Livres, achats, ventes et stock propres à ma librairie.",
+    "overview": "Vue d’ensemble de ma librairie : chiffres clés, ventes et livres les plus vendus.",
     "otherLibraries": "Bibliothèques partenaires : livres confiés, ventes et commissions.",
     "movements": "Historique des entrées, sorties et ajustements de stock des trois espaces.",
     "myBooks": "Les livres, classés par type.",
