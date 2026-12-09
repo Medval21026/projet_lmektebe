@@ -613,7 +613,22 @@
       "hint": "Chaque bibliothèque a sa carte avec ses règlements, conservés définitivement, et leurs PDF.",
       "empty": "Aucune bibliothèque pour le moment.",
       "openLibrary": "Ouvrir la bibliothèque",
-      "count": "{n, plural, =0 {Aucun règlement} one {{formatted} règlement} other {{formatted} règlements}}"
+      "count": "{n, plural, =0 {Aucun règlement} one {{formatted} règlement} other {{formatted} règlements}}",
+      "lastSettlement": "Dernier règlement : {date}",
+      "booksSold": "Livres vendus",
+      "totalSales": "Total des ventes",
+      "commissionPct": "Commission DAR AL-TAYSIR · {pct}",
+      "partPct": "Part de la bibliothèque · {pct}",
+      "history": "Historique des règlements",
+      "historyHint": "Chaque règlement est conservé définitivement avec son PDF",
+      "period": "Période : {start} — {end} ({days})",
+      "barCommission": "Commission",
+      "barLibrary": "Bibliothèque",
+      "open": "Ouvrir",
+      "download": "Télécharger",
+      "print": "Imprimer le PDF",
+      "collapse": "Réduire",
+      "expand": "Afficher les règlements"
     }
   },
   "multiAdd": {

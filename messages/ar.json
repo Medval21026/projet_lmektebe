@@ -613,7 +613,22 @@
       "hint": "لكل مكتبة بطاقتها مع تسوياتها المحفوظة نهائيًا وملفات PDF الخاصة بها.",
       "empty": "لا توجد مكتبات حتى الآن.",
       "openLibrary": "فتح المكتبة",
-      "count": "{n, plural, =0 {لا توجد تسويات} one {تسوية واحدة} two {تسويتان} few {{formatted} تسويات} many {{formatted} تسوية} other {{formatted} تسوية}}"
+      "count": "{n, plural, =0 {لا توجد تسويات} one {تسوية واحدة} two {تسويتان} few {{formatted} تسويات} many {{formatted} تسوية} other {{formatted} تسوية}}",
+      "lastSettlement": "آخر تسوية: {date}",
+      "booksSold": "الكتب المبيعة",
+      "totalSales": "إجمالي المبيعات",
+      "commissionPct": "عمولة دار التيسير · {pct}",
+      "partPct": "حصة المكتبة · {pct}",
+      "history": "سجل التسويات",
+      "historyHint": "تُحفظ كل تسوية نهائيًا مع ملف PDF الخاص بها",
+      "period": "الفترة: {start} — {end} ({days})",
+      "barCommission": "العمولة",
+      "barLibrary": "المكتبة",
+      "open": "فتح",
+      "download": "تنزيل",
+      "print": "طباعة ملف PDF",
+      "collapse": "طي",
+      "expand": "عرض التسويات"
     }
   },
   "multiAdd": {

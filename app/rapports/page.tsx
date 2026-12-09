@@ -11,11 +11,9 @@ import { PageHeader } from "@/components/ui/page-header";
 import { EtatVide } from "@/components/ui/etat-vide";
 import { enregistrerRapportVentes, preparerEnvoiRapportVentes, preparerRapportVentes, supprimerRapportVentes } from "./actions";
 import { formaterMontant } from "@/lib/format/montant";
-import { HistoriqueReglements } from "@/components/autres/historique-reglements";
-import { LogoBibliotheque } from "@/components/autres/bibliotheques-liste";
+import { CarteRapportsBibliotheque } from "@/components/autres/carte-rapports-bibliotheque";
 import { listerBibliothequesAutres } from "@/lib/livres/autres";
 import { listerReglementsParBibliotheque } from "@/lib/livres/reglements";
-import { ChevronRight } from "lucide-react";
 
 export const generateMetadata = () => sectionMetadata("reports");
 
@@ -90,21 +88,7 @@ export default async function RapportsPage({ searchParams }: Props) {
           ) : triees.map((b) => {
             const reglements = donnees.reglements.get(b.id) ?? [];
             return (
-              <article key={b.id} id={`bibliotheque-${b.id}`} className="card scroll-mt-24 overflow-hidden" aria-labelledby={`bibliotheque-${b.id}-nom`} data-carte-rapports-bibliotheque={b.id}>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-card-border px-5 py-4">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <LogoBibliotheque bibliotheque={b} taille="size-12" />
-                    <div className="min-w-0">
-                      <h3 id={`bibliotheque-${b.id}-nom`} className="m-0 truncate text-lg font-bold text-page-fg"><bdi>{b.nom}</bdi></h3>
-                      <p className="m-0 text-sm text-page-muted" data-nombre-reglements={reglements.length}>{tb("count", { n: reglements.length, formatted: nombreB(reglements.length) })}</p>
-                    </div>
-                  </div>
-                  <Link href={`/bibliotheques/${b.id}`} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-card-border bg-white px-3 text-sm font-semibold text-page-fg no-underline hover:bg-[#f2f5f2]" data-ouvrir-bibliotheque>
-                    {tb("openLibrary")}<ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
-                  </Link>
-                </div>
-                <HistoriqueReglements bibliothequeId={b.id} reglements={reglements} integre />
-              </article>
+              <CarteRapportsBibliotheque key={b.id} bibliotheque={b} reglements={reglements} />
             );
           })}
         </section>
