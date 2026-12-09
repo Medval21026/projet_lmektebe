@@ -1,0 +1,132 @@
+import type { TypeLivre } from "./types";
+
+/*
+ * Bibliothèques associées (المكتبات المرتبطة) : types et règles partagés client / serveur.
+ * DAR AL-TAYSIR leur CONFIE des livres de son Entrepôt (transferts). Chaque
+ * bibliothèque a sa fiche, son catalogue, son stock, ses prix et son historique
+ * de transferts. Pas de ventes, de règlements, de statistiques ni de calcul de
+ * commission : la commission n'est qu'une information de la fiche.
+ */
+
+export const NOM_ASSOCIEE_MAX = 120;
+export const TELEPHONE_ASSOCIEE_MAX = 30;
+/** Transferts par page dans les historiques. */
+export const TAILLE_PAGE_TRANSFERTS = 25;
+
+export type BibliothequeAssociee = {
+  id: number;
+  nom: string;
+  telephone: string | null;
+  /** Taux (%) : information administrative, aucun calcul ne l'utilise */
+  commission: number;
+  /** Date de création (AAAA-MM-JJ) */
+  dateCreation: string;
+  /** Nombre de livres différents de son catalogue */
+  nombreLivres: number;
+  /** Exemplaires en stock dans cette bibliothèque */
+  exemplaires: number;
+};
+
+/** Livre du catalogue d'UNE bibliothèque : titre, type et couverture de la fiche de l'Entrepôt ; prix et stock propres. */
+export type LivreAssocie = {
+  /** Identifiant de la fiche dans la bibliothèque (livres_associes) */
+  id: number;
+  livreEntrepotId: number;
+  nom: string;
+  type: TypeLivre;
+  edition: string | null;
+  imageUrl: string | null;
+  /** Prix de vente propre à cette bibliothèque */
+  prixVente: number;
+  stock: number;
+};
+
+/** Livre de l'Entrepôt proposé au transfert. */
+export type LivreEntrepotTransferable = {
+  id: number;
+  nom: string;
+  type: TypeLivre;
+  edition: string | null;
+  imageUrl: string | null;
+  /** Prix actuel de l'Entrepôt */
+  prixEntrepot: number;
+  stockEntrepot: number;
+  /** Prix actuel dans la bibliothèque si le livre y est déjà ; null sinon */
+  prixBibliotheque: number | null;
+};
+
+/** Une ligne de l'historique des transferts. */
+export type LigneTransfert = {
+  id: number;
+  transfertId: number;
+  date: string;
+  bibliothequeId: number;
+  bibliotheque: string;
+  livreEntrepotId: number;
+  livre: string;
+  type: TypeLivre;
+  quantite: number;
+  prixVente: number;
+  stockEntrepotApres: number;
+};
+
+/**
+ * État du stock d'un livre dans une bibliothèque associée : même règle que
+ * « Mes livres » de Ma librairie (rupture à 0, stock faible de 1 à 9).
+ */
+export const SEUIL_FAIBLE_ASSOCIEE = 9;
+export type EtatStockAssocie = "rupture" | "faible" | "disponible";
+export const etatStockAssocie = (stock: number): EtatStockAssocie =>
+  stock <= 0 ? "rupture" : stock <= SEUIL_FAIBLE_ASSOCIEE ? "faible" : "disponible";
+
+/* ---------------- Fiche ---------------- */
+
+export type ChampAssociee = "nom" | "telephone" | "commission" | "dateCreation";
+export type CleErreurAssociee =
+  | "nameRequired"
+  | "nameTooLong"
+  | "phoneInvalid"
+  | "commissionInvalid"
+  | "dateInvalid"
+  | "notFound"
+  | "databaseOutdated"
+  | "generic";
+
+export type EtatAssociee =
+  | { statut: "inactif" }
+  | { statut: "succes"; nom: string; id: number; jeton: number }
+  | { statut: "erreur"; erreur?: CleErreurAssociee; champs?: Partial<Record<ChampAssociee, CleErreurAssociee>>; jeton: number };
+
+export const ETAT_ASSOCIEE_INITIAL: EtatAssociee = { statut: "inactif" };
+
+/** Date AAAA-MM-JJ valide (calendrier réel), sinon null. */
+export function lireDate(texte: string): string | null {
+  const t = String(texte ?? "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) return null;
+  const d = new Date(`${t}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === t && t >= "1900-01-01" && t <= "2999-12-31" ? t : null;
+}
+
+/* ---------------- Transfert ---------------- */
+
+/** Saisie d'une ligne de transfert (texte des champs). */
+export type SaisieLigneTransfert = { livreId: number; quantite: string; prix: string };
+
+export type CleErreurTransfert =
+  | "noBooks"
+  | "duplicateBook"
+  | "quantityInvalid"
+  | "priceInvalid"
+  | "bookNotFound"
+  | "libraryNotFound"
+  | "stockInsufficient"
+  | "databaseOutdated"
+  | "generic";
+
+export type ResultatTransfert =
+  | { statut: "succes"; transfertId: number; date: string; livres: number; exemplaires: number }
+  | { statut: "erreur"; erreur: CleErreurTransfert; livreId?: number; stockActuel?: number };
+
+export type ResultatPrix =
+  | { statut: "succes"; nom: string; prix: number }
+  | { statut: "erreur"; erreur: "priceInvalid" | "notFound" | "generic" };

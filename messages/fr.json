@@ -24,7 +24,10 @@
     },
     "warehouseOverview": "Vue d'ensemble",
     "warehouseBooks": "Livres",
-    "warehouseSales": "Ventes"
+    "warehouseSales": "Ventes",
+    "associatedLibraries": "Bibliothèques associées",
+    "associatedList": "Toutes les bibliothèques",
+    "associatedTransfers": "Transferts"
   },
   "header": {
     "openMenu": "Ouvrir le menu",
@@ -47,7 +50,10 @@
     "reports": "Rapports PDF de la bibliothèque, des autres bibliothèques et de l'entrepôt, par mois ou par période.",
     "warehouseOverview": "Statistiques de l'entrepôt depuis le début : chiffres clés, livres les plus et les moins vendus, état du stock.",
     "warehouseBooks": "Les livres de l'entrepôt, classés par type, avec leur stock.",
-    "warehouseSales": "Ventes par groupe de l'entrepôt : un client, plusieurs livres, un PDF au nom du client ; et l'historique des ventes."
+    "warehouseSales": "Ventes par groupe de l'entrepôt : un client, plusieurs livres, un PDF au nom du client ; et l'historique des ventes.",
+    "associatedLibraries": "Bibliothèques auxquelles vous confiez des livres de l'Entrepôt : fiche, catalogue, stock et prix propres à chacune.",
+    "associatedList": "Bibliothèques auxquelles vous confiez des livres de l'Entrepôt : fiche, catalogue, stock et prix propres à chacune.",
+    "associatedTransfers": "Transferts de livres de l'Entrepôt vers toutes les bibliothèques associées, du plus récent au plus ancien."
   },
   "common": {
     "comingSoon": "Contenu à venir",
@@ -978,5 +984,131 @@
     "install": "Installer l'application",
     "later": "Plus tard",
     "offline": "Hors connexion : les ventes, achats et opérations de stock sont impossibles pour le moment."
+  },
+  "associees": {
+    "allTransfers": "Tous les transferts",
+    "addLibrary": "Nouvelle bibliothèque",
+    "empty": "Aucune bibliothèque associée pour le moment.",
+    "emptyDetail": "Créez une bibliothèque, puis confiez-lui des livres de l'Entrepôt avec « Ajouter un livre ».",
+    "listLabel": "Bibliothèques associées",
+    "cancel": "Annuler",
+    "back": "Toutes les bibliothèques associées",
+    "noPhone": "Pas de téléphone",
+    "commissionValue": "Commission : {value}",
+    "commissionNote": "La commission est une information de la fiche : aucun calcul, aucune vente ni aucun règlement n'est géré pour cette bibliothèque.",
+    "editInfo": "Modifier la fiche",
+    "historyLink": "Historique des transferts",
+    "history": {
+      "title": "Historique des transferts",
+      "libraryDescription": "Livres transférés de l'Entrepôt vers « {name} », du plus récent au plus ancien.",
+      "emptyLibrary": "Aucun transfert vers cette bibliothèque pour le moment.",
+      "emptyAll": "Aucun transfert pour le moment.",
+      "date": "Date et heure",
+      "library": "Bibliothèque",
+      "book": "Livre",
+      "quantity": "Quantité",
+      "price": "Prix enregistré",
+      "warehouseAfter": "Stock Entrepôt après"
+    },
+    "addBook": "Ajouter un livre",
+    "catalogue": "Catalogue de la bibliothèque",
+    "catalogueCount": "{n, plural, =0 {Aucun livre} one {{formatted} livre} other {{formatted} livres}}",
+    "noBooks": "Aucun livre confié à cette bibliothèque. Utilisez « Ajouter un livre » pour transférer des livres de l'Entrepôt.",
+    "card": {
+      "created": "Créée le {date}",
+      "books": "Livres",
+      "copies": "Exemplaires",
+      "commission": "Commission",
+      "open": "Ouvrir",
+      "edit": "Modifier « {name} »"
+    },
+    "form": {
+      "addTitle": "Nouvelle bibliothèque associée",
+      "editTitle": "Modifier la bibliothèque associée",
+      "name": "Nom de la bibliothèque",
+      "phone": "Téléphone (facultatif)",
+      "date": "Date de création",
+      "commission": "Commission (%)",
+      "commissionHint": "Information enregistrée dans la fiche, modifiable à tout moment : aucun calcul n'est effectué.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…"
+    },
+    "errors": {
+      "nameRequired": "Saisissez le nom de la bibliothèque.",
+      "nameTooLong": "Nom trop long (120 caractères au plus).",
+      "phoneInvalid": "Numéro de téléphone invalide.",
+      "commissionInvalid": "Commission : un nombre de 0 à 100.",
+      "dateInvalid": "Date de création invalide.",
+      "notFound": "Cette bibliothèque ou ce livre n'existe plus.",
+      "databaseOutdated": "La base de données n'est pas à jour (migration des bibliothèques associées non appliquée).",
+      "priceInvalid": "Prix invalide : un nombre positif, 2 décimales au plus.",
+      "generic": "L'enregistrement a échoué. Réessayez."
+    },
+    "book": {
+      "quantity": "Quantité",
+      "price": "Prix de vente",
+      "editPrice": "Prix",
+      "details": "Détails"
+    },
+    "toast": {
+      "updated": "Fiche de « {name} » enregistrée",
+      "transferred": "{books, plural, one {{booksFormatted} livre transféré} other {{booksFormatted} livres transférés}} ({copies, plural, one {{copiesFormatted} exemplaire} other {{copiesFormatted} exemplaires}})",
+      "transferDetail": "Stock de l'Entrepôt diminué d'autant ; aucune vente enregistrée.",
+      "price": "Prix de « {name} » : {price}",
+      "priceDetail": "Uniquement dans cette bibliothèque : l'Entrepôt et les autres bibliothèques ne changent pas."
+    },
+    "price": {
+      "title": "Prix dans cette bibliothèque",
+      "label": "Prix de vente ({unit})",
+      "hint": "Le prix de l'Entrepôt et celui des autres bibliothèques ne changent pas."
+    },
+    "details": {
+      "title": "Détails du livre",
+      "type": "Type",
+      "edition": "Édition",
+      "state": "État du stock",
+      "movements": "Mouvements de stock",
+      "loading": "Chargement…",
+      "loadError": "Impossible de charger les mouvements.",
+      "noMovements": "Aucun mouvement.",
+      "movement": "Mouvement",
+      "transferIn": "Transfert depuis l'Entrepôt"
+    },
+    "transfer": {
+      "title": "Ajouter des livres depuis l'Entrepôt",
+      "warehouseBooks": "Livres de l'Entrepôt",
+      "count": "{n, plural, =0 {Aucun livre} one {{formatted} livre} other {{formatted} livres}}",
+      "search": "Rechercher un livre de l'Entrepôt",
+      "searchPlaceholder": "Rechercher par titre…",
+      "noResults": "Aucun livre de l'Entrepôt ne correspond à cette recherche.",
+      "noWarehouseBooks": "L'Entrepôt ne contient aucun livre.",
+      "outOfStock": "Entrepôt : 0 (indisponible)",
+      "warehouseStock": "Entrepôt : {n} ex.",
+      "warehousePrice": "Prix Entrepôt : {price}",
+      "alreadyIn": "Déjà dans cette bibliothèque · {price}",
+      "selection": "{n, plural, =0 {Aucun livre sélectionné} one {{formatted} livre sélectionné} other {{formatted} livres sélectionnés}}",
+      "selectHint": "Sélectionnez un ou plusieurs livres dans la liste.",
+      "available": "Disponible : {n}",
+      "remove": "Retirer « {name} »",
+      "quantity": "Quantité à transférer",
+      "price": "Prix dans cette bibliothèque ({unit})",
+      "priceHintWarehouse": "Prix proposé : celui de l'Entrepôt (modifiable). L'Entrepôt garde son prix.",
+      "priceHintExisting": "Prix actuel de cette bibliothèque (modifiable) ; le stock s'ajoute à celui déjà présent.",
+      "summary": "{books, plural, =0 {Aucun livre} one {{booksFormatted} livre} other {{booksFormatted} livres}} · {copies, plural, =0 {0 exemplaire} one {{copiesFormatted} exemplaire} other {{copiesFormatted} exemplaires}}",
+      "cancel": "Annuler",
+      "submit": "Valider le transfert",
+      "submitting": "Transfert…",
+      "errors": {
+        "noBooks": "Sélectionnez au moins un livre.",
+        "duplicateBook": "Un livre ne peut apparaître qu'une fois.",
+        "quantityInvalid": "Quantité : un nombre entier d'au moins 1.",
+        "priceInvalid": "Prix invalide : un nombre positif, 2 décimales au plus.",
+        "bookNotFound": "Ce livre n'existe plus dans l'Entrepôt.",
+        "libraryNotFound": "Cette bibliothèque n'existe plus.",
+        "stockInsufficient": "Quantité supérieure au stock de l'Entrepôt : {stock} disponible(s). Rien n'a été transféré.",
+        "databaseOutdated": "La base de données n'est pas à jour (migration des bibliothèques associées non appliquée). Rien n'a été transféré.",
+        "generic": "Le transfert a échoué ; rien n'a été modifié. Réessayez."
+      }
+    }
   }
 }

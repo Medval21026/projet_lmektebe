@@ -4,6 +4,8 @@ import {
   ChartColumn,
   ClipboardList,
   FileText,
+  Handshake,
+  History,
   LayoutDashboard,
   LayoutGrid,
   Library,
@@ -14,7 +16,7 @@ import {
 } from "lucide-react";
 
 /** Clé de rubrique : sert pour les traductions (nav.* et pages.*). */
-export type SectionKey = "dashboard" | "warehouse" | "warehouseOverview" | "warehouseBooks" | "warehouseSales" | "bookstore" | "overview" | "myBooks" | "clientOrders" | "payments" | "reports" | "otherLibraries" | "movements";
+export type SectionKey = "dashboard" | "warehouse" | "warehouseOverview" | "warehouseBooks" | "warehouseSales" | "bookstore" | "overview" | "myBooks" | "clientOrders" | "payments" | "reports" | "otherLibraries" | "associatedLibraries" | "associatedList" | "associatedTransfers" | "movements";
 
 export type NavigationItem = {
   key: SectionKey;
@@ -28,9 +30,10 @@ export type NavigationItem = {
 export type GroupeNavigation = { key: "main"; items: NavigationItem[] };
 
 /**
- * Menu latéral : six rubriques principales ; l'Entrepôt a quatre sous-rubriques
- * (Vue d'ensemble, Livres, Ventes, Mouvements) et Ma librairie quatre aussi
- * (Vue d'ensemble, Livres, Achats pour clients, Historique des paiements).
+ * Menu latéral : sept rubriques principales ; l'Entrepôt a trois sous-rubriques
+ * (Vue d'ensemble, Livres, Ventes), Ma librairie quatre (Vue d'ensemble, Livres,
+ * Achats pour clients, Historique des paiements) et les Bibliothèques associées
+ * deux (Bibliothèques, Transferts).
  */
 export const groupesNavigation: GroupeNavigation[] = [
   {
@@ -55,6 +58,13 @@ export const groupesNavigation: GroupeNavigation[] = [
         ],
       },
       { key: "otherLibraries", href: "/bibliotheques", icon: Library },
+      {
+        key: "associatedLibraries", href: "/bibliotheques-associees", icon: Handshake,
+        children: [
+          { key: "associatedList", href: "/bibliotheques-associees", icon: Handshake },
+          { key: "associatedTransfers", href: "/bibliotheques-associees/transferts", icon: History },
+        ],
+      },
       { key: "movements", href: "/mouvements", icon: ArrowLeftRight },
       { key: "reports", href: "/rapports", icon: ChartColumn },
     ],

@@ -46,6 +46,36 @@ export type Database = {
         }
         Relationships: []
       }
+      bibliotheques_associees: {
+        Row: {
+          created_at: string
+          date_creation: string
+          id: number
+          nom: string
+          pourcentage_commission: number
+          telephone: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          date_creation?: string
+          id?: never
+          nom: string
+          pourcentage_commission: number
+          telephone?: string | null
+        }
+        Update: {
+          created_at?: string
+          date_creation?: string
+          id?: never
+          nom?: string
+          pourcentage_commission?: number
+          telephone?: string | null
+        }
+        Relationships: [
+
+        ]
+      }
       bibliotheques_autres: {
         Row: {
           adresse: string | null
@@ -382,6 +412,62 @@ export type Database = {
           },
         ]
       }
+      details_transferts_associes: {
+        Row: {
+          bibliotheque_id: number
+          id: number
+          livre_associe_id: number
+          livre_entrepot_id: number
+          prix_vente: number
+          quantite: number
+          stock_entrepot_apres: number
+          transfert_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          bibliotheque_id?: number
+          id?: never
+          livre_associe_id?: number
+          livre_entrepot_id: number
+          prix_vente?: number
+          quantite: number
+          stock_entrepot_apres?: number
+          transfert_id: number
+        }
+        Update: {
+          bibliotheque_id?: number
+          id?: never
+          livre_associe_id?: number
+          livre_entrepot_id?: number
+          prix_vente?: number
+          quantite?: number
+          stock_entrepot_apres?: number
+          transfert_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "details_transferts_associes_livre_entrepot_id_fkey"
+            columns: ["livre_entrepot_id"]
+            isOneToOne: false
+            referencedRelation: "livres_entrepot"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "details_transferts_associes_livre_fk"
+            columns: ["livre_associe_id", "bibliotheque_id"]
+            isOneToOne: false
+            referencedRelation: "livres_associes"
+            referencedColumns: ["id", "bibliotheque_id"]
+          },
+          {
+            foreignKeyName: "details_transferts_associes_transfert_fk"
+            columns: ["transfert_id", "bibliotheque_id"]
+            isOneToOne: false
+            referencedRelation: "transferts_associes"
+            referencedColumns: ["id", "bibliotheque_id"]
+          },
+        ]
+      }
       details_ventes_entrepot: {
         Row: {
           id: number
@@ -513,6 +599,49 @@ export type Database = {
             columns: ["vente_id"]
             isOneToOne: false
             referencedRelation: "ventes_livres_autres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      livres_associes: {
+        Row: {
+          bibliotheque_id: number
+          created_at: string
+          id: number
+          livre_entrepot_id: number
+          prix_vente: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bibliotheque_id: number
+          created_at?: string
+          id?: never
+          livre_entrepot_id: number
+          prix_vente: number
+          updated_at?: string
+        }
+        Update: {
+          bibliotheque_id?: number
+          created_at?: string
+          id?: never
+          livre_entrepot_id?: number
+          prix_vente?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "livres_associes_bibliotheque_id_fkey"
+            columns: ["bibliotheque_id"]
+            isOneToOne: false
+            referencedRelation: "bibliotheques_associees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "livres_associes_livre_entrepot_id_fkey"
+            columns: ["livre_entrepot_id"]
+            isOneToOne: false
+            referencedRelation: "livres_entrepot"
             referencedColumns: ["id"]
           },
         ]
@@ -797,6 +926,33 @@ export type Database = {
           },
         ]
       }
+      stocks_associes: {
+        Row: {
+          livre_id: number
+          quantite: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          livre_id: number
+          quantite?: number
+          updated_at?: string
+        }
+        Update: {
+          livre_id?: number
+          quantite?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stocks_associes_livre_id_fkey"
+            columns: ["livre_id"]
+            isOneToOne: true
+            referencedRelation: "livres_associes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stocks_autres: {
         Row: {
           livre_id: number
@@ -874,6 +1030,33 @@ export type Database = {
             columns: ["livre_id"]
             isOneToOne: true
             referencedRelation: "livres_librairie"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      transferts_associes: {
+        Row: {
+          bibliotheque_id: number
+          date_transfert: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          bibliotheque_id: number
+          date_transfert?: string
+          id?: never
+        }
+        Update: {
+          bibliotheque_id?: number
+          date_transfert?: string
+          id?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transferts_associes_bibliotheque_id_fkey"
+            columns: ["bibliotheque_id"]
+            isOneToOne: false
+            referencedRelation: "bibliotheques_associees"
             referencedColumns: ["id"]
           },
         ]
@@ -1198,6 +1381,13 @@ export type Database = {
       supprimer_livre_ajout_groupe_librairie: {
         Args: { p_livre_id: number }
         Returns: string
+      }
+      transferer_livres_associes: {
+        Args: { p_bibliotheque_id: number; p_lignes: Json }
+        Returns: {
+          date_transfert: string
+          transfert_id: number
+        }[]
       }
       supprimer_livre_autres: { Args: { p_livre_id: number }; Returns: string }
       transferer_reserve_vers_commerce_librairie: {

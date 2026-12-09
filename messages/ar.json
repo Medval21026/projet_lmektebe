@@ -24,7 +24,10 @@
     },
     "warehouseOverview": "نظرة عامة",
     "warehouseBooks": "الكتب",
-    "warehouseSales": "المبيعات"
+    "warehouseSales": "المبيعات",
+    "associatedLibraries": "المكتبات المرتبطة",
+    "associatedList": "كل المكتبات",
+    "associatedTransfers": "التحويلات"
   },
   "header": {
     "openMenu": "فتح القائمة",
@@ -47,7 +50,10 @@
     "reports": "تقارير PDF للمكتبة والمكتبات الأخرى والمستودع، حسب الشهر أو الفترة.",
     "warehouseOverview": "إحصاءات المستودع منذ البداية: الأرقام الرئيسية، الكتب الأكثر والأقل مبيعًا، وحالة المخزون.",
     "warehouseBooks": "كتب المستودع مصنفة حسب النوع، مع مخزونها.",
-    "warehouseSales": "مبيعات المستودع بالمجموعة: زبون واحد، عدة كتب، وملف PDF باسم الزبون؛ مع سجل المبيعات."
+    "warehouseSales": "مبيعات المستودع بالمجموعة: زبون واحد، عدة كتب، وملف PDF باسم الزبون؛ مع سجل المبيعات.",
+    "associatedLibraries": "مكتبات تُسلِّمها كتبًا من المستودع: لكل منها بطاقتها وقائمة كتبها ومخزونها وأسعارها.",
+    "associatedList": "مكتبات تُسلِّمها كتبًا من المستودع: لكل منها بطاقتها وقائمة كتبها ومخزونها وأسعارها.",
+    "associatedTransfers": "تحويلات الكتب من المستودع إلى جميع المكتبات المرتبطة، من الأحدث إلى الأقدم."
   },
   "common": {
     "comingSoon": "المحتوى قيد الإعداد",
@@ -978,5 +984,131 @@
     "install": "تثبيت التطبيق",
     "later": "لاحقًا",
     "offline": "غير متصل بالإنترنت: لا يمكن إجراء المبيعات أو المشتريات أو عمليات المخزون حاليًا."
+  },
+  "associees": {
+    "allTransfers": "كل التحويلات",
+    "addLibrary": "مكتبة جديدة",
+    "empty": "لا توجد مكتبات مرتبطة حتى الآن.",
+    "emptyDetail": "أنشئ مكتبة، ثم سلِّمها كتبًا من المستودع عبر «إضافة كتاب».",
+    "listLabel": "المكتبات المرتبطة",
+    "cancel": "إلغاء",
+    "back": "كل المكتبات المرتبطة",
+    "noPhone": "لا يوجد هاتف",
+    "commissionValue": "العمولة: {value}",
+    "commissionNote": "العمولة معلومة مسجلة في البطاقة فقط: لا حساب ولا مبيعات ولا تسويات لهذه المكتبة.",
+    "editInfo": "تعديل البطاقة",
+    "historyLink": "سجل التحويلات",
+    "history": {
+      "title": "سجل التحويلات",
+      "libraryDescription": "الكتب المحوَّلة من المستودع إلى «{name}»، من الأحدث إلى الأقدم.",
+      "emptyLibrary": "لا توجد تحويلات إلى هذه المكتبة حتى الآن.",
+      "emptyAll": "لا توجد تحويلات حتى الآن.",
+      "date": "التاريخ والوقت",
+      "library": "المكتبة",
+      "book": "الكتاب",
+      "quantity": "الكمية",
+      "price": "السعر المسجَّل",
+      "warehouseAfter": "مخزون المستودع بعده"
+    },
+    "addBook": "إضافة كتاب",
+    "catalogue": "كتب المكتبة",
+    "catalogueCount": "{n, plural, =0 {لا توجد كتب} one {كتاب واحد} two {كتابان} few {{formatted} كتب} many {{formatted} كتابًا} other {{formatted} كتاب}}",
+    "noBooks": "لم تُسلَّم أي كتب لهذه المكتبة. استخدم «إضافة كتاب» لتحويل كتب من المستودع.",
+    "card": {
+      "created": "أُنشئت في {date}",
+      "books": "الكتب",
+      "copies": "النسخ",
+      "commission": "العمولة",
+      "open": "فتح",
+      "edit": "تعديل «{name}»"
+    },
+    "form": {
+      "addTitle": "مكتبة مرتبطة جديدة",
+      "editTitle": "تعديل المكتبة المرتبطة",
+      "name": "اسم المكتبة",
+      "phone": "الهاتف (اختياري)",
+      "date": "تاريخ الإنشاء",
+      "commission": "العمولة (%)",
+      "commissionHint": "معلومة مسجلة في البطاقة، قابلة للتعديل في أي وقت: لا يُجرى أي حساب.",
+      "save": "حفظ",
+      "saving": "جارٍ الحفظ…"
+    },
+    "errors": {
+      "nameRequired": "أدخل اسم المكتبة.",
+      "nameTooLong": "الاسم طويل جدًا (120 حرفًا كحد أقصى).",
+      "phoneInvalid": "رقم الهاتف غير صالح.",
+      "commissionInvalid": "العمولة: رقم من 0 إلى 100.",
+      "dateInvalid": "تاريخ الإنشاء غير صالح.",
+      "notFound": "هذه المكتبة أو هذا الكتاب لم يعد موجودًا.",
+      "databaseOutdated": "قاعدة البيانات غير محدَّثة (لم يُطبَّق ترحيل المكتبات المرتبطة).",
+      "priceInvalid": "سعر غير صالح: رقم موجب، بمنزلتين عشريتين كحد أقصى.",
+      "generic": "فشل الحفظ. حاول مرة أخرى."
+    },
+    "book": {
+      "quantity": "الكمية",
+      "price": "سعر البيع",
+      "editPrice": "السعر",
+      "details": "التفاصيل"
+    },
+    "toast": {
+      "updated": "حُفظت بطاقة «{name}»",
+      "transferred": "{books, plural, one {حُوِّل كتاب واحد} two {حُوِّل كتابان} few {حُوِّلت {booksFormatted} كتب} many {حُوِّل {booksFormatted} كتابًا} other {حُوِّل {booksFormatted} كتاب}} ({copies, plural, one {نسخة واحدة} two {نسختان} few {{copiesFormatted} نسخ} many {{copiesFormatted} نسخة} other {{copiesFormatted} نسخة}})",
+      "transferDetail": "انخفض مخزون المستودع بالقدر نفسه؛ لم تُسجَّل أي عملية بيع.",
+      "price": "سعر «{name}»: {price}",
+      "priceDetail": "في هذه المكتبة فقط: لا يتغير سعر المستودع ولا أسعار المكتبات الأخرى."
+    },
+    "price": {
+      "title": "السعر في هذه المكتبة",
+      "label": "سعر البيع ({unit})",
+      "hint": "لا يتغير سعر المستودع ولا أسعار المكتبات الأخرى."
+    },
+    "details": {
+      "title": "تفاصيل الكتاب",
+      "type": "النوع",
+      "edition": "الطبعة",
+      "state": "حالة المخزون",
+      "movements": "حركات المخزون",
+      "loading": "جارٍ التحميل…",
+      "loadError": "تعذّر تحميل الحركات.",
+      "noMovements": "لا توجد حركات.",
+      "movement": "الحركة",
+      "transferIn": "تحويل من المستودع"
+    },
+    "transfer": {
+      "title": "إضافة كتب من المستودع",
+      "warehouseBooks": "كتب المستودع",
+      "count": "{n, plural, =0 {لا توجد كتب} one {كتاب واحد} two {كتابان} few {{formatted} كتب} many {{formatted} كتابًا} other {{formatted} كتاب}}",
+      "search": "البحث عن كتاب في المستودع",
+      "searchPlaceholder": "البحث بالعنوان…",
+      "noResults": "لا يوجد كتاب في المستودع يطابق هذا البحث.",
+      "noWarehouseBooks": "لا توجد كتب في المستودع.",
+      "outOfStock": "المستودع: 0 (غير متوفر)",
+      "warehouseStock": "المستودع: {n} نسخة",
+      "warehousePrice": "سعر المستودع: {price}",
+      "alreadyIn": "موجود في هذه المكتبة · {price}",
+      "selection": "{n, plural, =0 {لم يُختر أي كتاب} one {كتاب واحد مختار} two {كتابان مختاران} few {{formatted} كتب مختارة} many {{formatted} كتابًا مختارًا} other {{formatted} كتاب مختار}}",
+      "selectHint": "اختر كتابًا أو أكثر من القائمة.",
+      "available": "المتوفر: {n}",
+      "remove": "إزالة «{name}»",
+      "quantity": "الكمية المراد تحويلها",
+      "price": "السعر في هذه المكتبة ({unit})",
+      "priceHintWarehouse": "السعر المقترح: سعر المستودع (قابل للتعديل). يحتفظ المستودع بسعره.",
+      "priceHintExisting": "السعر الحالي في هذه المكتبة (قابل للتعديل)؛ تُضاف الكمية إلى الموجود.",
+      "summary": "{books, plural, =0 {لا توجد كتب} one {كتاب واحد} two {كتابان} few {{booksFormatted} كتب} many {{booksFormatted} كتابًا} other {{booksFormatted} كتاب}} · {copies, plural, =0 {0 نسخة} one {نسخة واحدة} two {نسختان} few {{copiesFormatted} نسخ} many {{copiesFormatted} نسخة} other {{copiesFormatted} نسخة}}",
+      "cancel": "إلغاء",
+      "submit": "تأكيد التحويل",
+      "submitting": "جارٍ التحويل…",
+      "errors": {
+        "noBooks": "اختر كتابًا واحدًا على الأقل.",
+        "duplicateBook": "لا يمكن أن يظهر الكتاب إلا مرة واحدة.",
+        "quantityInvalid": "الكمية: عدد صحيح لا يقل عن 1.",
+        "priceInvalid": "سعر غير صالح: رقم موجب، بمنزلتين عشريتين كحد أقصى.",
+        "bookNotFound": "هذا الكتاب لم يعد موجودًا في المستودع.",
+        "libraryNotFound": "هذه المكتبة لم تعد موجودة.",
+        "stockInsufficient": "الكمية أكبر من مخزون المستودع: المتوفر {stock}. لم يُحوَّل شيء.",
+        "databaseOutdated": "قاعدة البيانات غير محدَّثة (لم يُطبَّق ترحيل المكتبات المرتبطة). لم يُحوَّل شيء.",
+        "generic": "فشل التحويل ولم يتغير شيء. حاول مرة أخرى."
+      }
+    }
   }
 }
