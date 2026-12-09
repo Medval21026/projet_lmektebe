@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "verifier:schema": "node scripts/verifier-schema.mjs"
+    "verifier:schema": "node scripts/verifier-schema.mjs",
+    "dev:local": "node scripts/dev-local.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
