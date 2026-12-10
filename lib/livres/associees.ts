@@ -12,7 +12,6 @@ import {
   type ResultatTransfert,
   type SaisieLigneTransfert,
   type TransfertAssocie,
-  referenceTransfert,
 } from "./associees-types";
 
 /*
@@ -151,7 +150,6 @@ export async function listerTransfertsBibliotheque(bibliotheque: { id: number; n
   if (error && error.code !== "PGRST103") throw error;
   const transferts = (data ?? []).map((t) => ({
     id: t.id,
-    reference: referenceTransfert(t.id, t.date_transfert),
     date: t.date_transfert,
     lignes: (t.details ?? []).map((d) => ({
       id: d.id,

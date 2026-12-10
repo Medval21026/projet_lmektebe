@@ -89,11 +89,7 @@ export const dateHeureTransfert = (iso: string) => (iso ? FORMAT_DATE_HEURE.form
 /* ---------------- Historique : un transfert et ses livres ---------------- */
 
 /** Un transfert (Entrepôt -> une bibliothèque) avec ses livres, dans l'ordre de saisie. */
-export type TransfertAssocie = { id: number; reference: string; date: string; lignes: LigneTransfert[] };
-
-/** Référence lisible d'un transfert : TR-AAAAMMJJ-<numéro> (même forme que VE-… des ventes par groupe). */
-export const referenceTransfert = (id: number, iso: string) =>
-  `TR-${iso.slice(0, 10).replaceAll("-", "")}-${String(id).padStart(5, "0")}`;
+export type TransfertAssocie = { id: number; date: string; lignes: LigneTransfert[] };
 
 /** Valeur d'une ligne : quantité × prix enregistré dans la bibliothèque (arrondi au centime). */
 export const totalLigneTransfert = (l: { quantite: number; prixVente: number }) => arrondir(l.quantite * l.prixVente);
@@ -107,9 +103,9 @@ export function syntheseTransfert(lignes: { quantite: number; prixVente: number 
   };
 }
 
-/** Nom du PDF d'un transfert : bibliothèque et date de création, ex. « Maktaba 10-12-2026 00h39.pdf ». */
-export const nomFichierTransfert = (bibliotheque: string, iso: string) =>
-  nomFichierPdf(`${bibliotheque} ${dateHeureTransfert(iso).replaceAll("/", "-").replace(":", "h")}`);
+/** Nom du PDF d'un transfert : seulement sa date de création, ex. « 10-12-2026 00h39.pdf ». */
+export const nomFichierTransfert = (iso: string) =>
+  nomFichierPdf(dateHeureTransfert(iso).replaceAll("/", "-").replace(":", "h"));
 
 /* ---------------- Fiche ---------------- */
 
