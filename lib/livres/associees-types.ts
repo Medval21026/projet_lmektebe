@@ -4,9 +4,9 @@ import { arrondir, nomFichierPdf } from "./vente-groupe-types";
 /*
  * Bibliothèques associées (المكتبات المرتبطة) : types et règles partagés client / serveur.
  * DAR AL-TAYSIR leur CONFIE des livres de son Entrepôt (transferts). Chaque
- * bibliothèque a sa fiche, son catalogue, son stock, ses prix et son historique
- * de transferts. Pas de ventes, de règlements, de statistiques ni de calcul de
- * commission : la commission n'est qu'une information de la fiche.
+ * bibliothèque a sa fiche, son catalogue, son stock, ses prix, son historique
+ * de transferts et ses règlements (livres vendus : commission de DAR AL-TAYSIR
+ * calculée avec le pourcentage de la fiche). Pas de statistiques par bibliothèque.
  */
 
 export const NOM_ASSOCIEE_MAX = 120;
@@ -18,7 +18,7 @@ export type BibliothequeAssociee = {
   id: number;
   nom: string;
   telephone: string | null;
-  /** Taux (%) : information administrative, aucun calcul ne l'utilise */
+  /** Commission de DAR AL-TAYSIR (%), appliquée aux règlements */
   commission: number;
   /** Date de création (AAAA-MM-JJ) */
   dateCreation: string;
@@ -103,9 +103,85 @@ export function syntheseTransfert(lignes: { quantite: number; prixVente: number 
   };
 }
 
-/** Nom du PDF d'un transfert : seulement sa date de création, ex. « 10-12-2026 00h39.pdf ». */
-export const nomFichierTransfert = (iso: string) =>
+/** Nom d'un PDF daté (transfert ou règlement) : seulement sa date de création, ex. « 10-12-2026 00h39.pdf ». */
+export const nomFichierDate = (iso: string) =>
   nomFichierPdf(dateHeureTransfert(iso).replaceAll("/", "-").replace(":", "h"));
+export const nomFichierTransfert = nomFichierDate;
+
+/* ---------------- Règlement des livres vendus ---------------- */
+
+/** Saisie d'une ligne du règlement : quantité vendue (texte du champ, vide = 0) et prix affiché. */
+export type SaisieLigneReglement = { livreId: number; quantite: string; prix: number };
+
+/** Quantité vendue saisie : vide = 0 (non vendu) ; entier de 0 à 1 000 000 ; sinon NaN. */
+export function lireQuantiteVendue(texte: string): number {
+  const t = String(texte ?? "").trim();
+  if (t === "") return 0;
+  return /^\d{1,7}$/.test(t) && Number(t) <= 1_000_000 ? Number(t) : NaN;
+}
+
+/**
+ * Calcul d'un règlement (mêmes règles que la base) :
+ * total = somme (prix × quantité), arrondie au centime ligne par ligne ;
+ * commission = total × pourcentage / 100 (arrondie) ; part = total − commission.
+ */
+export function calculerReglement(lignes: { quantite: number; prix: number }[], pourcentage: number) {
+  const total = arrondir(lignes.reduce((s, l) => s + arrondir(l.prix * l.quantite), 0));
+  const commission = arrondir((total * pourcentage) / 100);
+  return { quantite: lignes.reduce((s, l) => s + l.quantite, 0), total, commission, part: arrondir(total - commission) };
+}
+
+/** Une ligne enregistrée d'un règlement (valeurs figées au moment du règlement). */
+export type LigneReglementAssocie = {
+  id: number;
+  livreAssocieId: number;
+  nom: string;
+  type: TypeLivre;
+  quantite: number;
+  prixUnitaire: number;
+  total: number;
+  stockAvant: number;
+  stockApres: number;
+};
+
+/** Un règlement enregistré : pourcentage, totaux et lignes figés. */
+export type ReglementAssocie = {
+  id: number;
+  date: string;
+  commission: number;
+  quantite: number;
+  totalVentes: number;
+  totalCommission: number;
+  montantBibliotheque: number;
+  lignes: LigneReglementAssocie[];
+};
+
+export type CleErreurReglementAssocie =
+  | "noQuantity"
+  | "quantityInvalid"
+  | "stockInsufficient"
+  | "priceChanged"
+  | "commissionChanged"
+  | "bookNotFound"
+  | "libraryNotFound"
+  | "databaseOutdated"
+  | "generic";
+
+export type ResultatReglementAssocie =
+  | { statut: "succes"; reglement: ReglementAssocie }
+  | { statut: "erreur"; erreur: CleErreurReglementAssocie; livreId?: number; stockActuel?: number };
+
+/** Un mouvement d'un livre dans sa bibliothèque : entrée (transfert reçu) ou sortie (vente réglée). */
+export type MouvementLivreAssocie = {
+  cle: string;
+  date: string;
+  sens: "entree" | "sortie";
+  origine: "transfert" | "reglement";
+  quantite: number;
+  prix: number;
+  /** Stock de la bibliothèque après le mouvement (enregistré pour les sorties, recalculé pour les entrées) */
+  stockApres: number | null;
+};
 
 /* ---------------- Fiche ---------------- */
 

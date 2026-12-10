@@ -5,7 +5,7 @@ import { schemaManquant } from "@/lib/supabase/erreurs";
 import { supabaseServer } from "@/lib/supabase/server";
 import { lireCommission } from "@/lib/livres/autres-types";
 import { lirePrix } from "@/lib/livres/vente-groupe-types";
-import { listerTransfertsLivre, transfererLivres } from "@/lib/livres/associees";
+import { listerMouvementsLivre, reglerBibliotheque, transfererLivres } from "@/lib/livres/associees";
 import {
   NOM_ASSOCIEE_MAX,
   TELEPHONE_ASSOCIEE_MAX,
@@ -13,8 +13,10 @@ import {
   type ChampAssociee,
   type CleErreurAssociee,
   type EtatAssociee,
-  type LigneTransfert,
+  type MouvementLivreAssocie,
   type ResultatPrix,
+  type ResultatReglementAssocie,
+  type SaisieLigneReglement,
   type ResultatTransfert,
   type SaisieLigneTransfert,
 } from "@/lib/livres/associees-types";
@@ -22,8 +24,9 @@ import {
 /*
  * Server Actions des « Bibliothèques associées » (tables *_associe(e)s).
  * Fiche (nom, téléphone, commission %, date de création), transfert depuis
- * l'Entrepôt (tout ou rien, en base), prix propre à chaque bibliothèque.
- * Aucune vente, aucun règlement, aucun calcul de commission.
+ * l'Entrepôt (tout ou rien, en base), prix propre à chaque bibliothèque,
+ * règlement des livres vendus (tout ou rien, en base ; stock de CETTE
+ * bibliothèque seulement).
  */
 
 const rafraichir = (bibliothequeId?: number) => {
@@ -106,11 +109,18 @@ export async function modifierPrixLivreAssocie(bibliothequeId: number, livreId: 
   return { statut: "succes", nom: data[0].livre?.nom ?? "", prix };
 }
 
-/** Mouvements (transferts reçus) d'un livre du catalogue de CETTE bibliothèque. */
-export async function mouvementsLivreAssocie(bibliothequeId: number, livreId: number): Promise<LigneTransfert[] | null> {
+/** « Faire le règlement » : quantités vendues, commission de la fiche ; stock de CETTE bibliothèque diminué. */
+export async function faireReglementAssocie(bibliothequeId: number, lignes: SaisieLigneReglement[], commission: number): Promise<ResultatReglementAssocie> {
+  const r = await reglerBibliotheque(bibliothequeId, lignes, commission);
+  if (r.statut === "succes") rafraichir(bibliothequeId);
+  return r;
+}
+
+/** Mouvements d'un livre du catalogue de CETTE bibliothèque : transferts reçus (entrées) et ventes réglées (sorties). */
+export async function mouvementsLivreAssocie(bibliothequeId: number, livreId: number): Promise<MouvementLivreAssocie[] | null> {
   if (!Number.isSafeInteger(bibliothequeId) || bibliothequeId < 1 || !Number.isSafeInteger(livreId) || livreId < 1) return null;
   try {
-    return await listerTransfertsLivre(bibliothequeId, livreId);
+    return await listerMouvementsLivre(bibliothequeId, livreId);
   } catch (e) {
     console.error("mouvementsLivreAssocie :", e);
     return null;

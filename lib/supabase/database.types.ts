@@ -360,6 +360,64 @@ export type Database = {
           },
         ]
       }
+      details_reglements_associes: {
+        Row: {
+          bibliotheque_id: number
+          id: number
+          livre_associe_id: number
+          nom_livre: string
+          prix_unitaire: number
+          quantite: number
+          reglement_id: number
+          stock_apres: number
+          stock_avant: number
+          total: number
+          type_livre: Database["public"]["Enums"]["type_livre"]
+        }
+        ComputedFields: never
+        Insert: {
+          bibliotheque_id: number
+          id?: never
+          livre_associe_id: number
+          nom_livre: string
+          prix_unitaire: number
+          quantite: number
+          reglement_id: number
+          stock_apres: number
+          stock_avant: number
+          total: number
+          type_livre: Database["public"]["Enums"]["type_livre"]
+        }
+        Update: {
+          bibliotheque_id?: number
+          id?: never
+          livre_associe_id?: number
+          nom_livre?: string
+          prix_unitaire?: number
+          quantite?: number
+          reglement_id?: number
+          stock_apres?: number
+          stock_avant?: number
+          total?: number
+          type_livre?: Database["public"]["Enums"]["type_livre"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "details_reglements_associes_livre_fk"
+            columns: ["livre_associe_id", "bibliotheque_id"]
+            isOneToOne: false
+            referencedRelation: "livres_associes"
+            referencedColumns: ["id", "bibliotheque_id"]
+          },
+          {
+            foreignKeyName: "details_reglements_associes_reglement_fk"
+            columns: ["reglement_id", "bibliotheque_id"]
+            isOneToOne: false
+            referencedRelation: "reglements_associes"
+            referencedColumns: ["id", "bibliotheque_id"]
+          },
+        ]
+      }
       details_reglements_bibliotheques_autres: {
         Row: {
           id: number
@@ -865,6 +923,48 @@ export type Database = {
         }
         Relationships: []
       }
+      reglements_associes: {
+        Row: {
+          bibliotheque_id: number
+          date_reglement: string
+          id: number
+          montant_bibliotheque: number
+          pourcentage_commission: number
+          quantite_vendue: number
+          total_commission: number
+          total_ventes: number
+        }
+        ComputedFields: never
+        Insert: {
+          bibliotheque_id: number
+          date_reglement?: string
+          id?: never
+          montant_bibliotheque: number
+          pourcentage_commission: number
+          quantite_vendue: number
+          total_commission: number
+          total_ventes: number
+        }
+        Update: {
+          bibliotheque_id?: number
+          date_reglement?: string
+          id?: never
+          montant_bibliotheque?: number
+          pourcentage_commission?: number
+          quantite_vendue?: number
+          total_commission?: number
+          total_ventes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reglements_associes_bibliotheque_id_fkey"
+            columns: ["bibliotheque_id"]
+            isOneToOne: false
+            referencedRelation: "bibliotheques_associees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reglements_bibliotheques_autres: {
         Row: {
           bibliotheque_id: number
@@ -1366,6 +1466,13 @@ export type Database = {
         Returns: number
       }
       normaliser_nom_livre: { Args: { p_nom: string }; Returns: string }
+      regler_bibliotheque_associee: {
+        Args: { p_bibliotheque_id: number; p_commission: number; p_lignes: Json }
+        Returns: {
+          date_reglement: string
+          reglement_id: number
+        }[]
+      }
       regler_bibliotheque_autres: {
         Args: {
           p_bibliotheque_id: number

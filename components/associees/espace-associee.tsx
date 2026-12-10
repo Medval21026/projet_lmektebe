@@ -7,15 +7,17 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
 import Toast from "react-bootstrap/Toast";
-import { ArrowLeft, BookOpen, CalendarDays, Check, Eye, History, Layers, Pencil, Percent, Phone, Plus, Tag, X } from "lucide-react";
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, BookMarked, BookOpen, CalendarDays, Check, Eye, History, Layers, Pencil, Percent, Phone, Plus, Tag, X } from "lucide-react";
 import { modifierBibliothequeAssociee, modifierPrixLivreAssocie, mouvementsLivreAssocie } from "@/app/bibliotheques-associees/actions";
 import { formaterMontant, uniteMonnaie } from "@/lib/format/montant";
-import { dateHeureTransfert, etatStockAssocie, type BibliothequeAssociee, type LigneTransfert, type LivreAssocie, type LivreEntrepotTransferable } from "@/lib/livres/associees-types";
+import { dateHeureTransfert, etatStockAssocie, type BibliothequeAssociee, type LivreAssocie, type LivreEntrepotTransferable, type MouvementLivreAssocie, type ReglementAssocie as Reglement } from "@/lib/livres/associees-types";
 import { lirePrix } from "@/lib/livres/vente-groupe-types";
 import { LogoBibliotheque } from "@/components/autres/bibliotheques-liste";
+import { IconeTaille } from "@/components/livres/livre-card";
 import { FicheAssocieeModal } from "./fiche-modal";
 import { useDateCourte } from "./liste-associees";
 import { TransfertModal } from "./transfert-modal";
+import { ReglementAssocie } from "./reglement-associe";
 
 type Props = {
   bibliotheque: BibliothequeAssociee;
@@ -26,6 +28,12 @@ type Props = {
   /** Livres de l'Entrepôt proposés au transfert */
   entrepot: LivreEntrepotTransferable[];
   messageVide: string;
+  /** Tous les livres du catalogue (sans filtre) : saisie du règlement */
+  tousLesLivres: LivreAssocie[];
+  /** Règlements enregistrés, du plus récent au plus ancien */
+  reglements: Reglement[];
+  /** Jours depuis le dernier règlement (serveur) ; null sans règlement */
+  joursReglement: number | null;
   /** Barre de filtres (type, état du stock, recherche) */
   children?: ReactNode;
 };
@@ -43,13 +51,15 @@ function useBadges() {
 }
 
 /**
- * Espace d'UNE bibliothèque associée : sa fiche (commission = information), son
+ * Espace d'UNE bibliothèque associée : sa fiche (commission appliquée aux règlements), son
  * catalogue (prix et stock propres), « Ajouter un livre » (transfert depuis
- * l'Entrepôt), modification du prix, détails et mouvements d'un livre.
- * Pas de vente, de règlement ni de statistiques.
+ * l'Entrepôt), modification du prix, détails et mouvements d'un livre, et le
+ * règlement des livres vendus (indicateur de jours, Historique, Faire le
+ * règlement). Pas de statistiques par bibliothèque.
  */
-export function EspaceAssociee({ bibliotheque, livres, total, entrepot, messageVide, children }: Props) {
+export function EspaceAssociee({ bibliotheque, livres, total, entrepot, messageVide, tousLesLivres, reglements, joursReglement, children }: Props) {
   const t = useTranslations("associees");
+  const tl = useTranslations("librairie");
   const tTypes = useTranslations("common.bookTypes");
   const tc = useTranslations("common");
   const format = useFormatter();
@@ -94,7 +104,7 @@ export function EspaceAssociee({ bibliotheque, livres, total, entrepot, messageV
             <button type="button" className="btn btn-outline-secondary inline-flex h-10 items-center gap-2 px-3" onClick={() => setEdition(Date.now())} data-modifier-fiche>
               <Pencil className="size-4" aria-hidden="true" />{t("editInfo")}
             </button>
-            <Link href={`/bibliotheques-associees/${bibliotheque.id}/transferts`} className="btn btn-outline-secondary inline-flex h-10 items-center gap-2 px-3 no-underline" data-lien-historique>
+            <Link href={`/bibliotheques-associees/${bibliotheque.id}/transferts`} className="btn btn-outline-secondary inline-flex h-10 items-center gap-2 px-3 no-underline" data-lien-transferts-bibliotheque>
               <History className="size-4" aria-hidden="true" />{t("historyLink")}
             </Link>
             <button type="button" className="btn btn-primary inline-flex h-10 items-center gap-2 px-3" onClick={() => setTransfert(Date.now())} data-ajouter-livre>
@@ -102,7 +112,11 @@ export function EspaceAssociee({ bibliotheque, livres, total, entrepot, messageV
             </button>
           </div>
         </div>
-        <p className="m-0 mt-3 text-xs text-page-subtle">{t("commissionNote")}</p>
+        {/* Règlement : jours depuis le dernier, Historique (n), Faire le règlement */}
+        <div className="mt-4 border-t border-card-border pt-4">
+          <ReglementAssocie bibliotheque={bibliotheque} livres={tousLesLivres} reglements={reglements} joursServeur={joursReglement}
+            onRegle={(r) => notifier(t("settlement.successTitle", { date: dateHeureTransfert(r.date) }), t("settlement.successDetail"))} />
+        </div>
       </div>
 
       <div className="flex items-baseline justify-between gap-3">
@@ -128,26 +142,45 @@ export function EspaceAssociee({ bibliotheque, livres, total, entrepot, messageV
                 <div className="card-body flex gap-4 p-4">
                   <div className="flex min-w-0 flex-1 flex-col">
                     <h3 className="m-0 line-clamp-2 text-base font-bold leading-snug text-page-fg" data-titre>{l.nom}</h3>
-                    <p className="m-0 mt-1 text-xs text-page-muted"><span data-type={l.type}>{tTypes(l.type)}</span>{l.edition && <> · {l.edition}</>}</p>
+                    {l.edition && (
+                      <p className="m-0 mt-0.5 flex min-w-0 items-start gap-1.5 text-xs leading-5 text-page-muted" data-edition>
+                        <BookMarked className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" /><bdi className="min-w-0 break-words">{l.edition}</bdi>
+                      </p>
+                    )}
                     <dl className="m-0 mt-3 space-y-1.5 text-sm">
-                      <div className="flex items-center gap-2"><Layers className="size-4 text-page-subtle" aria-hidden="true" /><dt className="whitespace-nowrap text-page-muted">{t("book.quantity")}</dt>
-                        <dd className="m-0 ms-auto font-bold tabular-nums text-page-fg" data-quantite={l.stock}>{nombre(l.stock)}</dd></div>
-                      <div className="flex items-center gap-2"><Tag className="size-4 text-page-subtle" aria-hidden="true" /><dt className="whitespace-nowrap text-page-muted">{t("book.price")}</dt>
-                        <dd className="m-0 ms-auto whitespace-nowrap font-bold tabular-nums text-[#17533a]" data-prix={l.prixVente}>{montant(l.prixVente)}</dd></div>
+                      {/* Taille du livre : 1, 2 ou 3 barres pleines (petit / moyen / grand), comme dans les autres espaces */}
+                      <div className="flex items-center gap-2">
+                        <dt className="sr-only">{tl("card.type")}</dt>
+                        <dd className="m-0 flex items-center gap-2" data-type={l.type} title={tTypes(l.type)}>
+                          <IconeTaille type={l.type} /><span className="text-xs text-page-muted">{tTypes(l.type)}</span>
+                        </dd>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <dt className="flex items-center text-[#1b5e3b]" title={tl("card.stock")}><Layers className="size-4" aria-hidden="true" /><span className="sr-only">{tl("card.stock")}</span></dt>
+                        <dd className="m-0 font-semibold text-page-fg" data-quantite={l.stock}>{tl("books.copiesCount", { count: l.stock, n: nombre(l.stock) })}</dd>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <dt className="flex items-center text-[#1b5e3b]" title={tl("card.price")}><Tag className="size-4" aria-hidden="true" /><span className="sr-only">{tl("card.price")}</span></dt>
+                        <dd className="m-0 whitespace-nowrap font-semibold text-page-fg" data-prix={l.prixVente}>{montant(l.prixVente)}</dd>
+                      </div>
                     </dl>
-                    <span className={`mt-3 inline-flex w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge[etat].classe}`} data-badge-etat>{badge[etat].texte}</span>
-                    <div className="mt-auto flex gap-2 pt-3">
-                      <button type="button" className="btn btn-soft btn-sm inline-flex flex-1 items-center justify-center gap-1.5" onClick={() => setPrix(l)} data-modifier-prix>
-                        <Tag className="size-3.5" aria-hidden="true" />{t("book.editPrice")}
-                      </button>
-                      <button type="button" className="btn btn-light btn-sm inline-flex flex-1 items-center justify-center gap-1.5" onClick={() => setDetails(l)} data-voir-details>
-                        <Eye className="size-3.5" aria-hidden="true" />{t("book.details")}
-                      </button>
+                  </div>
+                  {/* Couverture et disponibilité, comme les cartes des autres espaces */}
+                  <div className="relative w-24 shrink-0 self-start sm:w-28">
+                    <div className="flex aspect-[3/4] items-center justify-center overflow-hidden rounded-xl bg-[#eef2ee] shadow-sm ring-1 ring-black/5">
+                      {l.imageUrl ? <img src={l.imageUrl} alt="" className="size-full object-cover" loading="lazy" data-couverture /> : <BookOpen className="size-6 text-page-subtle" aria-hidden="true" />}
                     </div>
+                    <span className={`absolute end-1.5 top-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold shadow-sm ${badge[etat].classe}`} data-badge-etat>{badge[etat].texte}</span>
                   </div>
-                  <div className="flex aspect-[3/4] w-24 shrink-0 items-center justify-center self-start overflow-hidden rounded-lg bg-[#eef2ee] sm:w-28">
-                    {l.imageUrl ? <img src={l.imageUrl} alt="" className="size-full object-cover" loading="lazy" data-couverture /> : <BookOpen className="size-6 text-page-subtle" aria-hidden="true" />}
-                  </div>
+                </div>
+                {/* Actions en pied de carte, comme les cartes des autres espaces */}
+                <div className="card-footer flex items-center gap-2 border-card-border bg-[#fafbfa] px-4 py-3">
+                  <button type="button" className="btn btn-soft btn-sm inline-flex h-9 flex-1 items-center justify-center gap-1.5" onClick={() => setPrix(l)} data-modifier-prix>
+                    <Tag className="size-3.5" aria-hidden="true" />{t("book.editPrice")}
+                  </button>
+                  <button type="button" className="btn btn-light btn-sm inline-flex h-9 flex-1 items-center justify-center gap-1.5" onClick={() => setDetails(l)} data-voir-details>
+                    <Eye className="size-3.5" aria-hidden="true" />{t("book.details")}
+                  </button>
                 </div>
               </article>
             );
@@ -252,7 +285,7 @@ function DetailsModal({ bibliothequeId, livre, onHide }: { bibliothequeId: numbe
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
   const montant = (n: number) => formaterMontant(n, locale);
   const badge = useBadges();
-  const [mouvements, setMouvements] = useState<LigneTransfert[] | null | undefined>(undefined);
+  const [mouvements, setMouvements] = useState<MouvementLivreAssocie[] | null | undefined>(undefined);
   useEffect(() => {
     let actif = true;
     mouvementsLivreAssocie(bibliothequeId, livre.id).then((m) => { if (actif) setMouvements(m); }, () => { if (actif) setMouvements(null); });
@@ -271,7 +304,7 @@ function DetailsModal({ bibliothequeId, livre, onHide }: { bibliothequeId: numbe
           </div>
           <dl className="m-0 grid min-w-0 flex-1 grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
             <dt className="col-span-2 mb-1 text-base font-bold text-page-fg" data-titre-details>{livre.nom}</dt>
-            <dt className="text-page-muted">{t("details.type")}</dt><dd className="m-0 font-medium">{tTypes(livre.type)}</dd>
+            <dt className="text-page-muted">{t("details.type")}</dt><dd className="m-0 flex items-center gap-2 font-medium"><IconeTaille type={livre.type} />{tTypes(livre.type)}</dd>
             {livre.edition && <><dt className="text-page-muted">{t("details.edition")}</dt><dd className="m-0 font-medium">{livre.edition}</dd></>}
             <dt className="text-page-muted">{t("book.quantity")}</dt><dd className="m-0 font-bold tabular-nums" data-quantite-details>{nombre(livre.stock)}</dd>
             <dt className="text-page-muted">{t("book.price")}</dt><dd className="m-0 font-bold tabular-nums text-[#17533a]" data-prix-details>{montant(livre.prixVente)}</dd>
@@ -290,18 +323,28 @@ function DetailsModal({ bibliothequeId, livre, onHide }: { bibliothequeId: numbe
             <div className="overflow-x-auto rounded-lg border border-card-border">
               <table className="m-0 w-full text-sm" data-mouvements-livre>
                 <thead className="bg-[#f4f6f3] text-xs text-page-muted">
-                  <tr><th className="px-3 py-2 text-start font-semibold">{t("history.date")}</th><th className="hidden px-3 py-2 text-start font-semibold sm:table-cell">{t("details.movement")}</th>
-                    <th className="px-3 py-2 text-end font-semibold">{t("history.quantity")}</th><th className="px-3 py-2 text-end font-semibold">{t("history.price")}</th></tr>
+                  <tr><th className="px-3 py-2 text-start font-semibold">{t("history.date")}</th><th className="px-3 py-2 text-start font-semibold">{t("details.movement")}</th>
+                    <th className="px-3 py-2 text-end font-semibold">{t("history.quantity")}</th><th className="hidden px-3 py-2 text-end font-semibold sm:table-cell">{t("history.price")}</th>
+                    <th className="hidden px-3 py-2 text-end font-semibold sm:table-cell">{t("details.stockAfter")}</th></tr>
                 </thead>
                 <tbody>
-                  {mouvements.map((m) => (
-                    <tr key={m.id} className="border-t border-card-border" data-mouvement={m.id}>
-                      <td className="whitespace-nowrap px-3 py-2 tabular-nums"><bdi dir="ltr">{dateHeureTransfert(m.date)}</bdi></td>
-                      <td className="hidden px-3 py-2 sm:table-cell">{t("details.transferIn")}</td>
-                      <td className="px-3 py-2 text-end font-semibold tabular-nums text-[#1b5e3b]">+{nombre(m.quantite)}</td>
-                      <td className="whitespace-nowrap px-3 py-2 text-end tabular-nums">{montant(m.prixVente)}</td>
-                    </tr>
-                  ))}
+                  {mouvements.map((m) => {
+                    const entree = m.sens === "entree";
+                    return (
+                      <tr key={m.cle} className="border-t border-card-border" data-mouvement={m.cle} data-sens={m.sens}>
+                        <td className="whitespace-nowrap px-3 py-2 tabular-nums"><bdi dir="ltr">{dateHeureTransfert(m.date)}</bdi></td>
+                        <td className="px-3 py-2">
+                          <span className="inline-flex items-center gap-1.5">
+                            {entree ? <ArrowDownLeft className="size-4 shrink-0 text-[#1b5e3b]" aria-hidden="true" /> : <ArrowUpRight className="size-4 shrink-0 text-[#a3302a]" aria-hidden="true" />}
+                            {entree ? t("details.transferIn") : t("details.saleOut")}
+                          </span>
+                        </td>
+                        <td className={`px-3 py-2 text-end font-semibold tabular-nums ${entree ? "text-[#1b5e3b]" : "text-[#a3302a]"}`} dir="ltr">{entree ? "+" : "−"}{nombre(m.quantite)}</td>
+                        <td className="hidden whitespace-nowrap px-3 py-2 text-end tabular-nums sm:table-cell">{montant(m.prix)}</td>
+                        <td className="hidden px-3 py-2 text-end tabular-nums text-page-muted sm:table-cell">{m.stockApres === null ? "—" : nombre(m.stockApres)}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

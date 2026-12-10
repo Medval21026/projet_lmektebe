@@ -50,6 +50,13 @@ export type OptionsRapport = {
   dateVente: string;
   /** Date et heure de génération du rapport, déjà mises en forme */
   dateGeneration: string;
+  /** Lignes ajoutées au bloc d'informations (ex. pourcentage de commission appliqué) */
+  infosSupplementaires?: [string, string][];
+  /**
+   * Résumé personnalisé (ex. règlement : total des ventes, commission, puis montant
+   * revenant à la bibliothèque dans le bandeau vert). Absent : résumé de la vente.
+   */
+  resume?: { lignes: [string, string][]; libelleTotal: string; total: number };
 };
 
 const FOND_DOUX = "#f5f8f6";
@@ -64,7 +71,7 @@ export function syntheseVente(vente: VenteGroupeEnregistree) {
   };
 }
 
-function dessiner({ vente, libelles, rtl, montant, nombre, dateVente, dateGeneration }: OptionsRapport): HTMLCanvasElement[] {
+function dessiner({ vente, libelles, rtl, montant, nombre, dateVente, dateGeneration, infosSupplementaires, resume }: OptionsRapport): HTMLCanvasElement[] {
   const famille = police();
   const pages: HTMLCanvasElement[] = [];
   const synthese = syntheseVente(vente);
@@ -140,6 +147,7 @@ function dessiner({ vente, libelles, rtl, montant, nombre, dateVente, dateGenera
       // Informations : date et heure, client, téléphone
       const infos: [string, string, "auto" | "ltr"][] = [[libelles.date, dateVente, "auto"], [libelles.client, vente.nomClient, "auto"]];
       if (vente.telephone) infos.push([libelles.telephone, vente.telephone, "ltr"]);
+      for (const [cle, valeur] of infosSupplementaires ?? []) infos.push([cle, valeur, "auto"]);
       const hInfos = pt(12) + infos.length * pt(19);
       rect(MARGE, y, utile, hInfos, FOND_DOUX, pt(6));
       let yi = y + pt(20);
@@ -190,20 +198,20 @@ function dessiner({ vente, libelles, rtl, montant, nombre, dateVente, dateGenera
   });
 
   // Résumé financier (sur la page courante, ou une nouvelle si la place manque)
-  const hResume = pt(104);
+  const lignesResume: [string, string][] = resume?.lignes ?? [[libelles.articles, nombre(synthese.quantiteTotale)], [libelles.devise, libelles.deviseValeur]];
+  const hResume = pt(70 + lignesResume.length * 17);
   if (y + pt(20) + hResume > basDePage) nouvellePage(false);
   y += pt(20);
-  const lResume = pt(270), xResume = xFin - lResume;
+  const lResume = pt(resume ? 300 : 270), xResume = xFin - lResume;
   rect(xResume, y, lResume, hResume, FOND_DOUX, pt(6));
   ecrire(libelles.resume, xResume + pt(14), y + pt(20), { taille: 10, gras: true, couleur: VERT });
-  const lignesResume: [string, string][] = [[libelles.articles, nombre(synthese.quantiteTotale)], [libelles.devise, libelles.deviseValeur]];
   lignesResume.forEach(([cle, valeur], k) => {
     ecrire(cle, xResume + pt(14), y + pt(40 + k * 17), { taille: 9.5, couleur: GRIS });
     ecrire(valeur, xFin - pt(14), y + pt(40 + k * 17), { taille: 10, gras: true, align: "fin", sens: "auto" });
   });
   rect(xResume, y + hResume - pt(36), lResume, pt(36), VERT, pt(6));
-  ecrire(libelles.totalVente, xResume + pt(14), y + hResume - pt(13), { taille: 11, gras: true, couleur: "#fff" });
-  ecrire(montant(vente.total), xFin - pt(14), y + hResume - pt(12.5), { taille: 15, gras: true, couleur: "#fff", align: "fin" });
+  ecrire(resume?.libelleTotal ?? libelles.totalVente, xResume + pt(14), y + hResume - pt(13), { taille: 11, gras: true, couleur: "#fff" });
+  ecrire(montant(resume?.total ?? vente.total), xFin - pt(14), y + hResume - pt(12.5), { taille: 15, gras: true, couleur: "#fff", align: "fin" });
 
   // Pied de page de chaque page : marque, date de génération, numéro de page
   pages.forEach((canvas, n) => {

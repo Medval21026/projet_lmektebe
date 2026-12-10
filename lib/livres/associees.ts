@@ -1,11 +1,16 @@
 import "server-only";
 import { schemaManquant } from "@/lib/supabase/erreurs";
 import { supabaseServer, urlPubliqueImage } from "@/lib/supabase/server";
-import { QUANTITE_MAX } from "./types";
+import { QUANTITE_MAX, type TypeLivre } from "./types";
 import { lirePrix, lireQuantite } from "./vente-groupe-types";
 import {
   TAILLE_PAGE_TRANSFERTS,
+  lireQuantiteVendue,
   type BibliothequeAssociee,
+  type MouvementLivreAssocie,
+  type ReglementAssocie,
+  type ResultatReglementAssocie,
+  type SaisieLigneReglement,
   type LigneTransfert,
   type LivreAssocie,
   type LivreEntrepotTransferable,
@@ -22,6 +27,8 @@ import {
  * l'Entrepôt n'est lu que pour proposer ses livres au transfert et afficher le
  * titre / la couverture des livres confiés. La seule écriture qui touche
  * l'Entrepôt est le transfert (fonction SQL transferer_livres_associes).
+ * Le règlement (fonction SQL regler_bibliotheque_associee) ne diminue que le
+ * stock de la bibliothèque concernée.
  */
 
 type LigneBibliotheque = {
@@ -236,4 +243,168 @@ export async function transfererLivres(bibliothequeId: number, saisies: SaisieLi
   const r = Array.isArray(data) ? data[0] : data;
   if (!r) return erreur({ statut: "erreur", erreur: "generic" });
   return { statut: "succes", transfertId: r.transfert_id, date: r.date_transfert, livres: lignes.length, exemplaires: lignes.reduce((s, l) => s + l.quantite, 0) };
+}
+
+/* ---------------- Règlements ---------------- */
+
+type LigneReglementBase = {
+  id: number; date_reglement: string; pourcentage_commission: number; quantite_vendue: number;
+  total_ventes: number; total_commission: number; montant_bibliotheque: number;
+  details?: { id: number; livre_associe_id: number; nom_livre: string; type_livre: TypeLivre; quantite: number; prix_unitaire: number; total: number; stock_avant: number; stock_apres: number }[];
+};
+
+const COLONNES_REGLEMENT = "id, date_reglement, pourcentage_commission, quantite_vendue, total_ventes, total_commission, montant_bibliotheque, details:details_reglements_associes(id, livre_associe_id, nom_livre, type_livre, quantite, prix_unitaire, total, stock_avant, stock_apres)";
+
+function versReglement(r: LigneReglementBase): ReglementAssocie {
+  return {
+    id: r.id,
+    date: r.date_reglement,
+    commission: Number(r.pourcentage_commission),
+    quantite: r.quantite_vendue,
+    totalVentes: Number(r.total_ventes),
+    totalCommission: Number(r.total_commission),
+    montantBibliotheque: Number(r.montant_bibliotheque),
+    lignes: (r.details ?? []).map((d) => ({
+      id: d.id,
+      livreAssocieId: d.livre_associe_id,
+      nom: d.nom_livre,
+      type: d.type_livre,
+      quantite: d.quantite,
+      prixUnitaire: Number(d.prix_unitaire),
+      total: Number(d.total),
+      stockAvant: d.stock_avant,
+      stockApres: d.stock_apres,
+    })),
+  };
+}
+
+/**
+ * Règlements d'UNE bibliothèque (plus récents d'abord), chacun avec ses lignes
+ * figées : de quoi refaire son PDF à l'identique. Base sans la migration des
+ * règlements : liste vide (l'espace reste utilisable).
+ */
+export async function listerReglementsAssocies(bibliothequeId: number): Promise<{ reglements: ReglementAssocie[]; disponible: boolean }> {
+  const { data, error } = await supabaseServer()
+    .from("reglements_associes")
+    .select(COLONNES_REGLEMENT)
+    .eq("bibliotheque_id", bibliothequeId)
+    .order("date_reglement", { ascending: false })
+    .order("id", { ascending: false })
+    .order("id", { referencedTable: "details", ascending: true });
+  if (error) {
+    if (schemaManquant(error)) return { reglements: [], disponible: false };
+    throw error;
+  }
+  return { reglements: (data ?? []).map(versReglement), disponible: true };
+}
+
+const echecReglement = (e: Extract<ResultatReglementAssocie, { statut: "erreur" }>): ResultatReglementAssocie => e;
+
+/**
+ * Règlement des livres vendus d'UNE bibliothèque, en une seule transaction (tout
+ * ou rien) : seules les lignes de quantité >= 1 sont envoyées ; prix et commission
+ * doivent être ceux affichés (sinon rien n'est enregistré : la saisie est relue).
+ */
+export async function reglerBibliotheque(bibliothequeId: number, saisies: SaisieLigneReglement[], commission: number): Promise<ResultatReglementAssocie> {
+  if (!Number.isSafeInteger(bibliothequeId) || bibliothequeId < 1) return echecReglement({ statut: "erreur", erreur: "libraryNotFound" });
+  if (!Number.isFinite(commission) || commission < 0 || commission > 100) return echecReglement({ statut: "erreur", erreur: "commissionChanged" });
+  const brutes = Array.isArray(saisies) ? saisies : [];
+  const vus = new Set<number>();
+  const lignes: { livreId: number; quantite: number; prix: number }[] = [];
+  for (const l of brutes) {
+    const livreId = Number(l?.livreId);
+    if (!Number.isSafeInteger(livreId) || livreId < 1 || vus.has(livreId)) return echecReglement({ statut: "erreur", erreur: "bookNotFound" });
+    vus.add(livreId);
+    const quantite = lireQuantiteVendue(l.quantite);
+    if (!Number.isSafeInteger(quantite)) return echecReglement({ statut: "erreur", erreur: "quantityInvalid", livreId });
+    const prix = Number(l.prix);
+    if (!Number.isFinite(prix) || prix < 0) return echecReglement({ statut: "erreur", erreur: "priceChanged", livreId });
+    if (quantite > 0) lignes.push({ livreId, quantite, prix });
+  }
+  if (lignes.length === 0) return echecReglement({ statut: "erreur", erreur: "noQuantity" });
+
+  // Vérification lisible avant l'écriture (la base revérifie tout dans la transaction)
+  const db = supabaseServer();
+  const { data: stocks, error: lecture } = await db.from("livres_associes")
+    .select("id, prix_vente, stock:stocks_associes(quantite)")
+    .eq("bibliotheque_id", bibliothequeId)
+    .in("id", lignes.map((l) => l.livreId));
+  if (lecture) {
+    console.error("reglerBibliotheque :", lecture);
+    return echecReglement({ statut: "erreur", erreur: schemaManquant(lecture) ? "databaseOutdated" : "generic" });
+  }
+  const parId = new Map((stocks ?? []).map((l) => [l.id, { prix: Number(l.prix_vente), stock: l.stock?.quantite ?? 0 }]));
+  for (const l of lignes) {
+    const actuel = parId.get(l.livreId);
+    if (!actuel) return echecReglement({ statut: "erreur", erreur: "bookNotFound", livreId: l.livreId });
+    if (l.quantite > actuel.stock) return echecReglement({ statut: "erreur", erreur: "stockInsufficient", livreId: l.livreId, stockActuel: actuel.stock });
+    if (actuel.prix !== l.prix) return echecReglement({ statut: "erreur", erreur: "priceChanged", livreId: l.livreId });
+  }
+
+  const { data, error } = await db.rpc("regler_bibliotheque_associee", {
+    p_bibliotheque_id: bibliothequeId,
+    p_lignes: lignes.map((l) => ({ livre_id: l.livreId, quantite: l.quantite, prix_unitaire: l.prix })),
+    p_commission: commission,
+  });
+  if (error) {
+    if (error.code === "23514") {
+      // Stock devenu insuffisant entre la lecture et le règlement : rien n'est enregistré
+      const { data: actuels } = await db.from("stocks_associes").select("livre_id, quantite").in("livre_id", lignes.map((l) => l.livreId));
+      const manque = lignes.find((l) => l.quantite > (actuels?.find((s) => s.livre_id === l.livreId)?.quantite ?? 0));
+      return echecReglement({ statut: "erreur", erreur: "stockInsufficient", livreId: manque?.livreId,
+        stockActuel: manque ? actuels?.find((s) => s.livre_id === manque.livreId)?.quantite ?? 0 : undefined });
+    }
+    if (error.code === "DT031") return echecReglement({ statut: "erreur", erreur: "priceChanged" });
+    if (error.code === "DT032") return echecReglement({ statut: "erreur", erreur: "commissionChanged" });
+    if (error.code === "DT030") return echecReglement({ statut: "erreur", erreur: "noQuantity" });
+    if (error.code === "23503") return echecReglement({ statut: "erreur", erreur: "bookNotFound" });
+    if (schemaManquant(error)) {
+      console.error("reglerBibliotheque : base de données non à jour (migration manquante) :", error);
+      return echecReglement({ statut: "erreur", erreur: "databaseOutdated" });
+    }
+    console.error("reglerBibliotheque :", error);
+    return echecReglement({ statut: "erreur", erreur: "generic" });
+  }
+  const r = Array.isArray(data) ? data[0] : data;
+  if (!r) return echecReglement({ statut: "erreur", erreur: "generic" });
+  // Règlement relu tel qu'enregistré (valeurs figées par la base)
+  const { data: enregistre, error: relecture } = await db.from("reglements_associes").select(COLONNES_REGLEMENT)
+    .eq("id", r.reglement_id).order("id", { referencedTable: "details", ascending: true }).single();
+  if (relecture || !enregistre) {
+    console.error("reglerBibliotheque : relecture :", relecture);
+    return echecReglement({ statut: "erreur", erreur: "generic" });
+  }
+  return { statut: "succes", reglement: versReglement(enregistre) };
+}
+
+/**
+ * Mouvements d'UN livre dans sa bibliothèque, plus récents d'abord : entrées
+ * (transferts reçus de l'Entrepôt) et sorties (quantités vendues réglées).
+ */
+export async function listerMouvementsLivre(bibliothequeId: number, livreAssocieId: number): Promise<MouvementLivreAssocie[]> {
+  const [transferts, sorties, stock] = await Promise.all([
+    listerTransfertsLivre(bibliothequeId, livreAssocieId),
+    supabaseServer().from("details_reglements_associes")
+      .select("id, quantite, prix_unitaire, stock_apres, reglement:reglements_associes(date_reglement)")
+      .eq("bibliotheque_id", bibliothequeId)
+      .eq("livre_associe_id", livreAssocieId),
+    supabaseServer().from("stocks_associes").select("quantite").eq("livre_id", livreAssocieId).maybeSingle(),
+  ]);
+  if (sorties.error && !schemaManquant(sorties.error)) throw sorties.error;
+  if (stock.error) throw stock.error;
+  const mouvements: MouvementLivreAssocie[] = [
+    ...transferts.map((t) => ({ cle: `t${t.id}`, date: t.date, sens: "entree" as const, origine: "transfert" as const, quantite: t.quantite, prix: t.prixVente, stockApres: null })),
+    ...(sorties.data ?? []).map((d) => ({ cle: `r${d.id}`, date: d.reglement?.date_reglement ?? "", sens: "sortie" as const, origine: "reglement" as const,
+      quantite: d.quantite, prix: Number(d.prix_unitaire), stockApres: d.stock_apres })),
+  ];
+  mouvements.sort((a, b) => Date.parse(b.date) - Date.parse(a.date) || (a.sens === b.sens ? 0 : a.sens === "sortie" ? -1 : 1));
+  // Stock après chaque mouvement : en remontant depuis le stock actuel (les sorties
+  // gardent le stock enregistré au moment du règlement)
+  let courant = stock.data?.quantite ?? 0;
+  for (const m of mouvements) {
+    if (m.stockApres === null) m.stockApres = courant;
+    else courant = m.stockApres;
+    courant += m.sens === "entree" ? -m.quantite : m.quantite;
+  }
+  return mouvements;
 }

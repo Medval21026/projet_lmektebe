@@ -6,7 +6,7 @@ import { TYPES_LIVRE, etatStockLivre, type Livre, type TypeLivre } from "@/lib/l
 import { formaterMontant } from "@/lib/format/montant";
 
 /** Trois barres de hauteur croissante, pleines jusqu'à la taille du livre (petit = 1, moyen = 2, grand = 3). */
-function IconeTaille({ type }: { type: TypeLivre }) {
+export function IconeTaille({ type }: { type: TypeLivre }) {
   const niveau = TYPES_LIVRE.indexOf(type) + 1;
   return (
     <span className="flex h-[18px] items-end gap-[3px]" aria-hidden="true">

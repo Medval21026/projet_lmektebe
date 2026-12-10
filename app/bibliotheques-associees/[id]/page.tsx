@@ -6,7 +6,8 @@ import { DefinirFilAriane } from "@/components/layout/fil-ariane";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
 import { ChampRecherche } from "@/components/livres/champ-recherche";
 import { EspaceAssociee } from "@/components/associees/espace-associee";
-import { lireBibliothequeAssociee, listerLivresAssocies, livresTransferables } from "@/lib/livres/associees";
+import { lireBibliothequeAssociee, listerLivresAssocies, listerReglementsAssocies, livresTransferables } from "@/lib/livres/associees";
+import { joursDepuis } from "@/lib/livres/reglements-types";
 import { etatStockAssocie } from "@/lib/livres/associees-types";
 import { nomCorrespond, normaliserRecherche, RECHERCHE_LONGUEUR_MAX } from "@/lib/livres/recherche";
 import { ETATS_STOCK, TYPES_LIVRE, estEtatStock, type EtatStock, type TypeLivre } from "@/lib/livres/types";
@@ -33,7 +34,8 @@ export async function generateMetadata({ params }: Props) {
 /**
  * Espace d'UNE bibliothèque associée : fiche, catalogue (ses livres uniquement,
  * filtrés par son identifiant), recherche par titre, filtres type et état du
- * stock ; « Ajouter un livre » propose les livres de l'Entrepôt.
+ * stock ; « Ajouter un livre » propose les livres de l'Entrepôt ; règlement des
+ * livres vendus (indicateur de jours, Historique, Faire le règlement).
  */
 export default async function EspaceAssocieePage({ params, searchParams }: Props) {
   const { id } = await params;
@@ -47,15 +49,17 @@ export default async function EspaceAssocieePage({ params, searchParams }: Props
   try {
     const bibliotheque = await lireBibliothequeAssociee(Number(id));
     if (bibliotheque) {
-      const [livres, entrepot] = await Promise.all([listerLivresAssocies(bibliotheque.id), livresTransferables(bibliotheque.id)]);
-      donnees = { bibliotheque, livres, entrepot };
+      const [livres, entrepot, { reglements }] = await Promise.all([
+        listerLivresAssocies(bibliotheque.id), livresTransferables(bibliotheque.id), listerReglementsAssocies(bibliotheque.id),
+      ]);
+      donnees = { bibliotheque, livres, entrepot, reglements };
     }
   } catch (e) {
     console.error("Chargement d'une bibliothèque associée :", e);
     return <ErreurChargement />;
   }
   if (!donnees) notFound();
-  const { bibliotheque, livres, entrepot } = donnees;
+  const { bibliotheque, livres, entrepot, reglements } = donnees;
 
   const t = await getTranslations("associees");
   const tl = await getTranslations("librairie");
@@ -80,7 +84,8 @@ export default async function EspaceAssocieePage({ params, searchParams }: Props
   return (
     <>
       <DefinirFilAriane libelle={bibliotheque.nom} />
-      <EspaceAssociee bibliotheque={bibliotheque} livres={affiches} total={livres.length} entrepot={entrepot} messageVide={messageVide}>
+      <EspaceAssociee bibliotheque={bibliotheque} livres={affiches} total={livres.length} entrepot={entrepot} messageVide={messageVide}
+        tousLesLivres={livres} reglements={reglements} joursReglement={reglements[0] ? joursDepuis(reglements[0].date) : null}>
         {livres.length > 0 && (
           <div className="card flex-row flex-wrap items-center gap-3 p-2.5 xl:flex-nowrap" data-barre-filtres>
             <nav aria-label={tl("books.filterLabel")} className="min-w-0 max-w-full">
