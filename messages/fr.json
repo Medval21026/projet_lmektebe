@@ -20,7 +20,10 @@
     "reports": "Rapports",
     "groups": {
       "main": "Principal",
-      "library": "Librairie"
+      "library": "Librairie",
+      "stock": "Stocks et ventes",
+      "network": "Réseau de bibliothèques",
+      "tracking": "Suivi"
     },
     "warehouseOverview": "Vue d'ensemble",
     "warehouseBooks": "Livres",
@@ -48,7 +51,7 @@
     "reports": "Rapports PDF de la bibliothèque, des autres bibliothèques et de l'entrepôt, par mois ou par période.",
     "warehouseOverview": "Statistiques de l'entrepôt depuis le début : chiffres clés, livres les plus et les moins vendus, état du stock.",
     "warehouseBooks": "Les livres de l'entrepôt, classés par type, avec leur stock.",
-    "warehouseSales": "Ventes par groupe de l'entrepôt : un client, plusieurs livres, un PDF au nom du client ; et l'historique des ventes.",
+    "warehouseSales": "Ventes par groupe de l'entrepôt : un client, plusieurs livres, un rapport PDF nommé par sa date ; et l'historique des ventes.",
     "associatedLibraries": "Bibliothèques auxquelles vous confiez des livres de l'Entrepôt : fiche, catalogue, stock et prix propres à chacune."
   },
   "common": {
@@ -234,7 +237,8 @@
       "stockInsufficient": "Stock insuffisant : la quantité disponible a été mise à jour ({n}).",
       "bookSold": "Ce livre a déjà été vendu : il ne peut plus être supprimé.",
       "depositQuantityInvalid": "Quantité déposée : nombre entier de 1 à 1 000 000.",
-      "dateInvalid": "Date invalide (pas de date future)."
+      "dateInvalid": "Date invalide (pas de date future).",
+      "databaseOutdated": "La base de données n'est pas à jour : la migration correspondante n'est pas encore appliquée."
     },
     "ownership": {
       "personnel": "Mes livres",
@@ -463,7 +467,7 @@
     "outOfStock": "Rupture",
     "inStock": "{n} en stock",
     "books": "Livres de la vente",
-    "empty": "Aucun livre pour l’instant : recherchez un livre ci-dessus pour l’ajouter.",
+    "empty": "Aucun livre pour l’instant : cochez un ou plusieurs livres dans la liste pour les ajouter.",
     "colBook": "Livre",
     "colQuantity": "Quantité",
     "colUnitPrice": "Prix unitaire",
@@ -516,7 +520,11 @@
       "grandTotal": "Total général",
       "thanks": "Dar Al-Tayseer — Merci pour votre confiance.",
       "page": "Page {n} / {total}"
-    }
+    },
+    "listTitle": "Livres disponibles",
+    "listCount": "{n, plural, =0 {Aucun livre} one {{formatted} livre} other {{formatted} livres}}",
+    "noBooksAvailable": "Aucun livre dans cet espace.",
+    "listPrice": "Prix : {price}"
   },
   "payments": {
     "empty": "Aucun document pour l’instant. Les PDF des ventes par groupe apparaîtront ici.",
@@ -904,7 +912,7 @@
       "results": "{n, plural, =0 {Aucune vente} one {{formatted} vente} other {{formatted} ventes}}",
       "empty": "Aucune vente enregistrée dans l'entrepôt.",
       "summary": "{books, plural, one {# livre} other {# livres}} · {copies, plural, one {# exemplaire} other {# exemplaires}}",
-      "detailCaption": "Détail de la vente n° {id}",
+      "detailCaption": "Détail de la vente",
       "colBook": "Livre",
       "colType": "Type",
       "colQuantity": "Quantité",
@@ -919,7 +927,7 @@
       "pdfSaved": "Rapport enregistré dans l'historique des ventes de l'entrepôt.",
       "viewReport": "Voir le rapport",
       "downloadReport": "Télécharger PDF",
-      "reportOf": "Rapport de la vente {ref}"
+      "reportOf": "Rapport du {date}"
     },
     "report": {
       "title": "Rapport de vente par groupe",
@@ -1058,7 +1066,9 @@
       "transferred": "{books, plural, one {{booksFormatted} livre transféré} other {{booksFormatted} livres transférés}} ({copies, plural, one {{copiesFormatted} exemplaire} other {{copiesFormatted} exemplaires}})",
       "transferDetail": "Stock de l'Entrepôt diminué d'autant ; aucune vente enregistrée.",
       "price": "Prix de « {name} » : {price}",
-      "priceDetail": "Uniquement dans cette bibliothèque : l'Entrepôt et les autres bibliothèques ne changent pas."
+      "priceDetail": "Uniquement dans cette bibliothèque : l'Entrepôt et les autres bibliothèques ne changent pas.",
+      "quantity": "« {name} » : {delta}. Nouvelle quantité : {quantity}.",
+      "quantityUnchanged": "« {name} » : quantité inchangée."
     },
     "price": {
       "title": "Prix dans cette bibliothèque",
@@ -1079,7 +1089,9 @@
       "saleOut": "Vente réglée",
       "stockAfter": "Stock après",
       "in": "Entrée",
-      "out": "Sortie"
+      "out": "Sortie",
+      "adjustIn": "Ajustement (+)",
+      "adjustOut": "Ajustement (−)"
     },
     "transfer": {
       "title": "Ajouter des livres depuis l'Entrepôt",
@@ -1177,7 +1189,7 @@
       "confirm": "Confirmer le règlement",
       "settling": "Enregistrement du règlement…",
       "successTitle": "Règlement du {date} enregistré",
-      "successDetail": "Les quantités vendues ont été retirées du stock de la bibliothèque. Le PDF a été téléchargé.",
+      "successDetail": "Les quantités vendues ont été retirées du stock de la bibliothèque. Le PDF du règlement est disponible ci-dessous et dans l'Historique.",
       "successPdfError": "Règlement enregistré, mais le PDF n'a pas pu être créé : ouvrez-le depuis l'Historique.",
       "close": "Fermer",
       "errors": {

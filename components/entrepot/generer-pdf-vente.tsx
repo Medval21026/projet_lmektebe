@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import Spinner from "react-bootstrap/Spinner";
 import { FileText } from "lucide-react";
 import { useGenererRapportVenteEntrepot } from "./use-generer-rapport";
-import { nomFichierPdf, type ResultatPdf, type VenteGroupeEnregistree } from "@/lib/livres/vente-groupe-types";
+import { nomFichierDate, type ResultatPdf, type VenteGroupeEnregistree } from "@/lib/livres/vente-groupe-types";
 
 /**
  * Historique de l'entrepôt : le rapport PDF d'une vente n'a pas pu être enregistré juste
@@ -26,7 +26,7 @@ export function GenererPdfVente({ vente, enregistrerPdf }: { vente: VenteGroupeE
       try {
         const fichier = await genererPdf(vente);
         const form = new FormData();
-        form.append("pdf", new File([fichier], nomFichierPdf(vente.nomClient), { type: "application/pdf" }));
+        form.append("pdf", new File([fichier], nomFichierDate(vente.date), { type: "application/pdf" }));
         const r = await enregistrerPdf(vente.id, form);
         if (r.statut === "succes" || r.erreur === "pdfAlreadySaved") { router.refresh(); return; }
       } catch (e) {

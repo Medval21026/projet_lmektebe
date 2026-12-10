@@ -1,19 +1,20 @@
 "use client";
 
-import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useCallback, useEffect, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
 import Toast from "react-bootstrap/Toast";
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, BookMarked, BookOpen, CalendarDays, Check, Eye, History, Layers, Pencil, Percent, Phone, Plus, Tag, X } from "lucide-react";
-import { modifierBibliothequeAssociee, modifierPrixLivreAssocie, mouvementsLivreAssocie } from "@/app/bibliotheques-associees/actions";
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, BookMarked, BookOpen, CalendarDays, Check, Eye, History, Layers, PackagePlus, Pencil, Percent, Phone, Plus, Tag, X } from "lucide-react";
+import { ajusterQuantiteAssocie, dernierMouvementAssocie, modifierBibliothequeAssociee, modifierPrixLivreAssocie, mouvementsLivreAssocie } from "@/app/bibliotheques-associees/actions";
 import { formaterMontant, uniteMonnaie } from "@/lib/format/montant";
 import { dateHeureTransfert, etatStockAssocie, type BibliothequeAssociee, type LivreAssocie, type LivreEntrepotTransferable, type MouvementLivreAssocie, type ReglementAssocie as Reglement } from "@/lib/livres/associees-types";
 import { lirePrix } from "@/lib/livres/vente-groupe-types";
 import { LogoBibliotheque } from "@/components/autres/bibliotheques-liste";
 import { IconeTaille } from "@/components/livres/livre-card";
+import { QuantiteModal } from "@/components/livres/quantite-modal";
 import { FicheAssocieeModal } from "./fiche-modal";
 import { useDateCourte } from "./liste-associees";
 import { TransfertModal } from "./transfert-modal";
@@ -53,7 +54,7 @@ function useBadges() {
 /**
  * Espace d'UNE bibliothèque associée : sa fiche (commission appliquée aux règlements), son
  * catalogue (prix et stock propres), « Ajouter un livre » (transfert depuis
- * l'Entrepôt), modification du prix, détails et mouvements d'un livre, et le
+ * l'Entrepôt), quantité (− / +) et prix d'un livre, détails et mouvements, et le
  * règlement des livres vendus (indicateur de jours, Historique, Faire le
  * règlement). Pas de statistiques par bibliothèque.
  */
@@ -70,6 +71,10 @@ export function EspaceAssociee({ bibliotheque, livres, total, entrepot, messageV
   const [transfert, setTransfert] = useState(0);
   const [prix, setPrix] = useState<LivreAssocie | null>(null);
   const [details, setDetails] = useState<LivreAssocie | null>(null);
+  const [aAjuster, setAAjuster] = useState<LivreAssocie | null>(null);
+  // Actions de CETTE bibliothèque (fonctions stables : la fenêtre lit le dernier mouvement une seule fois)
+  const ajuster = useCallback((id: number, attendue: number, nouvelle: string) => ajusterQuantiteAssocie(bibliotheque.id, id, attendue, nouvelle), [bibliotheque.id]);
+  const dernierMouvement = useCallback((id: number) => dernierMouvementAssocie(bibliotheque.id, id), [bibliotheque.id]);
   const [message, setMessage] = useState<Message | null>(null);
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
   const montant = (n: number) => formaterMontant(n, locale);
@@ -175,6 +180,11 @@ export function EspaceAssociee({ bibliotheque, livres, total, entrepot, messageV
                 </div>
                 {/* Actions en pied de carte, comme les cartes des autres espaces */}
                 <div className="card-footer flex items-center gap-2 border-card-border bg-[#fafbfa] px-4 py-3">
+                  {/* Quantité − / + : même fenêtre que les autres espaces, stock de CETTE bibliothèque seulement */}
+                  <button type="button" className="btn btn-outline-secondary btn-sm inline-flex h-9 flex-1 items-center justify-center gap-1.5" onClick={() => setAAjuster(l)}
+                    aria-label={tl("card.adjustLabel", { name: l.nom })} data-ajuster-quantite>
+                    <PackagePlus className="size-3.5" aria-hidden="true" />{tl("card.adjust")}
+                  </button>
                   <button type="button" className="btn btn-soft btn-sm inline-flex h-9 flex-1 items-center justify-center gap-1.5" onClick={() => setPrix(l)} data-modifier-prix>
                     <Tag className="size-3.5" aria-hidden="true" />{t("book.editPrice")}
                   </button>
@@ -205,6 +215,15 @@ export function EspaceAssociee({ bibliotheque, livres, total, entrepot, messageV
           onSuccess={(nom, p) => { setPrix(null); notifier(t("toast.price", { name: nom, price: montant(p) }), t("toast.priceDetail")); router.refresh(); }} />
       )}
       {details && <DetailsModal key={details.id} bibliothequeId={bibliotheque.id} livre={details} onHide={() => setDetails(null)} />}
+      {aAjuster && (
+        <QuantiteModal key={aAjuster.id} livre={aAjuster} ajuster={ajuster} dernierMouvement={dernierMouvement} onHide={() => setAAjuster(null)}
+          onSuccess={(r, ecart) => {
+            setAAjuster(null);
+            if (!r.modifiee) { notifier(t("toast.quantityUnchanged", { name: r.nom || aAjuster.nom })); return; }
+            notifier(t("toast.quantity", { name: r.nom || aAjuster.nom, delta: `${ecart > 0 ? "+" : "−"}${nombre(Math.abs(ecart))}`, quantity: nombre(r.quantite) }));
+            router.refresh();
+          }} />
+      )}
 
       <div className="pointer-events-none fixed bottom-4 end-4 z-[1100] w-[min(24rem,calc(100vw-2rem))]" aria-live="polite">
         {message && (
@@ -275,7 +294,7 @@ function PrixModal({ bibliothequeId, livre, onHide, onSuccess }: { bibliothequeI
   );
 }
 
-/* Fenêtre « Détails » : fiche du livre dans cette bibliothèque et ses mouvements (transferts reçus). */
+/* Fenêtre « Détails » : fiche du livre dans cette bibliothèque et ses mouvements (transferts reçus, ventes réglées, ajustements). */
 function DetailsModal({ bibliothequeId, livre, onHide }: { bibliothequeId: number; livre: LivreAssocie; onHide: () => void }) {
   const t = useTranslations("associees");
   const tTypes = useTranslations("common.bookTypes");
@@ -336,11 +355,12 @@ function DetailsModal({ bibliothequeId, livre, onHide }: { bibliothequeId: numbe
                         <td className="px-3 py-2">
                           <span className="inline-flex items-center gap-1.5">
                             {entree ? <ArrowDownLeft className="size-4 shrink-0 text-[#1b5e3b]" aria-hidden="true" /> : <ArrowUpRight className="size-4 shrink-0 text-[#a3302a]" aria-hidden="true" />}
-                            {entree ? t("details.transferIn") : t("details.saleOut")}
+                            {m.origine === "ajustement" ? (entree ? t("details.adjustIn") : t("details.adjustOut"))
+                              : entree ? t("details.transferIn") : t("details.saleOut")}
                           </span>
                         </td>
                         <td className={`px-3 py-2 text-end font-semibold tabular-nums ${entree ? "text-[#1b5e3b]" : "text-[#a3302a]"}`} dir="ltr">{entree ? "+" : "−"}{nombre(m.quantite)}</td>
-                        <td className="hidden whitespace-nowrap px-3 py-2 text-end tabular-nums sm:table-cell">{montant(m.prix)}</td>
+                        <td className="hidden whitespace-nowrap px-3 py-2 text-end tabular-nums sm:table-cell">{m.prix === null ? "—" : montant(m.prix)}</td>
                         <td className="hidden px-3 py-2 text-end tabular-nums text-page-muted sm:table-cell">{m.stockApres === null ? "—" : nombre(m.stockApres)}</td>
                       </tr>
                     );

@@ -80,6 +80,7 @@ export type CleErreur =
   | "depositQuantityInvalid"
   | "dateInvalid"
   | "notFound"
+  | "databaseOutdated"
   | "generic";
 
 export type ChampFormulaire = "nom" | "type" | "edition" | "propriete" | "prixVente" | "image" | "quantiteDepot" | "dateDepot";

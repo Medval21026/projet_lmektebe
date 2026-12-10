@@ -12,7 +12,11 @@ export const TELEPHONE_MAX = 30;
 export const PDF_TAILLE_MAX = 10 * 1024 * 1024;
 
 /** Livre proposé dans le sélecteur (livres de Ma librairie, hors exemplaires réservés). */
-export type LivreVendable = { id: number; nom: string; prixVente: number; stock: number };
+export type LivreVendable = {
+  id: number; nom: string; prixVente: number; stock: number;
+  /** Présentation dans la liste de choix (comme « Ajouter un livre » des Bibliothèques associées) */
+  type?: TypeLivre | null; edition?: string | null; imageUrl?: string | null;
+};
 
 export type LigneSaisie = { livreId: number; quantite: string; prix: string };
 export type SaisieVenteGroupe = { nomClient: string; telephone: string; lignes: LigneSaisie[] };
@@ -87,3 +91,12 @@ export function nomFichierPdf(nomClient: string): string {
   const propre = nomClient.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim() || "document";
   return `${propre}.pdf`;
 }
+
+/** Date et heure, fuseau de Nouakchott, format numérique fixe : « 10/12/2026 14:05 » (FR et AR). */
+const FORMAT_DATE_HEURE = new Intl.DateTimeFormat("fr-FR", {
+  day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Africa/Nouakchott", numberingSystem: "latn",
+});
+export const dateHeureFixe = (iso: string) => (iso ? FORMAT_DATE_HEURE.format(new Date(iso)).replace(",", "") : "");
+
+/** Nom d'un PDF daté (rapport, transfert, règlement) : seulement sa date de création, ex. « 10-12-2026 00h39.pdf ». */
+export const nomFichierDate = (iso: string) => nomFichierPdf(dateHeureFixe(iso).replaceAll("/", "-").replace(":", "h"));

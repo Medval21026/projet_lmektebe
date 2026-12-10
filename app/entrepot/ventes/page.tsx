@@ -10,9 +10,8 @@ import { Pagination } from "@/components/entrepot/pagination";
 import { enregistrerPdfVenteGroupeEntrepot, vendreParGroupeEntrepot } from "@/app/entrepot/actions";
 import { listerLivresEntrepot, listerVentesEntrepot } from "@/lib/livres/entrepot";
 import { CHEMIN_PDF_ENTREPOT, lirePage, TAILLE_PAGE_ENTREPOT } from "@/lib/livres/entrepot-types";
-import { nomFichierPdf } from "@/lib/livres/vente-groupe-types";
+import { dateHeureFixe, nomFichierDate } from "@/lib/livres/vente-groupe-types";
 import { urlPdf, urlTelechargement } from "@/components/livres/vente-groupe/imprimer";
-import { FUSEAU } from "@/lib/livres/rapports-types";
 import { formaterMontant } from "@/lib/format/montant";
 
 type Props = { searchParams: Promise<{ [cle: string]: string | string[] | undefined }> };
@@ -21,9 +20,9 @@ export const generateMetadata = () => sectionMetadata("warehouseSales");
 
 /**
  * Ventes de l'Entrepôt : la seule vente est la vente par groupe (un client,
- * plusieurs livres, un « Rapport de vente par groupe » PDF au nom du client,
- * créé et enregistré aussitôt), puis l'historique des ventes : client,
- * référence, date, total, détail et rapport (voir / télécharger).
+ * plusieurs livres, un « Rapport de vente par groupe » PDF nommé par sa date,
+ * créé et enregistré aussitôt), puis l'historique des ventes : rapport nommé par sa
+ * date (sans référence ni téléphone), client, total, détail et PDF (voir / télécharger).
  */
 export default async function VentesEntrepotPage({ searchParams }: Props) {
   const parametres = await searchParams;
@@ -47,13 +46,12 @@ export default async function VentesEntrepotPage({ searchParams }: Props) {
   const locale = await getLocale();
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
   const montant = (n: number) => formaterMontant(n, locale);
-  const date = (iso: string) => format.dateTime(new Date(iso), { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: FUSEAU, numberingSystem: "latn" });
 
   return (
     <section className="space-y-6" data-espace="entrepot">
       <PageHeader titre={tn("warehouseSales")} description={tp("warehouseSales")}
         actions={
-          <BoutonVenteGroupe compact livres={livres.map((l) => ({ id: l.id, nom: l.nom, prixVente: l.prixVente, stock: l.stock }))}
+          <BoutonVenteGroupe compact livres={livres.map((l) => ({ id: l.id, nom: l.nom, prixVente: l.prixVente, stock: l.stock, type: l.type, edition: l.edition, imageUrl: l.imageUrl }))}
             vendre={vendreParGroupeEntrepot} enregistrerPdf={enregistrerPdfVenteGroupeEntrepot}
             cheminPdf={CHEMIN_PDF_ENTREPOT} textePdfEnregistre={t("pdfSaved")} modeleDocument="rapport" />
         } />
@@ -79,19 +77,18 @@ export default async function VentesEntrepotPage({ searchParams }: Props) {
                     <div className="flex flex-wrap items-center gap-3 px-4 py-3">
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#e8f1eb] text-[#1b5e3b]"><FileText className="size-5" aria-hidden="true" /></span>
                       <div className="min-w-0 flex-1">
-                        <p className="m-0 truncate font-semibold text-page-fg" data-client-vente>
-                          {g ? <bdi>{g.nomClient}</bdi> : <span className="text-page-muted">{t("noClient")}</span>}
-                          {g?.telephone && <span className="ms-2 text-sm font-normal text-page-muted" dir="ltr">{g.telephone}</span>}
+                        {/* Nom du rapport : sa date seule (ni référence, ni téléphone) */}
+                        <p className="m-0 truncate font-semibold tabular-nums text-page-fg" data-date-vente>
+                          <bdi dir="ltr">{dateHeureFixe(v.date)}</bdi>
                         </p>
                         <p className="m-0 mt-0.5 flex flex-wrap gap-x-3 text-xs text-page-muted">
-                          {g && <span dir="ltr" data-reference-vente>{g.reference}</span>}
-                          <span className="tabular-nums" dir="ltr" data-date-vente>{date(v.date)}</span>
+                          <span className="truncate" data-client-vente>{g ? <bdi>{g.nomClient}</bdi> : t("noClient")}</span>
                           <span>{t("summary", { books: v.lignes.length, copies: v.quantite })}</span>
                         </p>
                       </div>
                       <span className="text-base font-bold text-[#17533a] tabular-nums" data-total-vente>{montant(v.total)}</span>
                       {g && (g.aPdf
-                        ? <ActionsDocument id={g.id} nom={nomFichierPdf(g.nomClient)} base={CHEMIN_PDF_ENTREPOT} />
+                        ? <ActionsDocument id={g.id} nom={nomFichierDate(v.date)} base={CHEMIN_PDF_ENTREPOT} />
                         : <GenererPdfVente enregistrerPdf={enregistrerPdfVenteGroupeEntrepot} vente={{
                             id: g.id, reference: g.reference, date: v.date, nomClient: g.nomClient, telephone: g.telephone, total: v.total,
                             lignes: v.lignes.map((l) => ({ livreId: l.livreId, nom: l.nom, type: l.type, quantite: l.quantite, prixUnitaire: l.prixUnitaire, total: l.total })),
@@ -99,7 +96,7 @@ export default async function VentesEntrepotPage({ searchParams }: Props) {
                     </div>
                     <details className="group border-t border-card-border">
                       <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2 text-sm font-medium text-page-muted hover:bg-[#f7f9f7] [&::-webkit-details-marker]:hidden">
-                        {t("detailCaption", { id: g?.reference ?? `#${v.id}` })}
+                        {t("detailCaption")}
                         <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
                       </summary>
                       <div className="overflow-x-auto px-4 pb-3">
@@ -137,7 +134,7 @@ export default async function VentesEntrepotPage({ searchParams }: Props) {
                         {g?.aPdf && (
                           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#eef2ee] pt-3" data-rapport-vente={g.id}>
                             <span className="me-auto flex items-center gap-1.5 text-sm font-medium text-page-fg">
-                              <FileText className="size-4 text-[#1b5e3b]" aria-hidden="true" />{t("reportOf", { ref: g.reference })}
+                              <FileText className="size-4 text-[#1b5e3b]" aria-hidden="true" />{t("reportOf", { date: dateHeureFixe(v.date) })}
                             </span>
                             <a href={urlPdf(g.id, CHEMIN_PDF_ENTREPOT)} target="_blank" rel="noopener" className="btn btn-outline-primary btn-sm inline-flex items-center gap-1.5" data-voir-rapport>
                               <FileText className="size-4" aria-hidden="true" />{t("viewReport")}

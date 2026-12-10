@@ -10,6 +10,7 @@ import {
   arrondir,
   lirePrix,
   lireQuantite,
+  nomFichierDate,
   nomFichierPdf,
   telephoneValide,
   type CleErreurPdf,
@@ -20,7 +21,7 @@ import {
   type SaisieVenteGroupe,
   type VenteGroupeEnregistree,
 } from "@/lib/livres/vente-groupe-types";
-import { SelecteurLivres } from "./selecteur-livres";
+import { ChoixLivres } from "@/components/livres/choix-livres";
 import { useGenererPdfVenteGroupe } from "./use-generer-pdf";
 import { useGenererRapportVenteEntrepot } from "@/components/entrepot/use-generer-rapport";
 import { imprimerPdf, urlPdf, urlTelechargement } from "./imprimer";
@@ -74,6 +75,8 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide, chemi
   const genererRapport = useGenererRapportVenteEntrepot();
   const rapport = modeleDocument === "rapport";
   const genererPdf = rapport ? genererRapport : genererFacture;
+  // Nom du document : rapport de l'Entrepôt = sa date ; facture de Ma librairie = le client
+  const nomDocument = (v: VenteGroupeEnregistree) => (rapport ? nomFichierDate(v.date) : nomFichierPdf(v.nomClient));
 
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
   const montant = (n: number) => formaterMontant(n, locale);
@@ -103,6 +106,12 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide, chemi
     effacerErreurLigne(id);
   };
   const retirer = (id: number) => { setLignes((ls) => ls.filter((l) => l.livre.id !== id)); effacerErreurLigne(id); };
+  /** Liste de choix : un clic coche (ajoute) ou décoche (retire) le livre ; rupture : pas d'ajout. */
+  const basculer = (livre: LivreVendable) => {
+    if (exclus.has(livre.id)) { retirer(livre.id); return; }
+    if (stockDe(livre.id) <= 0) return;
+    ajouter(livre);
+  };
 
   /** Contrôles avant envoi (le serveur revérifie tout) ; focus sur la première erreur. */
   const verifier = () => {
@@ -118,7 +127,7 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide, chemi
       else if (!Number.isFinite(lirePrix(l.prix))) e.lignes.set(l.livre.id, { cle: "priceInvalid" });
     }
     setErreurs(e);
-    const premier = e.client ? "[data-champ=client]" : e.telephone ? "[data-champ=telephone]" : e.livres ? "[data-selecteur-livres]"
+    const premier = e.client ? "[data-champ=client]" : e.telephone ? "[data-champ=telephone]" : e.livres ? "[data-choix-recherche]"
       : e.lignes.size ? `[data-ligne="${[...e.lignes.keys()][0]}"] [aria-invalid=true]` : null;
     if (premier) requestAnimationFrame(() => document.querySelector<HTMLElement>(`.modal.show ${premier}`)?.focus());
     return !premier;
@@ -137,7 +146,7 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide, chemi
     }
     setPdf({ etat: "envoi" });
     const form = new FormData();
-    form.append("pdf", new File([fichier.current], nomFichierPdf(v.nomClient), { type: "application/pdf" }));
+    form.append("pdf", new File([fichier.current], nomDocument(v), { type: "application/pdf" }));
     const r: ResultatPdf = await enregistrerPdf(v.id, form).catch(() => ({ statut: "erreur", erreur: "generic" }));
     if (r.statut === "succes" || r.erreur === "pdfAlreadySaved") { setPdf({ etat: "enregistre" }); return; }
     setLienLocal(URL.createObjectURL(fichier.current)); // le PDF reste téléchargeable même si l'enregistrement a échoué
@@ -177,7 +186,7 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide, chemi
   const occupe = enCours || (vente !== null && (pdf.etat === "generation" || pdf.etat === "envoi"));
 
   return (
-    <Modal show onHide={occupe ? undefined : onHide} centered backdrop={occupe ? "static" : true} size="lg" scrollable
+    <Modal show onHide={occupe ? undefined : onHide} centered backdrop={occupe ? "static" : true} size={vente ? "lg" : "xl"} scrollable
       aria-labelledby="vente-groupe-titre" data-modale-vente-groupe>
       <Modal.Header closeButton={!occupe} closeLabel={tc("close")} className="px-4 py-3">
         <Modal.Title id="vente-groupe-titre" className="flex items-center gap-2.5 text-base font-semibold">
@@ -207,7 +216,7 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide, chemi
                 <FileText className="size-5" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1 text-sm">
-                <div className="truncate font-semibold text-page-fg"><bdi>{nomFichierPdf(vente.nomClient)}</bdi></div>
+                <div className="truncate font-semibold text-page-fg"><bdi>{nomDocument(vente)}</bdi></div>
                 {(pdf.etat === "generation" || pdf.etat === "envoi") && (
                   <span className="mt-0.5 flex items-center gap-1.5 text-page-muted">
                     <Spinner animation="border" size="sm" className="size-3.5 border-2" aria-hidden="true" />
@@ -241,7 +250,7 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide, chemi
             {pdf.etat === "erreur" && (
               <>
                 {lienLocal && (
-                  <a href={lienLocal} download={nomFichierPdf(vente.nomClient)} className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5">
+                  <a href={lienLocal} download={nomDocument(vente)} className="btn btn-outline-secondary btn-sm inline-flex items-center gap-1.5">
                     <Download className="size-4" aria-hidden="true" />{t("download")}
                   </a>
                 )}
@@ -276,13 +285,26 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide, chemi
               </div>
             </div>
 
-            <div>
-              <SelecteurLivres livres={livres} exclus={exclus} onChoisir={ajouter} invalide={!!erreurs.livres} />
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            {/* 1) Livres de l'espace : même liste de choix que « Ajouter un livre » des Bibliothèques associées */}
+            <div className="min-w-0">
+              <ChoixLivres
+                livres={livres.map((l) => ({ ...l, stock: stockDe(l.id), prix: l.prixVente }))}
+                choisis={exclus}
+                onBasculer={(l) => basculer(livres.find((x) => x.id === l.id)!)}
+                invalide={!!erreurs.livres}
+                textes={{
+                  titre: t("listTitle"), recherche: t("addBook"), placeholder: t("searchPlaceholder"),
+                  compte: (n, texte) => t("listCount", { n, formatted: texte }),
+                  aucunResultat: t("noMatch"), vide: t("noBooksAvailable"), rupture: t("outOfStock"),
+                  stock: (texte) => t("inStock", { n: texte }), prix: (texte) => t("listPrice", { price: texte }),
+                }}
+                attributsLivre={(l) => ({ "data-option-livre": l.id })} />
               {erreurs.livres && <div className="invalid-feedback block!">{t(`errors.${erreurs.livres}`)}</div>}
             </div>
 
-            {/* Livres de la transaction */}
-            <section aria-label={t("books")} className="rounded-lg border border-card-border">
+            {/* 2) Livres de la transaction */}
+            <section aria-label={t("books")} className="self-start rounded-lg border border-card-border">
               <div className="hidden grid-cols-[minmax(0,1fr)_6rem_8rem_7rem_2rem] gap-3 border-b border-card-border bg-[#f4f6f3] px-3 py-2 text-xs font-semibold text-page-muted sm:grid">
                 <span>{t("colBook")}</span>
                 <span>{t("colQuantity")}</span>
@@ -339,6 +361,7 @@ export function VenteGroupeModal({ livres, vendre, enregistrerPdf, onHide, chemi
                 </ul>
               )}
             </section>
+            </div>
 
             {erreurs.general && (
               <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{t(`errors.${erreurs.general}`)}</div>

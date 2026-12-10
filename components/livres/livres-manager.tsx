@@ -82,7 +82,7 @@ export function LivresManager({ onglets, children, typeParDefaut, proprieteParDe
             {tousLesLivres && (
               <div className="flex items-center">
                 <BoutonVenteGroupe compact
-                  livres={tousLesLivres.map((l) => ({ id: l.id, nom: l.nom, prixVente: l.prixVente, stock: l.stock }))}
+                  livres={tousLesLivres.map((l) => ({ id: l.id, nom: l.nom, prixVente: l.prixVente, stock: l.stock, type: l.type, edition: l.edition, imageUrl: l.imageUrl }))}
                   vendre={vendreParGroupe}
                   enregistrerPdf={enregistrerPdfVenteGroupe} />
               </div>

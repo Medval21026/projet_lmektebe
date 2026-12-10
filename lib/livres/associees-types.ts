@@ -1,5 +1,5 @@
 import type { TypeLivre } from "./types";
-import { arrondir, nomFichierPdf } from "./vente-groupe-types";
+import { arrondir, dateHeureFixe, nomFichierDate } from "./vente-groupe-types";
 
 /*
  * Bibliothèques associées (المكتبات المرتبطة) : types et règles partagés client / serveur.
@@ -82,10 +82,7 @@ export const etatStockAssocie = (stock: number): EtatStockAssocie =>
   stock <= 0 ? "rupture" : stock <= SEUIL_FAIBLE_ASSOCIEE ? "faible" : "disponible";
 
 /** Date et heure d'un transfert, fuseau de Nouakchott, format numérique fixe : « 10/12/2026 14:05 » (FR et AR). */
-const FORMAT_DATE_HEURE = new Intl.DateTimeFormat("fr-FR", {
-  day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Africa/Nouakchott", numberingSystem: "latn",
-});
-export const dateHeureTransfert = (iso: string) => (iso ? FORMAT_DATE_HEURE.format(new Date(iso)).replace(",", "") : "");
+export const dateHeureTransfert = dateHeureFixe;
 
 /* ---------------- Historique : un transfert et ses livres ---------------- */
 
@@ -105,8 +102,7 @@ export function syntheseTransfert(lignes: { quantite: number; prixVente: number 
 }
 
 /** Nom d'un PDF daté (transfert ou règlement) : seulement sa date de création, ex. « 10-12-2026 00h39.pdf ». */
-export const nomFichierDate = (iso: string) =>
-  nomFichierPdf(dateHeureTransfert(iso).replaceAll("/", "-").replace(":", "h"));
+export { nomFichierDate };
 export const nomFichierTransfert = nomFichierDate;
 
 /* ---------------- Règlement des livres vendus ---------------- */
@@ -187,9 +183,11 @@ export type MouvementLivreAssocie = {
   cle: string;
   date: string;
   sens: "entree" | "sortie";
-  origine: "transfert" | "reglement";
+  /** transfert reçu (entrée), vente réglée (sortie), ajustement manuel − / + (entrée ou sortie) */
+  origine: "transfert" | "reglement" | "ajustement";
   quantite: number;
-  prix: number;
+  /** Prix du mouvement (null pour un ajustement de quantité) */
+  prix: number | null;
   /** Stock de la bibliothèque après le mouvement (enregistré pour les sorties, recalculé pour les entrées) */
   stockApres: number | null;
 };

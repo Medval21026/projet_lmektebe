@@ -5,7 +5,8 @@ import { schemaManquant } from "@/lib/supabase/erreurs";
 import { supabaseServer } from "@/lib/supabase/server";
 import { lireCommission } from "@/lib/livres/autres-types";
 import { lirePrix } from "@/lib/livres/vente-groupe-types";
-import { listerMouvementsLivre, reglerBibliotheque, transfererLivres } from "@/lib/livres/associees";
+import { ajusterStockAssocie, dernierMouvementLivreAssocie, listerMouvementsLivre, reglerBibliotheque, transfererLivres } from "@/lib/livres/associees";
+import type { ResultatQuantite } from "@/lib/livres/types";
 import {
   NOM_ASSOCIEE_MAX,
   TELEPHONE_ASSOCIEE_MAX,
@@ -26,7 +27,7 @@ import {
  * Fiche (nom, téléphone, commission %, date de création), transfert depuis
  * l'Entrepôt (tout ou rien, en base), prix propre à chaque bibliothèque,
  * règlement des livres vendus (tout ou rien, en base ; stock de CETTE
- * bibliothèque seulement).
+ * bibliothèque seulement), ajustement − / + de la quantité d'un livre.
  */
 
 const rafraichir = (bibliothequeId?: number) => {
@@ -124,5 +125,24 @@ export async function mouvementsLivreAssocie(bibliothequeId: number, livreId: nu
   } catch (e) {
     console.error("mouvementsLivreAssocie :", e);
     return null;
+  }
+}
+
+/** Ajustement − / + de la quantité d'un livre dans CETTE bibliothèque (mouvement enregistré, jamais négatif). */
+export async function ajusterQuantiteAssocie(bibliothequeId: number, livreId: number, quantiteAttendue: number, nouvelle: string): Promise<ResultatQuantite> {
+  if (!Number.isSafeInteger(bibliothequeId) || bibliothequeId < 1 || !Number.isSafeInteger(livreId) || livreId < 1) return { statut: "erreur", erreur: "notFound" };
+  const r = await ajusterStockAssocie(bibliothequeId, livreId, quantiteAttendue, nouvelle);
+  if (r.statut === "succes" ? r.modifiee : r.erreur === "stockChanged") rafraichir(bibliothequeId);
+  return r;
+}
+
+/** Variation du dernier mouvement d'un livre de CETTE bibliothèque (null : aucun ; « erreur » : lecture impossible). */
+export async function dernierMouvementAssocie(bibliothequeId: number, livreId: number): Promise<number | null | "erreur"> {
+  if (!Number.isSafeInteger(bibliothequeId) || bibliothequeId < 1 || !Number.isSafeInteger(livreId) || livreId < 1) return "erreur";
+  try {
+    return await dernierMouvementLivreAssocie(bibliothequeId, livreId);
+  } catch (e) {
+    console.error("dernierMouvementAssocie :", e);
+    return "erreur";
   }
 }

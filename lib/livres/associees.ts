@@ -1,7 +1,7 @@
 import "server-only";
 import { schemaManquant } from "@/lib/supabase/erreurs";
 import { supabaseServer, urlPubliqueImage } from "@/lib/supabase/server";
-import { QUANTITE_MAX, type TypeLivre } from "./types";
+import { QUANTITE_MAX, type ResultatQuantite, type TypeLivre } from "./types";
 import { lirePrix, lireQuantite } from "./vente-groupe-types";
 import {
   TAILLE_PAGE_TRANSFERTS,
@@ -383,24 +383,32 @@ export async function reglerBibliotheque(bibliothequeId: number, saisies: Saisie
  * (transferts reçus de l'Entrepôt) et sorties (quantités vendues réglées).
  */
 export async function listerMouvementsLivre(bibliothequeId: number, livreAssocieId: number): Promise<MouvementLivreAssocie[]> {
-  const [transferts, sorties, stock] = await Promise.all([
+  const [transferts, sorties, ajustements, stock] = await Promise.all([
     listerTransfertsLivre(bibliothequeId, livreAssocieId),
     supabaseServer().from("details_reglements_associes")
       .select("id, quantite, prix_unitaire, stock_apres, reglement:reglements_associes(date_reglement)")
       .eq("bibliotheque_id", bibliothequeId)
       .eq("livre_associe_id", livreAssocieId),
+    supabaseServer().from("ajustements_associes")
+      .select("id, date_ajustement, quantite, stock_apres")
+      .eq("bibliotheque_id", bibliothequeId)
+      .eq("livre_associe_id", livreAssocieId),
     supabaseServer().from("stocks_associes").select("quantite").eq("livre_id", livreAssocieId).maybeSingle(),
   ]);
   if (sorties.error && !schemaManquant(sorties.error)) throw sorties.error;
+  // Migration des ajustements pas encore appliquée : simplement aucun ajustement
+  if (ajustements.error && !schemaManquant(ajustements.error)) throw ajustements.error;
   if (stock.error) throw stock.error;
   const mouvements: MouvementLivreAssocie[] = [
     ...transferts.map((t) => ({ cle: `t${t.id}`, date: t.date, sens: "entree" as const, origine: "transfert" as const, quantite: t.quantite, prix: t.prixVente, stockApres: null })),
     ...(sorties.data ?? []).map((d) => ({ cle: `r${d.id}`, date: d.reglement?.date_reglement ?? "", sens: "sortie" as const, origine: "reglement" as const,
       quantite: d.quantite, prix: Number(d.prix_unitaire), stockApres: d.stock_apres })),
+    ...(ajustements.data ?? []).map((a) => ({ cle: `a${a.id}`, date: a.date_ajustement, sens: a.quantite > 0 ? "entree" as const : "sortie" as const,
+      origine: "ajustement" as const, quantite: Math.abs(a.quantite), prix: null, stockApres: a.stock_apres })),
   ];
   mouvements.sort((a, b) => Date.parse(b.date) - Date.parse(a.date) || (a.sens === b.sens ? 0 : a.sens === "sortie" ? -1 : 1));
-  // Stock après chaque mouvement : en remontant depuis le stock actuel (les sorties
-  // gardent le stock enregistré au moment du règlement)
+  // Stock après chaque mouvement : en remontant depuis le stock actuel (règlements et
+  // ajustements gardent le stock enregistré au moment du mouvement)
   let courant = stock.data?.quantite ?? 0;
   for (const m of mouvements) {
     if (m.stockApres === null) m.stockApres = courant;
@@ -408,4 +416,48 @@ export async function listerMouvementsLivre(bibliothequeId: number, livreAssocie
     courant += m.sens === "entree" ? -m.quantite : m.quantite;
   }
   return mouvements;
+}
+
+/* ---------------- Ajustement manuel de la quantité (− / +) ---------------- */
+
+/**
+ * Ajuste la quantité d'un livre dans CETTE bibliothèque (fonction SQL
+ * ajuster_stock_associe : une transaction, quantité affichée revérifiée, jamais
+ * négative, mouvement enregistré dans l'historique du livre). Aucun autre stock
+ * (Entrepôt, Ma librairie, partenaires, autres bibliothèques associées) ne change.
+ */
+export async function ajusterStockAssocie(bibliothequeId: number, livreId: number, quantiteAttendue: number, nouvelleBrute: string): Promise<ResultatQuantite> {
+  const texte = String(nouvelleBrute ?? "").trim();
+  const nouvelle = Number(texte);
+  if (!/^\d+$/.test(texte) || nouvelle > QUANTITE_MAX) return { statut: "erreur", erreur: "quantityInvalid" };
+  if (!Number.isSafeInteger(quantiteAttendue) || quantiteAttendue < 0) return { statut: "erreur", erreur: "stockChanged" };
+  const db = supabaseServer();
+  // Le livre doit appartenir à CETTE bibliothèque
+  const { data: livre, error: lecture } = await db.from("livres_associes")
+    .select("id, livre:livres_entrepot(nom), stock:stocks_associes(quantite)")
+    .eq("id", livreId).eq("bibliotheque_id", bibliothequeId).maybeSingle();
+  if (lecture) { console.error("ajusterStockAssocie :", lecture); return { statut: "erreur", erreur: "generic" }; }
+  if (!livre) return { statut: "erreur", erreur: "notFound" };
+  const nom = livre.livre?.nom ?? "";
+
+  const { data, error } = await db.rpc("ajuster_stock_associe", { p_livre_id: livreId, p_quantite_attendue: quantiteAttendue, p_nouvelle: nouvelle });
+  if (error) {
+    if (schemaManquant(error)) return { statut: "erreur", erreur: "databaseOutdated" };
+    if (error.code === "DT040" || error.code === "23514") {
+      const { data: actuel } = await db.from("stocks_associes").select("quantite").eq("livre_id", livreId).maybeSingle();
+      return { statut: "erreur", erreur: "stockChanged", quantiteActuelle: actuel?.quantite };
+    }
+    if (error.code === "22023") return { statut: "erreur", erreur: "quantityInvalid" };
+    if (error.code === "23503") return { statut: "erreur", erreur: "notFound" };
+    console.error("ajusterStockAssocie :", error);
+    return { statut: "erreur", erreur: "generic" };
+  }
+  const ligne = data?.[0];
+  return { statut: "succes", nom, quantite: ligne?.nouvelle_quantite ?? nouvelle, modifiee: !!ligne?.ajustement_id };
+}
+
+/** Dernier mouvement du livre dans CETTE bibliothèque (+ entrée, − sortie), null s'il n'y en a aucun. */
+export async function dernierMouvementLivreAssocie(bibliothequeId: number, livreId: number): Promise<number | null> {
+  const [dernier] = await listerMouvementsLivre(bibliothequeId, livreId);
+  return dernier ? (dernier.sens === "entree" ? dernier.quantite : -dernier.quantite) : null;
 }

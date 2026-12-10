@@ -46,6 +46,45 @@ export type Database = {
         }
         Relationships: []
       }
+      ajustements_associes: {
+        Row: {
+          bibliotheque_id: number
+          date_ajustement: string
+          id: number
+          livre_associe_id: number
+          quantite: number
+          stock_apres: number
+          stock_avant: number
+        }
+        ComputedFields: never
+        Insert: {
+          bibliotheque_id: number
+          date_ajustement?: string
+          id?: never
+          livre_associe_id: number
+          quantite: number
+          stock_apres: number
+          stock_avant: number
+        }
+        Update: {
+          bibliotheque_id?: number
+          date_ajustement?: string
+          id?: never
+          livre_associe_id?: number
+          quantite?: number
+          stock_apres?: number
+          stock_avant?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ajustements_associes_livre_fk"
+            columns: ["livre_associe_id", "bibliotheque_id"]
+            isOneToOne: false
+            referencedRelation: "livres_associes"
+            referencedColumns: ["id", "bibliotheque_id"]
+          },
+        ]
+      }
       bibliotheques_associees: {
         Row: {
           created_at: string
@@ -1372,6 +1411,13 @@ export type Database = {
       }
     }
     Functions: {
+      ajuster_stock_associe: {
+        Args: { p_livre_id: number; p_nouvelle: number; p_quantite_attendue: number }
+        Returns: {
+          ajustement_id: number
+          nouvelle_quantite: number
+        }[]
+      }
       annuler_demande_client_librairie: {
         Args: { p_demande_id: number }
         Returns: undefined

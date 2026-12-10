@@ -1,5 +1,4 @@
 import {
-  ArrowLeftRight,
   BookOpen,
   ChartColumn,
   ClipboardList,
@@ -25,20 +24,24 @@ export type NavigationItem = {
   children?: NavigationItem[];
 };
 
-/** Groupe du menu latéral (titre « Principal »). */
-export type GroupeNavigation = { key: "main"; items: NavigationItem[] };
+/** Groupe du menu latéral, avec son titre (nav.groups.*). */
+export type GroupeNavigation = { key: "main" | "stock" | "network" | "tracking"; items: NavigationItem[] };
 
 /**
- * Menu latéral : sept rubriques principales ; l'Entrepôt a trois sous-rubriques
- * (Vue d'ensemble, Livres, Ventes), Ma librairie quatre (Vue d'ensemble, Livres,
- * Achats pour clients, Historique des paiements) et les Bibliothèques associées
- * deux (Bibliothèques, Transferts).
+ * Menu latéral, en quatre groupes titrés :
+ *  - Principal : Tableau de bord ;
+ *  - Stocks et ventes : Entrepôt (Vue d'ensemble, Livres, Ventes) et Ma librairie
+ *    (Vue d'ensemble, Livres, Achats pour clients, Historique des paiements) ;
+ *  - Réseau de bibliothèques : Bibliothèques (partenaires) et Bibliothèques associées ;
+ *  - Suivi : Rapports.
+ * « Mouvements » n'est plus dans le menu (la page /mouvements existe toujours ; les
+ * historiques de mouvements restent dans chaque espace, sur la fiche de chaque livre).
  */
 export const groupesNavigation: GroupeNavigation[] = [
+  { key: "main", items: [{ key: "dashboard", href: "/", icon: LayoutGrid }] },
   {
-    key: "main",
+    key: "stock",
     items: [
-      { key: "dashboard", href: "/", icon: LayoutGrid },
       {
         key: "warehouse", href: "/entrepot", icon: Warehouse,
         children: [
@@ -56,12 +59,16 @@ export const groupesNavigation: GroupeNavigation[] = [
           { key: "payments", href: "/librairie/paiements", icon: FileText },
         ],
       },
-      { key: "otherLibraries", href: "/bibliotheques", icon: Library },
-      { key: "associatedLibraries", href: "/bibliotheques-associees", icon: Handshake },
-      { key: "movements", href: "/mouvements", icon: ArrowLeftRight },
-      { key: "reports", href: "/rapports", icon: ChartColumn },
     ],
   },
+  {
+    key: "network",
+    items: [
+      { key: "otherLibraries", href: "/bibliotheques", icon: Library },
+      { key: "associatedLibraries", href: "/bibliotheques-associees", icon: Handshake },
+    ],
+  },
+  { key: "tracking", items: [{ key: "reports", href: "/rapports", icon: ChartColumn }] },
 ];
 
 /** Rubrique parente de chaque sous-rubrique. */

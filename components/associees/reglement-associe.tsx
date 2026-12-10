@@ -22,7 +22,7 @@ import {
 } from "@/lib/livres/associees-types";
 import { genererRapportVenteEntrepot } from "@/components/entrepot/rapport-vente";
 import { IconeTaille } from "@/components/livres/livre-card";
-import { ActionsPdf, telechargerPdf, useMiseEnFormePdf } from "./actions-pdf";
+import { ActionsPdf, useMiseEnFormePdf } from "./actions-pdf";
 
 type Fiche = Pick<BibliothequeAssociee, "id" | "nom" | "telephone" | "commission">;
 
@@ -187,7 +187,7 @@ function HistoriqueModal({ bibliotheque, reglements, onHide }: { bibliotheque: F
 type Etat =
   | { etat: "saisie"; erreur?: CleErreurReglementAssocie; livreId?: number; stockActuel?: number }
   | { etat: "envoi" }
-  | { etat: "succes"; reglement: Reglement; url: string | null };
+  | { etat: "succes"; reglement: Reglement };
 
 /* « Faire le règlement » : tous les livres, quantité vendue vide par défaut, totaux en direct. */
 function SaisieModal({ bibliotheque, livres, onHide, onRegle }: { bibliotheque: Fiche; livres: LivreAssocie[]; onHide: () => void; onRegle: (r: Reglement) => void }) {
@@ -225,15 +225,9 @@ function SaisieModal({ bibliotheque, livres, onHide, onRegle }: { bibliotheque: 
       .catch(() => null);
     if (!r) { setEtat({ etat: "saisie", erreur: "generic" }); return; }
     if (r.statut === "erreur") { setEtat({ etat: "saisie", erreur: r.erreur, livreId: r.livreId, stockActuel: r.stockActuel }); return; }
-    // Règlement enregistré : PDF produit et téléchargé automatiquement (nom = date du règlement)
-    let url: string | null = null;
-    try {
-      url = URL.createObjectURL(await produire(r.reglement));
-      telechargerPdf(url, nomFichierDate(r.reglement.date));
-    } catch (e) {
-      console.error("PDF du règlement :", e);
-    }
-    setEtat({ etat: "succes", reglement: r.reglement, url });
+    // Règlement enregistré : AUCUN téléchargement automatique. Le PDF (valeurs figées)
+    // s'ouvre ou se télécharge à la demande, ici ou depuis l'Historique.
+    setEtat({ etat: "succes", reglement: r.reglement });
     onRegle(r.reglement);
     router.refresh();
   };
@@ -261,7 +255,7 @@ function SaisieModal({ bibliotheque, livres, onHide, onRegle }: { bibliotheque: 
             <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#17533a]" aria-hidden="true" />
             <div className="min-w-0 text-sm">
               <p className="m-0 font-semibold text-page-fg">{t("successTitle", { date: dateHeureTransfert(etat.reglement.date) })}</p>
-              <p className="m-0 mt-0.5 text-page-muted">{etat.url ? t("successDetail") : t("successPdfError")}</p>
+              <p className="m-0 mt-0.5 text-page-muted">{t("successDetail")}</p>
             </div>
           </div>
           <dl className="m-0 space-y-1.5 text-sm" data-resume-enregistre>
@@ -269,7 +263,7 @@ function SaisieModal({ bibliotheque, livres, onHide, onRegle }: { bibliotheque: 
             <div className="flex justify-between gap-3"><dt className="text-page-muted">{t("libraryPart", { pct: pourcentTexte(etat.reglement.commission) })}</dt><dd className="m-0 font-semibold tabular-nums" data-montant-bibliotheque={etat.reglement.partBibliotheque}>{montant(etat.reglement.partBibliotheque)}</dd></div>
             <div className="flex justify-between gap-3 rounded-lg bg-[#e8f1eb] px-3 py-2 text-[#17533a]"><dt className="font-semibold">{t("darPart", { pct: pourcentTexte(pourcentageDar(etat.reglement.commission)) })}</dt><dd className="m-0 text-lg font-bold tabular-nums" data-part-dar={etat.reglement.partDar}>{montant(etat.reglement.partDar)}</dd></div>
           </dl>
-          <ActionsPdf produire={() => produire(etat.reglement)} urlInitiale={etat.url ?? undefined} nomFichier={nomFichierDate(etat.reglement.date)} type="reglement" id={etat.reglement.id}
+          <ActionsPdf produire={() => produire(etat.reglement)} nomFichier={nomFichierDate(etat.reglement.date)} type="reglement" id={etat.reglement.id}
             libelleOuvrir={t("openLabel", { date: dateHeureTransfert(etat.reglement.date) })} libelleTelecharger={t("downloadLabel", { date: dateHeureTransfert(etat.reglement.date) })} />
         </Modal.Body>
       ) : (

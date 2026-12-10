@@ -1,11 +1,11 @@
 import type { NextRequest } from "next/server";
 import { lirePdfVenteGroupeEntrepot } from "@/lib/livres/entrepot";
-import { nomFichierPdf } from "@/lib/livres/vente-groupe-types";
+import { nomFichierDate } from "@/lib/livres/vente-groupe-types";
 
 /*
  * PDF d'une vente par groupe de l'ENTREPÔT, servi par l'application (le bucket est privé).
  * ?telecharger=1 : téléchargement ; sinon affichage (consultation, impression).
- * Le nom du fichier est celui du client : « Ahmed Mohamed.pdf ».
+ * Le nom du fichier est la date du rapport : « 10-12-2026 14h05.pdf ».
  */
 export async function GET(request: NextRequest, ctx: RouteContext<"/entrepot/ventes/[id]/pdf">) {
   const { id } = await ctx.params;
@@ -20,7 +20,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/entrepot/ven
   }
   if (!pdf) return new Response("Introuvable", { status: 404 });
 
-  const nom = nomFichierPdf(pdf.nomClient);
+  const nom = nomFichierDate(pdf.date);
   const ascii = nom.replace(/[^\x20-\x7e]+/g, "_").replace(/"/g, "");
   const disposition = request.nextUrl.searchParams.get("telecharger") === "1" ? "attachment" : "inline";
   return new Response(pdf.contenu, {

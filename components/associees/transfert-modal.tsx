@@ -4,10 +4,10 @@ import { useMemo, useState, useTransition } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
-import { BookOpen, Check, PackageCheck, Search, Trash2, Truck } from "lucide-react";
+import { PackageCheck, Trash2, Truck } from "lucide-react";
+import { ChoixLivres, Couverture } from "@/components/livres/choix-livres";
 import { transfererVersBibliotheque } from "@/app/bibliotheques-associees/actions";
 import { formaterMontant, uniteMonnaie } from "@/lib/format/montant";
-import { normaliserRecherche, nomCorrespond } from "@/lib/livres/recherche";
 import { arrondir, lirePrix, lireQuantite } from "@/lib/livres/vente-groupe-types";
 import { QUANTITE_MAX } from "@/lib/livres/types";
 import type { CleErreurTransfert, LivreEntrepotTransferable, ResultatTransfert } from "@/lib/livres/associees-types";
@@ -23,15 +23,6 @@ type Props = {
   onSuccess: (r: Extract<ResultatTransfert, { statut: "succes" }>) => void;
 };
 
-/** Miniature de couverture (ou icône). */
-function Couverture({ url, taille = "w-10" }: { url: string | null; taille?: string }) {
-  return (
-    <span className={`flex aspect-[3/4] ${taille} shrink-0 items-center justify-center overflow-hidden rounded bg-[#eef2ee]`}>
-      {url ? <img src={url} alt="" className="size-full object-cover" loading="lazy" data-couverture-transfert /> : <BookOpen className="size-4 text-page-subtle" aria-hidden="true" />}
-    </span>
-  );
-}
-
 /**
  * « Ajouter un livre » : liste des livres de l'Entrepôt (couverture, titre, type,
  * stock et prix de l'Entrepôt), recherche, sélection de plusieurs livres ; pour
@@ -41,12 +32,10 @@ function Couverture({ url, taille = "w-10" }: { url: string | null; taille?: str
  */
 export function TransfertModal({ bibliothequeId, nomBibliotheque, livres: livresInitiaux, onHide, onSuccess }: Props) {
   const t = useTranslations("associees.transfer");
-  const tTypes = useTranslations("common.bookTypes");
   const tc = useTranslations("common");
   const format = useFormatter();
   const locale = useLocale();
   const [livres, setLivres] = useState(livresInitiaux);
-  const [recherche, setRecherche] = useState("");
   const [lignes, setLignes] = useState<Ligne[]>([]);
   const [erreur, setErreur] = useState<{ cle: CleErreurTransfert; livreId?: number; stock?: number } | null>(null);
   const [enCours, startTransition] = useTransition();
@@ -54,8 +43,6 @@ export function TransfertModal({ bibliothequeId, nomBibliotheque, livres: livres
   const montant = (n: number) => formaterMontant(n, locale);
 
   const parId = useMemo(() => new Map(livres.map((l) => [l.id, l])), [livres]);
-  const q = normaliserRecherche(recherche);
-  const visibles = livres.filter((l) => nomCorrespond(l.nom, q));
   const choisis = new Set(lignes.map((l) => l.livreId));
 
   // Contrôle de chaque ligne (affiché en direct ; le serveur et la base revérifient)
@@ -117,58 +104,25 @@ export function TransfertModal({ bibliothequeId, nomBibliotheque, livres: livres
         </Modal.Header>
 
         <Modal.Body className="grid gap-4 px-4 py-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          {/* 1) Livres de l'Entrepôt */}
-          <div className="flex min-h-0 min-w-0 flex-col gap-2" data-liste-entrepot>
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="m-0 text-sm font-bold text-page-fg">{t("warehouseBooks")}</h3>
-              <span className="text-xs text-page-muted tabular-nums">{t("count", { n: visibles.length, formatted: nombre(visibles.length) })}</span>
-            </div>
-            <label className="relative block">
-              <span className="sr-only">{t("search")}</span>
-              <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-page-subtle" aria-hidden="true" />
-              <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder={t("searchPlaceholder")} dir="auto"
-                className="form-control ps-9" data-recherche-transfert />
-            </label>
-            {visibles.length === 0 ? (
-              <p className="m-0 rounded-lg bg-[#f4f6f3] px-3 py-6 text-center text-sm text-page-muted" data-transfert-aucun>{livres.length ? t("noResults") : t("noWarehouseBooks")}</p>
-            ) : (
-              <ul className="m-0 max-h-[52vh] list-none space-y-1.5 overflow-y-auto p-0 pe-1" aria-label={t("warehouseBooks")}>
-                {visibles.map((l) => {
-                  const choisi = choisis.has(l.id);
-                  const vide = l.stockEntrepot <= 0;
-                  return (
-                    <li key={l.id}>
-                      <button type="button" onClick={() => basculer(l)} disabled={vide && !choisi} aria-pressed={choisi}
-                        className={`flex w-full items-center gap-3 rounded-xl border px-2.5 py-2 text-start transition-colors ${choisi ? "border-[#1b5e3b] bg-[#eef6f1]" : "border-card-border bg-white hover:bg-[#f7f9f7]"} disabled:cursor-not-allowed disabled:opacity-55`}
-                        data-livre-entrepot={l.id} data-choisi={choisi || undefined}>
-                        <Couverture url={l.imageUrl} />
-                        <span className="min-w-0 flex-1">
-                          <span className="line-clamp-2 text-sm font-semibold leading-snug text-page-fg">{l.nom}</span>
-                          <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-page-muted">
-                            <span data-type>{tTypes(l.type)}</span>
-                            {l.edition && <span className="truncate">· {l.edition}</span>}
-                          </span>
-                          <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs">
-                            <span className={vide ? "font-semibold text-[#c2413a]" : "text-page-muted"} data-stock-entrepot={l.stockEntrepot}>
-                              {vide ? t("outOfStock") : t("warehouseStock", { n: nombre(l.stockEntrepot) })}
-                            </span>
-                            <span className="text-page-muted" data-prix-entrepot={l.prixEntrepot}>{t("warehousePrice", { price: montant(l.prixEntrepot) })}</span>
-                          </span>
-                          {l.prixBibliotheque !== null && (
-                            <span className="mt-1 inline-flex rounded-full bg-[#fff4dc] px-2 py-0.5 text-[11px] font-semibold text-[#7a5200]" data-deja-present>
-                              {t("alreadyIn", { price: montant(l.prixBibliotheque) })}
-                            </span>
-                          )}
-                        </span>
-                        <span className={`flex size-6 shrink-0 items-center justify-center rounded-md border ${choisi ? "border-[#1b5e3b] bg-[#1b5e3b] text-white" : "border-[#cfd8cf] bg-white"}`} aria-hidden="true">
-                          {choisi && <Check className="size-4" />}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+          {/* 1) Livres de l'Entrepôt : liste de choix commune (aussi utilisée par les ventes par groupe) */}
+          <div className="flex min-h-0 min-w-0 flex-col" data-liste-entrepot>
+            <ChoixLivres
+              livres={livres.map((l) => ({ ...l, stock: l.stockEntrepot, prix: l.prixEntrepot }))}
+              choisis={choisis}
+              onBasculer={(l) => basculer(parId.get(l.id)!)}
+              textes={{
+                titre: t("warehouseBooks"), recherche: t("search"), placeholder: t("searchPlaceholder"),
+                compte: (n, texte) => t("count", { n, formatted: texte }),
+                aucunResultat: t("noResults"), vide: t("noWarehouseBooks"), rupture: t("outOfStock"),
+                stock: (texte) => t("warehouseStock", { n: texte }), prix: (texte) => t("warehousePrice", { price: texte }),
+              }}
+              pastille={(l) => l.prixBibliotheque !== null && (
+                <span className="mt-1 inline-flex rounded-full bg-[#fff4dc] px-2 py-0.5 text-[11px] font-semibold text-[#7a5200]" data-deja-present>
+                  {t("alreadyIn", { price: montant(l.prixBibliotheque) })}
+                </span>
+              )}
+              attributsLivre={(l) => ({ "data-livre-entrepot": l.id, "data-stock-entrepot": l.stockEntrepot, "data-prix-entrepot": l.prixEntrepot })}
+              attributsRecherche={{ "data-recherche-transfert": "" }} />
           </div>
 
           {/* 2) Sélection : quantité et prix */}

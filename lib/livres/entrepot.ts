@@ -194,13 +194,13 @@ export async function attacherPdfVenteGroupeEntrepot(id: number, fichier: unknow
 }
 
 /** Contenu du PDF d'une vente de l'entrepôt (lu côté serveur : le bucket est privé). */
-export async function lirePdfVenteGroupeEntrepot(id: number): Promise<{ nomClient: string; contenu: Blob } | null> {
+export async function lirePdfVenteGroupeEntrepot(id: number): Promise<{ nomClient: string; date: string; contenu: Blob } | null> {
   if (!Number.isSafeInteger(id) || id < 1) return null;
   const db = supabaseServer();
-  const { data: vente, error } = await db.from("ventes_groupe_entrepot").select("nom_client, pdf_chemin").eq("id", id).maybeSingle();
+  const { data: vente, error } = await db.from("ventes_groupe_entrepot").select("nom_client, date_creation, pdf_chemin").eq("id", id).maybeSingle();
   if (error) throw error;
   if (!vente?.pdf_chemin) return null;
   const { data: contenu, error: telechargement } = await db.storage.from(BUCKET_VENTES_GROUPE).download(vente.pdf_chemin);
   if (telechargement) throw telechargement;
-  return { nomClient: vente.nom_client, contenu };
+  return { nomClient: vente.nom_client, date: vente.date_creation, contenu };
 }
