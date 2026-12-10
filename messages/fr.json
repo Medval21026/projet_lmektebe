@@ -990,7 +990,7 @@
     "back": "Toutes les bibliothèques associées",
     "noPhone": "Pas de téléphone",
     "commissionValue": "Commission : {value}",
-    "commissionNote": "Commission de DAR AL-TAYSIR appliquée aux règlements. Les anciens règlements gardent le pourcentage appliqué à leur date.",
+    "commissionNote": "Commission de la bibliothèque associée : sa part des ventes. DAR AL-TAYSIR reçoit le reste. Les anciens règlements gardent le pourcentage appliqué à leur date.",
     "editInfo": "Modifier la fiche",
     "historyLink": "Transferts",
     "history": {
@@ -1032,7 +1032,7 @@
       "phone": "Téléphone (facultatif)",
       "date": "Date de création",
       "commission": "Commission (%)",
-      "commissionHint": "Pourcentage de DAR AL-TAYSIR appliqué aux prochains règlements. Les règlements déjà enregistrés ne changent pas.",
+      "commissionHint": "Part de la bibliothèque sur ses ventes ; DAR AL-TAYSIR reçoit le reste. Appliquée aux prochains règlements : les règlements déjà enregistrés ne changent pas.",
       "save": "Enregistrer",
       "saving": "Enregistrement…"
     },
@@ -1162,7 +1162,7 @@
       "none": "Aucun règlement effectué",
       "title": "Faire le règlement",
       "intro": "Saisissez seulement les quantités réellement vendues. Un champ vide compte pour 0.",
-      "commissionApplied": "Commission DAR AL-TAYSIR : {pct}",
+      "commissionApplied": "Commission de la bibliothèque : {pct}",
       "book": "Livre",
       "price": "Prix de vente",
       "available": "Disponible",
@@ -1173,8 +1173,6 @@
       "noBooks": "Aucun livre dans cette bibliothèque : rien à régler.",
       "copiesSold": "{n, plural, one {{formatted} exemplaire vendu} other {{formatted} exemplaires vendus}}",
       "totalSales": "Total des ventes",
-      "commission": "Commission DAR AL-TAYSIR ({pct})",
-      "part": "Montant revenant à la bibliothèque",
       "cancel": "Annuler",
       "confirm": "Confirmer le règlement",
       "settling": "Enregistrement du règlement…",
@@ -1200,7 +1198,7 @@
         "date": "Date du règlement",
         "library": "Bibliothèque",
         "phone": "Téléphone",
-        "commissionRate": "Commission appliquée",
+        "commissionRate": "Commission de la bibliothèque",
         "distinctBooks": "Livres vendus",
         "totalQuantity": "Exemplaires vendus",
         "totalAmount": "Total des ventes",
@@ -1214,11 +1212,13 @@
         "items": "Exemplaires vendus",
         "currency": "Devise",
         "totalSales": "Total des ventes",
-        "commission": "Commission DAR AL-TAYSIR ({pct})",
-        "part": "Montant revenant à la bibliothèque",
         "generatedOn": "Règlement enregistré le",
-        "page": "Page {n} / {total}"
-      }
+        "page": "Page {n} / {total}",
+        "libraryPart": "Part de la bibliothèque ({pct})",
+        "darPart": "Part de DAR AL-TAYSIR ({pct})"
+      },
+      "libraryPart": "Part de la bibliothèque ({pct})",
+      "darPart": "Part de DAR AL-TAYSIR ({pct})"
     }
   }
 }

@@ -262,8 +262,9 @@ function versReglement(r: LigneReglementBase): ReglementAssocie {
     commission: Number(r.pourcentage_commission),
     quantite: r.quantite_vendue,
     totalVentes: Number(r.total_ventes),
-    totalCommission: Number(r.total_commission),
-    montantBibliotheque: Number(r.montant_bibliotheque),
+    // montant_bibliotheque = part de la bibliothèque ; total_commission = part de DAR AL-TAYSIR (le reste)
+    partBibliotheque: Number(r.montant_bibliotheque),
+    partDar: Number(r.total_commission),
     lignes: (r.details ?? []).map((d) => ({
       id: d.id,
       livreAssocieId: d.livre_associe_id,

@@ -151,9 +151,12 @@ function dessiner({ vente, libelles, rtl, montant, nombre, dateVente, dateGenera
       const hInfos = pt(12) + infos.length * pt(19);
       rect(MARGE, y, utile, hInfos, FOND_DOUX, pt(6));
       let yi = y + pt(20);
+      // Colonne des valeurs : 120 pt comme avant, élargie seulement si un libellé est plus long
+      ctx.font = `400 ${pt(9.5)}px ${famille}`;
+      const xValeurs = Math.max(pt(120), pt(14) + Math.max(...infos.map(([cle]) => ctx.measureText(cle).width)) + pt(16));
       for (const [cle, valeur, sens] of infos) {
         ecrire(cle, MARGE + pt(14), yi, { taille: 9.5, couleur: GRIS });
-        ecrire(valeur, MARGE + pt(120), yi, { taille: 10.5, gras: cle === libelles.client, sens });
+        ecrire(valeur, MARGE + xValeurs, yi, { taille: 10.5, gras: cle === libelles.client, sens });
         yi += pt(19);
       }
       y += hInfos + pt(14);

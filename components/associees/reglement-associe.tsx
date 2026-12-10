@@ -11,6 +11,7 @@ import { formaterMontant } from "@/lib/format/montant";
 import { joursDepuis } from "@/lib/livres/reglements-types";
 import {
   calculerReglement,
+  pourcentageDar,
   dateHeureTransfert,
   lireQuantiteVendue,
   nomFichierDate,
@@ -54,14 +55,15 @@ function useProduirePdfReglement(bibliotheque: Fiche) {
       dateGeneration: date,
       libelles: pdf.libelles,
       infosSupplementaires: [[pdf.t("commissionRate"), pourcent(r.commission)]],
+      // Pourcentages et montants figés du règlement : part de la bibliothèque, puis le reste pour DAR AL-TAYSIR
       resume: {
         lignes: [
           [pdf.t("items"), pdf.nombre(r.quantite)],
           [pdf.t("totalSales"), pdf.montant(r.totalVentes)],
-          [pdf.t("commission", { pct: pourcent(r.commission) }), pdf.montant(r.totalCommission)],
+          [pdf.t("libraryPart", { pct: pourcent(r.commission) }), pdf.montant(r.partBibliotheque)],
         ],
-        libelleTotal: pdf.t("part"),
-        total: r.montantBibliotheque,
+        libelleTotal: pdf.t("darPart", { pct: pourcent(pourcentageDar(r.commission)) }),
+        total: r.partDar,
       },
     });
   };
@@ -198,7 +200,9 @@ function SaisieModal({ bibliotheque, livres, onHide, onRegle }: { bibliotheque: 
   const produire = useProduirePdfReglement(bibliotheque);
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
   const montant = (n: number) => formaterMontant(n, locale);
-  const pourcent = `${format.number(bibliotheque.commission, { maximumFractionDigits: 2, numberingSystem: "latn" })}%`;
+  const pourcentTexte = (n: number) => `${format.number(n, { maximumFractionDigits: 2, numberingSystem: "latn" })}%`;
+  const pourcent = pourcentTexte(bibliotheque.commission);
+  const pourcentDar = pourcentTexte(pourcentageDar(bibliotheque.commission));
   const [quantites, setQuantites] = useState<Record<number, string>>({});
   const [etat, setEtat] = useState<Etat>({ etat: "saisie" });
 
@@ -262,8 +266,8 @@ function SaisieModal({ bibliotheque, livres, onHide, onRegle }: { bibliotheque: 
           </div>
           <dl className="m-0 space-y-1.5 text-sm" data-resume-enregistre>
             <div className="flex justify-between gap-3"><dt className="text-page-muted">{t("totalSales")}</dt><dd className="m-0 font-semibold tabular-nums" data-total-ventes={etat.reglement.totalVentes}>{montant(etat.reglement.totalVentes)}</dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-page-muted">{t("commission", { pct: pourcent })}</dt><dd className="m-0 font-semibold tabular-nums" data-total-commission={etat.reglement.totalCommission}>{montant(etat.reglement.totalCommission)}</dd></div>
-            <div className="flex justify-between gap-3 rounded-lg bg-[#e8f1eb] px-3 py-2 text-[#17533a]"><dt className="font-semibold">{t("part")}</dt><dd className="m-0 text-lg font-bold tabular-nums" data-montant-bibliotheque={etat.reglement.montantBibliotheque}>{montant(etat.reglement.montantBibliotheque)}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-page-muted">{t("libraryPart", { pct: pourcentTexte(etat.reglement.commission) })}</dt><dd className="m-0 font-semibold tabular-nums" data-montant-bibliotheque={etat.reglement.partBibliotheque}>{montant(etat.reglement.partBibliotheque)}</dd></div>
+            <div className="flex justify-between gap-3 rounded-lg bg-[#e8f1eb] px-3 py-2 text-[#17533a]"><dt className="font-semibold">{t("darPart", { pct: pourcentTexte(pourcentageDar(etat.reglement.commission)) })}</dt><dd className="m-0 text-lg font-bold tabular-nums" data-part-dar={etat.reglement.partDar}>{montant(etat.reglement.partDar)}</dd></div>
           </dl>
           <ActionsPdf produire={() => produire(etat.reglement)} urlInitiale={etat.url ?? undefined} nomFichier={nomFichierDate(etat.reglement.date)} type="reglement" id={etat.reglement.id}
             libelleOuvrir={t("openLabel", { date: dateHeureTransfert(etat.reglement.date) })} libelleTelecharger={t("downloadLabel", { date: dateHeureTransfert(etat.reglement.date) })} />
@@ -320,12 +324,12 @@ function SaisieModal({ bibliotheque, livres, onHide, onRegle }: { bibliotheque: 
             <span className="text-page-muted" data-exemplaires-vendus={calcul.quantite}>{t("copiesSold", { n: calcul.quantite, formatted: nombre(calcul.quantite) })}</span>
             <span className="flex flex-wrap gap-x-4 gap-y-1">
               <span>{t("totalSales")} : <b className="tabular-nums" data-total-ventes={calcul.total}>{montant(calcul.total)}</b></span>
-              <span>{t("commission", { pct: pourcent })} : <b className="tabular-nums" data-total-commission={calcul.commission}>{montant(calcul.commission)}</b></span>
+              <span>{t("libraryPart", { pct: pourcent })} : <b className="tabular-nums" data-montant-bibliotheque={calcul.partBibliotheque}>{montant(calcul.partBibliotheque)}</b></span>
             </span>
           </div>
           <div className="flex items-center justify-between gap-3 rounded-lg bg-[#e8f1eb] px-3 py-2 text-[#17533a]">
-            <span className="text-sm font-semibold">{t("part")}</span>
-            <span className="text-lg font-bold tabular-nums" data-montant-bibliotheque={calcul.part}>{montant(calcul.part)}</span>
+            <span className="text-sm font-semibold">{t("darPart", { pct: pourcentDar })}</span>
+            <span className="text-lg font-bold tabular-nums" data-part-dar={calcul.partDar}>{montant(calcul.partDar)}</span>
           </div>
           {erreurServeur && (
             <p className="m-0 flex items-start gap-1.5 text-sm text-[#a3302a]" role="alert" data-erreur-reglement={etat.etat === "saisie" ? etat.erreur : undefined}>

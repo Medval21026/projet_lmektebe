@@ -5,8 +5,9 @@ import { arrondir, nomFichierPdf } from "./vente-groupe-types";
  * Bibliothèques associées (المكتبات المرتبطة) : types et règles partagés client / serveur.
  * DAR AL-TAYSIR leur CONFIE des livres de son Entrepôt (transferts). Chaque
  * bibliothèque a sa fiche, son catalogue, son stock, ses prix, son historique
- * de transferts et ses règlements (livres vendus : commission de DAR AL-TAYSIR
- * calculée avec le pourcentage de la fiche). Pas de statistiques par bibliothèque.
+ * de transferts et ses règlements (livres vendus : le pourcentage de la fiche est
+ * la part de la bibliothèque, DAR AL-TAYSIR reçoit le reste). Pas de statistiques
+ * par bibliothèque.
  */
 
 export const NOM_ASSOCIEE_MAX = 120;
@@ -18,7 +19,7 @@ export type BibliothequeAssociee = {
   id: number;
   nom: string;
   telephone: string | null;
-  /** Commission de DAR AL-TAYSIR (%), appliquée aux règlements */
+  /** Commission de la bibliothèque (%) = SA part des ventes ; DAR AL-TAYSIR reçoit le reste */
   commission: number;
   /** Date de création (AAAA-MM-JJ) */
   dateCreation: string;
@@ -123,12 +124,19 @@ export function lireQuantiteVendue(texte: string): number {
 /**
  * Calcul d'un règlement (mêmes règles que la base) :
  * total = somme (prix × quantité), arrondie au centime ligne par ligne ;
- * commission = total × pourcentage / 100 (arrondie) ; part = total − commission.
+ * part de la bibliothèque = total × pourcentage de SA commission / 100 (arrondie) ;
+ * part de DAR AL-TAYSIR = total − part de la bibliothèque.
+ * (Différent des Bibliothèques partenaires : ici le pourcentage est celui de la bibliothèque.)
  */
-export function calculerReglement(lignes: { quantite: number; prix: number }[], pourcentage: number) {
+export function calculerReglement(lignes: { quantite: number; prix: number }[], pourcentageBibliotheque: number) {
   const total = arrondir(lignes.reduce((s, l) => s + arrondir(l.prix * l.quantite), 0));
-  const commission = arrondir((total * pourcentage) / 100);
-  return { quantite: lignes.reduce((s, l) => s + l.quantite, 0), total, commission, part: arrondir(total - commission) };
+  const partBibliotheque = arrondir((total * pourcentageBibliotheque) / 100);
+  return { quantite: lignes.reduce((s, l) => s + l.quantite, 0), total, partBibliotheque, partDar: arrondir(total - partBibliotheque) };
+}
+
+/** Pourcentage de DAR AL-TAYSIR = 100 − pourcentage de la bibliothèque. */
+export function pourcentageDar(pourcentageBibliotheque: number) {
+  return arrondir(100 - pourcentageBibliotheque);
 }
 
 /** Une ligne enregistrée d'un règlement (valeurs figées au moment du règlement). */
@@ -148,11 +156,14 @@ export type LigneReglementAssocie = {
 export type ReglementAssocie = {
   id: number;
   date: string;
+  /** Pourcentage de la bibliothèque appliqué (figé) ; DAR AL-TAYSIR : 100 − ce pourcentage */
   commission: number;
   quantite: number;
   totalVentes: number;
-  totalCommission: number;
-  montantBibliotheque: number;
+  /** Part de la bibliothèque associée = total × commission / 100 */
+  partBibliotheque: number;
+  /** Part de DAR AL-TAYSIR = total − part de la bibliothèque */
+  partDar: number;
   lignes: LigneReglementAssocie[];
 };
 

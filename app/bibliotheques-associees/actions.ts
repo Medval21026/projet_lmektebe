@@ -70,7 +70,7 @@ export async function creerBibliothequeAssociee(_etat: EtatAssociee, form: FormD
   return { statut: "succes", nom: donnees.nom, id: data.id, jeton: Date.now() };
 }
 
-/** Modification de la fiche : nom, téléphone, commission (information seulement), date de création. */
+/** Modification de la fiche : nom, téléphone, commission (part de la bibliothèque aux prochains règlements), date de création. */
 export async function modifierBibliothequeAssociee(id: number, _etat: EtatAssociee, form: FormData): Promise<EtatAssociee> {
   if (!Number.isSafeInteger(id) || id < 1) return erreurFiche("notFound");
   const { donnees, champs } = lireFiche(form);
