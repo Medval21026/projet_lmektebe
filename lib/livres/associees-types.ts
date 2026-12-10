@@ -79,6 +79,12 @@ export type EtatStockAssocie = "rupture" | "faible" | "disponible";
 export const etatStockAssocie = (stock: number): EtatStockAssocie =>
   stock <= 0 ? "rupture" : stock <= SEUIL_FAIBLE_ASSOCIEE ? "faible" : "disponible";
 
+/** Date et heure d'un transfert, fuseau de Nouakchott, format numérique fixe : « 10/12/2026 14:05 » (FR et AR). */
+const FORMAT_DATE_HEURE = new Intl.DateTimeFormat("fr-FR", {
+  day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Africa/Nouakchott", numberingSystem: "latn",
+});
+export const dateHeureTransfert = (iso: string) => (iso ? FORMAT_DATE_HEURE.format(new Date(iso)).replace(",", "") : "");
+
 /* ---------------- Fiche ---------------- */
 
 export type ChampAssociee = "nom" | "telephone" | "commission" | "dateCreation";

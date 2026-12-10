@@ -10,7 +10,7 @@ import Toast from "react-bootstrap/Toast";
 import { ArrowLeft, BookOpen, CalendarDays, Check, Eye, History, Layers, Pencil, Percent, Phone, Plus, Tag, X } from "lucide-react";
 import { modifierBibliothequeAssociee, modifierPrixLivreAssocie, mouvementsLivreAssocie } from "@/app/bibliotheques-associees/actions";
 import { formaterMontant, uniteMonnaie } from "@/lib/format/montant";
-import { etatStockAssocie, type BibliothequeAssociee, type LigneTransfert, type LivreAssocie, type LivreEntrepotTransferable } from "@/lib/livres/associees-types";
+import { dateHeureTransfert, etatStockAssocie, type BibliothequeAssociee, type LigneTransfert, type LivreAssocie, type LivreEntrepotTransferable } from "@/lib/livres/associees-types";
 import { lirePrix } from "@/lib/livres/vente-groupe-types";
 import { LogoBibliotheque } from "@/components/autres/bibliotheques-liste";
 import { FicheAssocieeModal } from "./fiche-modal";
@@ -40,12 +40,6 @@ function useBadges() {
     faible: { classe: "bg-[#f4b740] text-[#3d2a00]", texte: tl("card.lowStock") },
     rupture: { classe: "bg-[#c2413a] text-white", texte: tl("card.outOfStock") },
   };
-}
-
-/** Date et heure d'un transfert (fuseau de Nouakchott, chiffres latins). */
-export function useDateHeure() {
-  const format = useFormatter();
-  return (iso: string) => format.dateTime(new Date(iso), { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nouakchott", numberingSystem: "latn" });
 }
 
 /**
@@ -82,11 +76,11 @@ export function EspaceAssociee({ bibliotheque, livres, total, entrepot, messageV
 
       {/* Fiche */}
       <div className="card p-5" data-fiche-associee>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-center">
           <div className="flex min-w-0 flex-1 items-center gap-4">
             <LogoBibliotheque bibliotheque={{ id: bibliotheque.id, nom: bibliotheque.nom, logoUrl: null }} taille="size-16" />
             <div className="min-w-0">
-              <h1 className="m-0 truncate text-2xl font-bold text-page-fg" data-nom-associee><bdi>{bibliotheque.nom}</bdi></h1>
+              <h1 className="m-0 break-words text-2xl font-bold text-page-fg" data-nom-associee><bdi>{bibliotheque.nom}</bdi></h1>
               <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-page-muted">
                 <span className="inline-flex items-center gap-1.5"><Phone className="size-3.5" aria-hidden="true" />
                   {bibliotheque.telephone ? <span dir="ltr" data-telephone>{bibliotheque.telephone}</span> : <span data-telephone="">{t("noPhone")}</span>}
@@ -136,10 +130,10 @@ export function EspaceAssociee({ bibliotheque, livres, total, entrepot, messageV
                     <h3 className="m-0 line-clamp-2 text-base font-bold leading-snug text-page-fg" data-titre>{l.nom}</h3>
                     <p className="m-0 mt-1 text-xs text-page-muted"><span data-type={l.type}>{tTypes(l.type)}</span>{l.edition && <> · {l.edition}</>}</p>
                     <dl className="m-0 mt-3 space-y-1.5 text-sm">
-                      <div className="flex items-center gap-2"><Layers className="size-4 text-page-subtle" aria-hidden="true" /><dt className="text-page-muted">{t("book.quantity")}</dt>
+                      <div className="flex items-center gap-2"><Layers className="size-4 text-page-subtle" aria-hidden="true" /><dt className="whitespace-nowrap text-page-muted">{t("book.quantity")}</dt>
                         <dd className="m-0 ms-auto font-bold tabular-nums text-page-fg" data-quantite={l.stock}>{nombre(l.stock)}</dd></div>
-                      <div className="flex items-center gap-2"><Tag className="size-4 text-page-subtle" aria-hidden="true" /><dt className="text-page-muted">{t("book.price")}</dt>
-                        <dd className="m-0 ms-auto font-bold tabular-nums text-[#17533a]" data-prix={l.prixVente}>{montant(l.prixVente)}</dd></div>
+                      <div className="flex items-center gap-2"><Tag className="size-4 text-page-subtle" aria-hidden="true" /><dt className="whitespace-nowrap text-page-muted">{t("book.price")}</dt>
+                        <dd className="m-0 ms-auto whitespace-nowrap font-bold tabular-nums text-[#17533a]" data-prix={l.prixVente}>{montant(l.prixVente)}</dd></div>
                     </dl>
                     <span className={`mt-3 inline-flex w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge[etat].classe}`} data-badge-etat>{badge[etat].texte}</span>
                     <div className="mt-auto flex gap-2 pt-3">
@@ -258,7 +252,6 @@ function DetailsModal({ bibliothequeId, livre, onHide }: { bibliothequeId: numbe
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
   const montant = (n: number) => formaterMontant(n, locale);
   const badge = useBadges();
-  const dateHeure = useDateHeure();
   const [mouvements, setMouvements] = useState<LigneTransfert[] | null | undefined>(undefined);
   useEffect(() => {
     let actif = true;
@@ -297,14 +290,14 @@ function DetailsModal({ bibliothequeId, livre, onHide }: { bibliothequeId: numbe
             <div className="overflow-x-auto rounded-lg border border-card-border">
               <table className="m-0 w-full text-sm" data-mouvements-livre>
                 <thead className="bg-[#f4f6f3] text-xs text-page-muted">
-                  <tr><th className="px-3 py-2 text-start font-semibold">{t("history.date")}</th><th className="px-3 py-2 text-start font-semibold">{t("details.movement")}</th>
+                  <tr><th className="px-3 py-2 text-start font-semibold">{t("history.date")}</th><th className="hidden px-3 py-2 text-start font-semibold sm:table-cell">{t("details.movement")}</th>
                     <th className="px-3 py-2 text-end font-semibold">{t("history.quantity")}</th><th className="px-3 py-2 text-end font-semibold">{t("history.price")}</th></tr>
                 </thead>
                 <tbody>
                   {mouvements.map((m) => (
                     <tr key={m.id} className="border-t border-card-border" data-mouvement={m.id}>
-                      <td className="whitespace-nowrap px-3 py-2 tabular-nums" dir="ltr">{dateHeure(m.date)}</td>
-                      <td className="px-3 py-2">{t("details.transferIn")}</td>
+                      <td className="whitespace-nowrap px-3 py-2 tabular-nums"><bdi dir="ltr">{dateHeureTransfert(m.date)}</bdi></td>
+                      <td className="hidden px-3 py-2 sm:table-cell">{t("details.transferIn")}</td>
                       <td className="px-3 py-2 text-end font-semibold tabular-nums text-[#1b5e3b]">+{nombre(m.quantite)}</td>
                       <td className="whitespace-nowrap px-3 py-2 text-end tabular-nums">{montant(m.prixVente)}</td>
                     </tr>
