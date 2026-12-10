@@ -5,7 +5,6 @@ import {
   ClipboardList,
   FileText,
   Handshake,
-  History,
   LayoutDashboard,
   LayoutGrid,
   Library,
@@ -16,7 +15,7 @@ import {
 } from "lucide-react";
 
 /** Clé de rubrique : sert pour les traductions (nav.* et pages.*). */
-export type SectionKey = "dashboard" | "warehouse" | "warehouseOverview" | "warehouseBooks" | "warehouseSales" | "bookstore" | "overview" | "myBooks" | "clientOrders" | "payments" | "reports" | "otherLibraries" | "associatedLibraries" | "associatedList" | "associatedTransfers" | "movements";
+export type SectionKey = "dashboard" | "warehouse" | "warehouseOverview" | "warehouseBooks" | "warehouseSales" | "bookstore" | "overview" | "myBooks" | "clientOrders" | "payments" | "reports" | "otherLibraries" | "associatedLibraries" | "movements";
 
 export type NavigationItem = {
   key: SectionKey;
@@ -58,13 +57,7 @@ export const groupesNavigation: GroupeNavigation[] = [
         ],
       },
       { key: "otherLibraries", href: "/bibliotheques", icon: Library },
-      {
-        key: "associatedLibraries", href: "/bibliotheques-associees", icon: Handshake,
-        children: [
-          { key: "associatedList", href: "/bibliotheques-associees", icon: Handshake },
-          { key: "associatedTransfers", href: "/bibliotheques-associees/transferts", icon: History },
-        ],
-      },
+      { key: "associatedLibraries", href: "/bibliotheques-associees", icon: Handshake },
       { key: "movements", href: "/mouvements", icon: ArrowLeftRight },
       { key: "reports", href: "/rapports", icon: ChartColumn },
     ],

@@ -8,7 +8,7 @@ import { ErreurChargement } from "@/components/livres/erreur-chargement";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/entrepot/pagination";
 import { TableauTransferts } from "@/components/associees/tableau-transferts";
-import { lireBibliothequeAssociee, listerTransferts } from "@/lib/livres/associees";
+import { lireBibliothequeAssociee, listerTransfertsBibliotheque } from "@/lib/livres/associees";
 import { TAILLE_PAGE_TRANSFERTS } from "@/lib/livres/associees-types";
 import { lirePage } from "@/lib/livres/entrepot-types";
 
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props) {
   return { title: { absolute: `${t("history.title")}${b ? ` · ${b.nom}` : ""} · ${BRAND_NAME}` } };
 }
 
-/** Historique des transferts d'UNE bibliothèque associée (plus récents d'abord). */
+/** Historique des transferts d'UNE bibliothèque associée (plus récents d'abord), chacun avec son bon PDF. */
 export default async function TransfertsAssocieePage({ params, searchParams }: Props) {
   const { id } = await params;
   if (!/^\d{1,15}$/.test(id)) notFound();
@@ -29,13 +29,13 @@ export default async function TransfertsAssocieePage({ params, searchParams }: P
   let donnees;
   try {
     const bibliotheque = await lireBibliothequeAssociee(Number(id));
-    if (bibliotheque) donnees = { bibliotheque, ...(await listerTransferts({ bibliothequeId: bibliotheque.id, page })) };
+    if (bibliotheque) donnees = { bibliotheque, ...(await listerTransfertsBibliotheque(bibliotheque, page)) };
   } catch (e) {
     console.error("Chargement des transferts d'une bibliothèque associée :", e);
     return <ErreurChargement />;
   }
   if (!donnees) notFound();
-  const { bibliotheque, lignes, total } = donnees;
+  const { bibliotheque, transferts, total } = donnees;
   const t = await getTranslations("associees");
   return (
     <section className="space-y-6" data-page="transferts-associee">
@@ -46,7 +46,7 @@ export default async function TransfertsAssocieePage({ params, searchParams }: P
             <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" /><bdi>{bibliotheque.nom}</bdi>
           </Link>
         } />
-      <TableauTransferts lignes={lignes} messageVide={t("history.emptyLibrary")} />
+      <TableauTransferts transferts={transferts} bibliotheque={bibliotheque} messageVide={t("history.emptyLibrary")} />
       <Pagination chemin={`/bibliotheques-associees/${bibliotheque.id}/transferts`} page={page} total={total} parPage={TAILLE_PAGE_TRANSFERTS} />
     </section>
   );

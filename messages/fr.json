@@ -25,9 +25,7 @@
     "warehouseOverview": "Vue d'ensemble",
     "warehouseBooks": "Livres",
     "warehouseSales": "Ventes",
-    "associatedLibraries": "Bibliothèques associées",
-    "associatedList": "Toutes les bibliothèques",
-    "associatedTransfers": "Transferts"
+    "associatedLibraries": "Bibliothèques associées"
   },
   "header": {
     "openMenu": "Ouvrir le menu",
@@ -51,9 +49,7 @@
     "warehouseOverview": "Statistiques de l'entrepôt depuis le début : chiffres clés, livres les plus et les moins vendus, état du stock.",
     "warehouseBooks": "Les livres de l'entrepôt, classés par type, avec leur stock.",
     "warehouseSales": "Ventes par groupe de l'entrepôt : un client, plusieurs livres, un PDF au nom du client ; et l'historique des ventes.",
-    "associatedLibraries": "Bibliothèques auxquelles vous confiez des livres de l'Entrepôt : fiche, catalogue, stock et prix propres à chacune.",
-    "associatedList": "Bibliothèques auxquelles vous confiez des livres de l'Entrepôt : fiche, catalogue, stock et prix propres à chacune.",
-    "associatedTransfers": "Transferts de livres de l'Entrepôt vers toutes les bibliothèques associées, du plus récent au plus ancien."
+    "associatedLibraries": "Bibliothèques auxquelles vous confiez des livres de l'Entrepôt : fiche, catalogue, stock et prix propres à chacune."
   },
   "common": {
     "comingSoon": "Contenu à venir",
@@ -986,7 +982,6 @@
     "offline": "Hors connexion : les ventes, achats et opérations de stock sont impossibles pour le moment."
   },
   "associees": {
-    "allTransfers": "Tous les transferts",
     "addLibrary": "Nouvelle bibliothèque",
     "empty": "Aucune bibliothèque associée pour le moment.",
     "emptyDetail": "Créez une bibliothèque, puis confiez-lui des livres de l'Entrepôt avec « Ajouter un livre ».",
@@ -1002,13 +997,21 @@
       "title": "Historique des transferts",
       "libraryDescription": "Livres transférés de l'Entrepôt vers « {name} », du plus récent au plus ancien.",
       "emptyLibrary": "Aucun transfert vers cette bibliothèque pour le moment.",
-      "emptyAll": "Aucun transfert pour le moment.",
       "date": "Date et heure",
-      "library": "Bibliothèque",
       "book": "Livre",
       "quantity": "Quantité",
-      "price": "Prix enregistré",
-      "warehouseAfter": "Stock Entrepôt après"
+      "price": "Prix unitaire",
+      "warehouseAfter": "Stock Entrepôt après",
+      "lineTotal": "Total",
+      "transfer": "Transfert",
+      "books": "{n, plural, one {{formatted} livre} other {{formatted} livres}}",
+      "copies": "{n, plural, one {{formatted} exemplaire} other {{formatted} exemplaires}}",
+      "totalValue": "Total",
+      "transferTotal": "Total du transfert",
+      "pdf": "Télécharger le PDF",
+      "pdfLabel": "Télécharger le bon de transfert {reference} (PDF)",
+      "pdfGenerating": "Création du PDF…",
+      "pdfError": "Le PDF n'a pas pu être créé. Réessayez."
     },
     "addBook": "Ajouter un livre",
     "catalogue": "Catalogue de la bibliothèque",
@@ -1108,7 +1111,35 @@
         "stockInsufficient": "Quantité supérieure au stock de l'Entrepôt : {stock} disponible(s). Rien n'a été transféré.",
         "databaseOutdated": "La base de données n'est pas à jour (migration des bibliothèques associées non appliquée). Rien n'a été transféré.",
         "generic": "Le transfert a échoué ; rien n'a été modifié. Réessayez."
-      }
+      },
+      "lineTotal": "Total : {amount}",
+      "grandTotal": "Total : {amount}"
+    },
+    "searchLabel": "Rechercher une bibliothèque associée",
+    "searchPlaceholder": "Nom ou numéro de téléphone…",
+    "searchClear": "Effacer la recherche",
+    "searchResults": "{n, plural, =0 {Aucune bibliothèque trouvée} one {{formatted} bibliothèque trouvée} other {{formatted} bibliothèques trouvées}}",
+    "noResults": "Aucune bibliothèque associée ne correspond à « {q} ».",
+    "pdf": {
+      "title": "Bon de transfert",
+      "reference": "N° de transfert",
+      "date": "Date et heure",
+      "library": "Bibliothèque",
+      "phone": "Téléphone",
+      "distinctBooks": "Livres différents",
+      "totalQuantity": "Exemplaires transférés",
+      "totalAmount": "Valeur totale",
+      "book": "Livre",
+      "type": "Type",
+      "quantity": "Quantité",
+      "unitPrice": "Prix unitaire",
+      "total": "Total",
+      "summary": "Résumé",
+      "transferTotal": "Total du transfert",
+      "items": "Nombre total d'exemplaires",
+      "currency": "Devise",
+      "generatedOn": "Document généré le",
+      "page": "Page {n} / {total}"
     }
   }
 }

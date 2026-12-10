@@ -1,4 +1,5 @@
 import type { TypeLivre } from "./types";
+import { arrondir, nomFichierPdf } from "./vente-groupe-types";
 
 /*
  * Bibliothèques associées (المكتبات المرتبطة) : types et règles partagés client / serveur.
@@ -10,8 +11,8 @@ import type { TypeLivre } from "./types";
 
 export const NOM_ASSOCIEE_MAX = 120;
 export const TELEPHONE_ASSOCIEE_MAX = 30;
-/** Transferts par page dans les historiques. */
-export const TAILLE_PAGE_TRANSFERTS = 25;
+/** Transferts par page dans l'historique d'une bibliothèque (un transfert n'est jamais coupé entre deux pages). */
+export const TAILLE_PAGE_TRANSFERTS = 10;
 
 export type BibliothequeAssociee = {
   id: number;
@@ -84,6 +85,31 @@ const FORMAT_DATE_HEURE = new Intl.DateTimeFormat("fr-FR", {
   day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Africa/Nouakchott", numberingSystem: "latn",
 });
 export const dateHeureTransfert = (iso: string) => (iso ? FORMAT_DATE_HEURE.format(new Date(iso)).replace(",", "") : "");
+
+/* ---------------- Historique : un transfert et ses livres ---------------- */
+
+/** Un transfert (Entrepôt -> une bibliothèque) avec ses livres, dans l'ordre de saisie. */
+export type TransfertAssocie = { id: number; reference: string; date: string; lignes: LigneTransfert[] };
+
+/** Référence lisible d'un transfert : TR-AAAAMMJJ-<numéro> (même forme que VE-… des ventes par groupe). */
+export const referenceTransfert = (id: number, iso: string) =>
+  `TR-${iso.slice(0, 10).replaceAll("-", "")}-${String(id).padStart(5, "0")}`;
+
+/** Valeur d'une ligne : quantité × prix enregistré dans la bibliothèque (arrondi au centime). */
+export const totalLigneTransfert = (l: { quantite: number; prixVente: number }) => arrondir(l.quantite * l.prixVente);
+
+/** Chiffres d'un transfert : livres différents, exemplaires, valeur totale (quantité × prix de chaque livre). */
+export function syntheseTransfert(lignes: { quantite: number; prixVente: number }[]) {
+  return {
+    livres: lignes.length,
+    exemplaires: lignes.reduce((s, l) => s + l.quantite, 0),
+    total: arrondir(lignes.reduce((s, l) => s + totalLigneTransfert(l), 0)),
+  };
+}
+
+/** Nom du PDF d'un transfert : bibliothèque et date de création, ex. « Maktaba 10-12-2026 00h39.pdf ». */
+export const nomFichierTransfert = (bibliotheque: string, iso: string) =>
+  nomFichierPdf(`${bibliotheque} ${dateHeureTransfert(iso).replaceAll("/", "-").replace(":", "h")}`);
 
 /* ---------------- Fiche ---------------- */
 

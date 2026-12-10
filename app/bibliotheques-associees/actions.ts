@@ -5,7 +5,7 @@ import { schemaManquant } from "@/lib/supabase/erreurs";
 import { supabaseServer } from "@/lib/supabase/server";
 import { lireCommission } from "@/lib/livres/autres-types";
 import { lirePrix } from "@/lib/livres/vente-groupe-types";
-import { listerTransferts, transfererLivres } from "@/lib/livres/associees";
+import { listerTransfertsLivre, transfererLivres } from "@/lib/livres/associees";
 import {
   NOM_ASSOCIEE_MAX,
   TELEPHONE_ASSOCIEE_MAX,
@@ -28,8 +28,10 @@ import {
 
 const rafraichir = (bibliothequeId?: number) => {
   revalidatePath("/bibliotheques-associees");
-  revalidatePath("/bibliotheques-associees/transferts");
-  if (bibliothequeId) revalidatePath(`/bibliotheques-associees/${bibliothequeId}`);
+  if (bibliothequeId) {
+    revalidatePath(`/bibliotheques-associees/${bibliothequeId}`);
+    revalidatePath(`/bibliotheques-associees/${bibliothequeId}/transferts`);
+  }
 };
 
 const erreurFiche = (erreur?: CleErreurAssociee, champs?: Partial<Record<ChampAssociee, CleErreurAssociee>>): EtatAssociee =>
@@ -108,7 +110,7 @@ export async function modifierPrixLivreAssocie(bibliothequeId: number, livreId: 
 export async function mouvementsLivreAssocie(bibliothequeId: number, livreId: number): Promise<LigneTransfert[] | null> {
   if (!Number.isSafeInteger(bibliothequeId) || bibliothequeId < 1 || !Number.isSafeInteger(livreId) || livreId < 1) return null;
   try {
-    return (await listerTransferts({ bibliothequeId, livreAssocieId: livreId, tout: true })).lignes;
+    return await listerTransfertsLivre(bibliothequeId, livreId);
   } catch (e) {
     console.error("mouvementsLivreAssocie :", e);
     return null;

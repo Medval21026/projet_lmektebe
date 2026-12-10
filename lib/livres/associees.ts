@@ -11,6 +11,8 @@ import {
   type LivreEntrepotTransferable,
   type ResultatTransfert,
   type SaisieLigneTransfert,
+  type TransfertAssocie,
+  referenceTransfert,
 } from "./associees-types";
 
 /*
@@ -103,28 +105,20 @@ export async function livresTransferables(bibliothequeId: number): Promise<Livre
   }));
 }
 
-type FiltreTransferts = { bibliothequeId?: number; livreAssocieId?: number; page?: number; tout?: boolean };
-
 /**
- * Historique des transferts (plus récents d'abord) : d'une bibliothèque, d'un
- * livre de son catalogue, ou de toutes les bibliothèques. Une page, ou tout (`tout`).
+ * Mouvements d'UN livre du catalogue d'une bibliothèque : ses lignes de transfert
+ * (plus récentes d'abord), toutes.
  */
-export async function listerTransferts({ bibliothequeId, livreAssocieId, page = 1, tout = false }: FiltreTransferts): Promise<{ lignes: LigneTransfert[]; total: number }> {
-  let requete = supabaseServer()
+export async function listerTransfertsLivre(bibliothequeId: number, livreAssocieId: number): Promise<LigneTransfert[]> {
+  const { data, error } = await supabaseServer()
     .from("details_transferts_associes")
-    .select("id, transfert_id, bibliotheque_id, livre_entrepot_id, quantite, prix_vente, stock_entrepot_apres, transfert:transferts_associes(date_transfert, bibliotheque:bibliotheques_associees(nom)), livre:livres_entrepot(nom, type)", { count: "exact" })
+    .select("id, transfert_id, bibliotheque_id, livre_entrepot_id, quantite, prix_vente, stock_entrepot_apres, transfert:transferts_associes(date_transfert, bibliotheque:bibliotheques_associees(nom)), livre:livres_entrepot(nom, type)")
+    .eq("bibliotheque_id", bibliothequeId)
+    .eq("livre_associe_id", livreAssocieId)
     .order("transfert_id", { ascending: false })
     .order("id", { ascending: true });
-  if (bibliothequeId) requete = requete.eq("bibliotheque_id", bibliothequeId);
-  if (livreAssocieId) requete = requete.eq("livre_associe_id", livreAssocieId);
-  if (!tout) {
-    const de = (page - 1) * TAILLE_PAGE_TRANSFERTS;
-    requete = requete.range(de, de + TAILLE_PAGE_TRANSFERTS - 1);
-  }
-  const { data, error, count } = await requete;
-  // PGRST103 : page au-delà de la dernière -> page vide
-  if (error && error.code !== "PGRST103") throw error;
-  const lignes = (data ?? []).map((d) => ({
+  if (error) throw error;
+  return (data ?? []).map((d) => ({
     id: d.id,
     transfertId: d.transfert_id,
     date: d.transfert?.date_transfert ?? "",
@@ -137,7 +131,43 @@ export async function listerTransferts({ bibliothequeId, livreAssocieId, page = 
     prixVente: Number(d.prix_vente),
     stockEntrepotApres: d.stock_entrepot_apres,
   }));
-  return { lignes, total: count ?? 0 };
+}
+
+/**
+ * Historique d'UNE bibliothèque : ses transferts (plus récents d'abord), chacun
+ * avec TOUS ses livres. La pagination porte sur les transferts : un transfert
+ * n'est jamais coupé entre deux pages (son bon PDF est donc toujours complet).
+ */
+export async function listerTransfertsBibliotheque(bibliotheque: { id: number; nom: string }, page = 1): Promise<{ transferts: TransfertAssocie[]; total: number }> {
+  const de = (page - 1) * TAILLE_PAGE_TRANSFERTS;
+  const { data, error, count } = await supabaseServer()
+    .from("transferts_associes")
+    .select("id, date_transfert, details:details_transferts_associes(id, livre_entrepot_id, quantite, prix_vente, stock_entrepot_apres, livre:livres_entrepot(nom, type))", { count: "exact" })
+    .eq("bibliotheque_id", bibliotheque.id)
+    .order("id", { ascending: false })
+    .order("id", { referencedTable: "details", ascending: true })
+    .range(de, de + TAILLE_PAGE_TRANSFERTS - 1);
+  // PGRST103 : page au-delà de la dernière -> page vide
+  if (error && error.code !== "PGRST103") throw error;
+  const transferts = (data ?? []).map((t) => ({
+    id: t.id,
+    reference: referenceTransfert(t.id, t.date_transfert),
+    date: t.date_transfert,
+    lignes: (t.details ?? []).map((d) => ({
+      id: d.id,
+      transfertId: t.id,
+      date: t.date_transfert,
+      bibliothequeId: bibliotheque.id,
+      bibliotheque: bibliotheque.nom,
+      livreEntrepotId: d.livre_entrepot_id,
+      livre: d.livre?.nom ?? "",
+      type: d.livre?.type ?? "moyen",
+      quantite: d.quantite,
+      prixVente: Number(d.prix_vente),
+      stockEntrepotApres: d.stock_entrepot_apres,
+    })),
+  }));
+  return { transferts, total: count ?? 0 };
 }
 
 const erreur = (e: Extract<ResultatTransfert, { statut: "erreur" }>): ResultatTransfert => e;

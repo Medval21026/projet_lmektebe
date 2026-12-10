@@ -8,7 +8,7 @@ import { BookOpen, Check, PackageCheck, Search, Trash2, Truck } from "lucide-rea
 import { transfererVersBibliotheque } from "@/app/bibliotheques-associees/actions";
 import { formaterMontant, uniteMonnaie } from "@/lib/format/montant";
 import { normaliserRecherche, nomCorrespond } from "@/lib/livres/recherche";
-import { lirePrix, lireQuantite } from "@/lib/livres/vente-groupe-types";
+import { arrondir, lirePrix, lireQuantite } from "@/lib/livres/vente-groupe-types";
 import { QUANTITE_MAX } from "@/lib/livres/types";
 import type { CleErreurTransfert, LivreEntrepotTransferable, ResultatTransfert } from "@/lib/livres/associees-types";
 
@@ -69,6 +69,12 @@ export function TransfertModal({ bibliothequeId, nomBibliotheque, livres: livres
   };
   const valides = lignes.length > 0 && lignes.every((l) => !controle(l));
   const exemplaires = lignes.reduce((s, l) => s + (Number.isFinite(lireQuantite(l.quantite)) ? lireQuantite(l.quantite) : 0), 0);
+  // Total d'une ligne (quantité × prix saisis), recalculé à chaque frappe ; null tant que la saisie est invalide
+  const totalLigne = (l: Ligne): number | null => {
+    const quantite = lireQuantite(l.quantite), prix = lirePrix(l.prix);
+    return Number.isFinite(quantite) && Number.isFinite(prix) ? arrondir(quantite * prix) : null;
+  };
+  const totalGeneral = arrondir(lignes.reduce((s, l) => s + (totalLigne(l) ?? 0), 0));
 
   const basculer = (livre: LivreEntrepotTransferable) => {
     setErreur(null);
@@ -203,6 +209,10 @@ export function TransfertModal({ bibliothequeId, nomBibliotheque, livres: livres
                             className={`form-control form-control-sm ${pb === "price" ? "is-invalid" : ""}`} data-prix-ligne />
                         </label>
                       </div>
+                      <p className="m-0 mt-2 flex flex-wrap items-baseline justify-between gap-x-3 rounded-lg bg-[#f4f6f3] px-2.5 py-1.5 text-xs text-page-muted" data-total-ligne={totalLigne(ligne) ?? ""}>
+                        <span className="tabular-nums"><bdi dir="ltr">{totalLigne(ligne) === null ? "—" : `${nombre(lireQuantite(ligne.quantite))} × ${montant(lirePrix(ligne.prix))}`}</bdi></span>
+                        <b className="whitespace-nowrap text-sm tabular-nums text-page-fg">{t("lineTotal", { amount: totalLigne(ligne) === null ? "—" : montant(totalLigne(ligne)!) })}</b>
+                      </p>
                       <p className={`m-0 mt-1.5 text-xs ${pb ? "font-medium text-[#a3302a]" : "text-page-subtle"}`} data-aide-ligne={pb ?? "ok"}>
                         {pb === "quantity" ? t("errors.quantityInvalid")
                           : pb === "stock" ? t("errors.stockInsufficient", { stock: nombre(livre.stockEntrepot), name: livre.nom })
@@ -221,7 +231,12 @@ export function TransfertModal({ bibliothequeId, nomBibliotheque, livres: livres
           <div className="min-w-0 flex-1 text-sm">
             {messageErreur
               ? <p className="m-0 font-medium text-[#a3302a]" role="alert" data-erreur-transfert={erreur?.cle}>{messageErreur}</p>
-              : <p className="m-0 text-page-muted" data-resume-transfert>{t("summary", { books: lignes.length, booksFormatted: nombre(lignes.length), copies: exemplaires, copiesFormatted: nombre(exemplaires) })}</p>}
+              : (
+                <p className="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-page-muted" data-resume-transfert>
+                  <span>{t("summary", { books: lignes.length, booksFormatted: nombre(lignes.length), copies: exemplaires, copiesFormatted: nombre(exemplaires) })}</span>
+                  {lignes.length > 0 && <b className="whitespace-nowrap text-base tabular-nums text-[#17533a]" data-total-general={totalGeneral}>{t("grandTotal", { amount: montant(totalGeneral) })}</b>}
+                </p>
+              )}
           </div>
           <div className="flex gap-2">
             <button type="button" className="btn btn-outline-secondary" onClick={onHide} disabled={enCours}>{t("cancel")}</button>

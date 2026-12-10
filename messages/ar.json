@@ -25,9 +25,7 @@
     "warehouseOverview": "نظرة عامة",
     "warehouseBooks": "الكتب",
     "warehouseSales": "المبيعات",
-    "associatedLibraries": "المكتبات المرتبطة",
-    "associatedList": "كل المكتبات",
-    "associatedTransfers": "التحويلات"
+    "associatedLibraries": "المكتبات المرتبطة"
   },
   "header": {
     "openMenu": "فتح القائمة",
@@ -51,9 +49,7 @@
     "warehouseOverview": "إحصاءات المستودع منذ البداية: الأرقام الرئيسية، الكتب الأكثر والأقل مبيعًا، وحالة المخزون.",
     "warehouseBooks": "كتب المستودع مصنفة حسب النوع، مع مخزونها.",
     "warehouseSales": "مبيعات المستودع بالمجموعة: زبون واحد، عدة كتب، وملف PDF باسم الزبون؛ مع سجل المبيعات.",
-    "associatedLibraries": "مكتبات تُسلِّمها كتبًا من المستودع: لكل منها بطاقتها وقائمة كتبها ومخزونها وأسعارها.",
-    "associatedList": "مكتبات تُسلِّمها كتبًا من المستودع: لكل منها بطاقتها وقائمة كتبها ومخزونها وأسعارها.",
-    "associatedTransfers": "تحويلات الكتب من المستودع إلى جميع المكتبات المرتبطة، من الأحدث إلى الأقدم."
+    "associatedLibraries": "مكتبات تُسلِّمها كتبًا من المستودع: لكل منها بطاقتها وقائمة كتبها ومخزونها وأسعارها."
   },
   "common": {
     "comingSoon": "المحتوى قيد الإعداد",
@@ -986,7 +982,6 @@
     "offline": "غير متصل بالإنترنت: لا يمكن إجراء المبيعات أو المشتريات أو عمليات المخزون حاليًا."
   },
   "associees": {
-    "allTransfers": "كل التحويلات",
     "addLibrary": "مكتبة جديدة",
     "empty": "لا توجد مكتبات مرتبطة حتى الآن.",
     "emptyDetail": "أنشئ مكتبة، ثم سلِّمها كتبًا من المستودع عبر «إضافة كتاب».",
@@ -1002,13 +997,21 @@
       "title": "سجل التحويلات",
       "libraryDescription": "الكتب المحوَّلة من المستودع إلى «{name}»، من الأحدث إلى الأقدم.",
       "emptyLibrary": "لا توجد تحويلات إلى هذه المكتبة حتى الآن.",
-      "emptyAll": "لا توجد تحويلات حتى الآن.",
       "date": "التاريخ والوقت",
-      "library": "المكتبة",
       "book": "الكتاب",
       "quantity": "الكمية",
-      "price": "السعر المسجَّل",
-      "warehouseAfter": "مخزون المستودع بعده"
+      "price": "سعر الوحدة",
+      "warehouseAfter": "مخزون المستودع بعده",
+      "lineTotal": "المجموع",
+      "transfer": "التحويل",
+      "books": "{n, plural, one {كتاب واحد} two {كتابان} few {{formatted} كتب} many {{formatted} كتابًا} other {{formatted} كتاب}}",
+      "copies": "{n, plural, one {نسخة واحدة} two {نسختان} few {{formatted} نسخ} many {{formatted} نسخة} other {{formatted} نسخة}}",
+      "totalValue": "المجموع",
+      "transferTotal": "إجمالي التحويل",
+      "pdf": "تنزيل PDF",
+      "pdfLabel": "تنزيل وصل التحويل {reference} (PDF)",
+      "pdfGenerating": "جارٍ إنشاء PDF…",
+      "pdfError": "تعذّر إنشاء ملف PDF. حاول مرة أخرى."
     },
     "addBook": "إضافة كتاب",
     "catalogue": "كتب المكتبة",
@@ -1108,7 +1111,35 @@
         "stockInsufficient": "الكمية أكبر من مخزون المستودع: المتوفر {stock}. لم يُحوَّل شيء.",
         "databaseOutdated": "قاعدة البيانات غير محدَّثة (لم يُطبَّق ترحيل المكتبات المرتبطة). لم يُحوَّل شيء.",
         "generic": "فشل التحويل ولم يتغير شيء. حاول مرة أخرى."
-      }
+      },
+      "lineTotal": "المجموع: {amount}",
+      "grandTotal": "المجموع: {amount}"
+    },
+    "searchLabel": "البحث عن مكتبة مرتبطة",
+    "searchPlaceholder": "الاسم أو رقم الهاتف…",
+    "searchClear": "مسح البحث",
+    "searchResults": "{n, plural, =0 {لم يُعثر على أي مكتبة} one {مكتبة واحدة} two {مكتبتان} few {{formatted} مكتبات} many {{formatted} مكتبة} other {{formatted} مكتبة}}",
+    "noResults": "لا توجد مكتبة مرتبطة تطابق «{q}».",
+    "pdf": {
+      "title": "وصل تحويل",
+      "reference": "رقم التحويل",
+      "date": "التاريخ والوقت",
+      "library": "المكتبة",
+      "phone": "الهاتف",
+      "distinctBooks": "عدد الكتب المختلفة",
+      "totalQuantity": "النسخ المحوَّلة",
+      "totalAmount": "القيمة الإجمالية",
+      "book": "الكتاب",
+      "type": "النوع",
+      "quantity": "الكمية",
+      "unitPrice": "سعر الوحدة",
+      "total": "المجموع",
+      "summary": "الملخص",
+      "transferTotal": "إجمالي التحويل",
+      "items": "إجمالي النسخ",
+      "currency": "العملة",
+      "generatedOn": "تاريخ إنشاء الوثيقة",
+      "page": "صفحة {n} / {total}"
     }
   }
 }

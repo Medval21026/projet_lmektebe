@@ -4,12 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { CalendarDays, ChevronRight, Handshake, History, Pencil, Phone, Plus } from "lucide-react";
+import { CalendarDays, ChevronRight, Handshake, Pencil, Phone, Plus } from "lucide-react";
 import { creerBibliothequeAssociee, modifierBibliothequeAssociee } from "@/app/bibliotheques-associees/actions";
 import type { BibliothequeAssociee } from "@/lib/livres/associees-types";
 import { LogoBibliotheque } from "@/components/autres/bibliotheques-liste";
 import { PageHeader } from "@/components/ui/page-header";
 import { EtatVide } from "@/components/ui/etat-vide";
+import { ChampRecherche } from "@/components/livres/champ-recherche";
 import { FicheAssocieeModal } from "./fiche-modal";
 
 /** Date AAAA-MM-JJ affichée sans décalage de fuseau. */
@@ -18,8 +19,17 @@ export function useDateCourte() {
   return (jour: string) => format.dateTime(new Date(`${jour}T12:00:00Z`), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC", numberingSystem: "latn" });
 }
 
-/** Liste des bibliothèques associées : une carte par bibliothèque (fiche + taille du catalogue). */
-export function ListeAssociees({ bibliotheques }: { bibliotheques: BibliothequeAssociee[] }) {
+type Props = {
+  /** Bibliothèques affichées (après la recherche) */
+  bibliotheques: BibliothequeAssociee[];
+  /** Nombre total de bibliothèques (sans recherche) */
+  total: number;
+  /** Recherche actuelle (?q=), nom ou téléphone */
+  recherche: string;
+};
+
+/** Liste des bibliothèques associées : recherche, une carte par bibliothèque (fiche + taille du catalogue). */
+export function ListeAssociees({ bibliotheques, total, recherche }: Props) {
   const t = useTranslations("associees");
   const tn = useTranslations("nav");
   const tp = useTranslations("pages");
@@ -35,18 +45,25 @@ export function ListeAssociees({ bibliotheques }: { bibliotheques: BibliothequeA
     <section className="space-y-6" data-espace="associees">
       <PageHeader titre={tn("associatedLibraries")} description={tp("associatedLibraries")}
         actions={
-          <>
-            <Link href="/bibliotheques-associees/transferts" className="btn btn-outline-secondary inline-flex h-10 items-center gap-2 px-3 no-underline sm:px-4" data-lien-transferts>
-              <History className="size-4" aria-hidden="true" />{t("allTransfers")}
-            </Link>
-            <button type="button" className="btn btn-primary inline-flex h-10 items-center gap-2 px-3 sm:px-4" onClick={() => setAjout(Date.now())} data-ajouter-associee>
-              <Plus className="size-4" aria-hidden="true" />{t("addLibrary")}
-            </button>
-          </>
+          <button type="button" className="btn btn-primary inline-flex h-10 items-center gap-2 px-3 sm:px-4" onClick={() => setAjout(Date.now())} data-ajouter-associee>
+            <Plus className="size-4" aria-hidden="true" />{t("addLibrary")}
+          </button>
         } />
 
+      {total > 0 && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="card w-full p-2.5 sm:w-80 [&_form]:w-full! [&_form]:ms-0!" data-barre-recherche>
+            <ChampRecherche valeurInitiale={recherche} chemin="/bibliotheques-associees"
+              libelle={t("searchLabel")} placeholder={t("searchPlaceholder")} libelleEffacer={t("searchClear")} />
+          </div>
+          {recherche && <p className="m-0 text-sm text-page-muted" data-resultats>{t("searchResults", { n: bibliotheques.length, formatted: nombre(bibliotheques.length) })}</p>}
+        </div>
+      )}
+
       {bibliotheques.length === 0 ? (
-        <EtatVide icone={Handshake} message={t("empty")} detail={t("emptyDetail")} data-associees-vide />
+        recherche && total > 0
+          ? <EtatVide icone={Handshake} message={t("noResults", { q: recherche })} data-associees-aucun-resultat />
+          : <EtatVide icone={Handshake} message={t("empty")} detail={t("emptyDetail")} data-associees-vide />
       ) : (
         <ul className="m-0 grid list-none gap-5 p-0 md:grid-cols-2 xl:grid-cols-3" aria-label={t("listLabel")} data-associees>
           {bibliotheques.map((b) => (
