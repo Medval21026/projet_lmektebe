@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { reponseNonConnecte } from "@/lib/supabase/auth";
 import { lirePdfReglement } from "@/lib/livres/reglements";
 import { nomFichierReglement } from "@/lib/livres/reglements-types";
 
@@ -8,6 +9,8 @@ import { nomFichierReglement } from "@/lib/livres/reglements-types";
  * Nom du fichier : « Reglement_2026-11-20_2026-12-08.pdf ».
  */
 export async function GET(request: NextRequest, ctx: RouteContext<"/bibliotheques/[id]/reglements/[reglementId]/pdf">) {
+  const refus = await reponseNonConnecte();
+  if (refus) return refus;
   const { id, reglementId } = await ctx.params;
   if (!/^\d{1,15}$/.test(id) || !/^\d{1,15}$/.test(reglementId)) return new Response("Introuvable", { status: 404 });
 

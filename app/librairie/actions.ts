@@ -1,5 +1,7 @@
 "use server";
 
+import { exigerUtilisateur } from "@/lib/supabase/auth";
+
 import { revalidatePath } from "next/cache";
 import { enregistrerSeuilsEspace } from "@/lib/livres/seuils";
 import { lireSeuils, type ResultatSeuils } from "@/lib/livres/seuils-types";
@@ -85,6 +87,7 @@ async function supprimerImage(chemin: string | null | undefined): Promise<void> 
 }
 
 export async function creerLivreLibrairie(_etat: EtatAction, form: FormData): Promise<EtatAction> {
+  await exigerUtilisateur();
   const { donnees, champs } = lireFormulaire(form);
   if (!donnees) return erreur(undefined, champs);
 
@@ -111,6 +114,7 @@ export async function creerLivreLibrairie(_etat: EtatAction, form: FormData): Pr
 }
 
 export async function modifierLivreLibrairie(id: number, _etat: EtatAction, form: FormData): Promise<EtatAction> {
+  await exigerUtilisateur();
   const { donnees, champs } = lireFormulaire(form);
   if (!donnees) return erreur(undefined, champs);
 
@@ -154,6 +158,7 @@ export async function modifierLivreLibrairie(id: number, _etat: EtatAction, form
  * entre-temps (vente, achat…), rien n'est enregistré et la valeur réelle est renvoyée.
  */
 export async function ajusterQuantiteLibrairie(id: number, quantiteAttendue: number, nouvelleBrute: string): Promise<ResultatQuantite> {
+  await exigerUtilisateur();
   const texte = String(nouvelleBrute ?? "").trim();
   const nouvelle = Number(texte);
   if (!/^\d+$/.test(texte) || nouvelle > QUANTITE_MAX) return { statut: "erreur", erreur: "quantityInvalid" };
@@ -198,12 +203,14 @@ export async function ajusterQuantiteLibrairie(id: number, quantiteAttendue: num
  */
 /** Vente d'un livre (bouton « Vendre ») : même enregistrement que la vente à un client. */
 export async function vendreLivreLibrairie(id: number, quantiteBrute: string, prixBrut: string): Promise<ResultatVente> {
+  await exigerUtilisateur();
   const resultat = await enregistrerVenteLibrairie(id, quantiteBrute, prixBrut);
   if (resultat.statut === "succes") rafraichirPages();
   return resultat;
 }
 
 export async function supprimerLivreLibrairie(id: number): Promise<EtatAction> {
+  await exigerUtilisateur();
   // Livre ajouté par groupe : supprimé AVEC son achat (fonction SQL contrôlée,
   // migration 20261219090000), refusé s'il a déjà été vendu
   const db = supabaseServer();
@@ -249,6 +256,7 @@ export async function supprimerLivreLibrairie(id: number): Promise<EtatAction> {
  * un seul achat, stock et historique mis à jour, tout ou rien.
  */
 export async function enregistrerPlusieursLivresLibrairie(saisie: SaisieAchatMultiple): Promise<ResultatAchatMultiple> {
+  await exigerUtilisateur();
   const resultat = await enregistrerAchatMultiple(saisie);
   if (resultat.statut === "succes") {
     rafraichirPages();
@@ -259,6 +267,7 @@ export async function enregistrerPlusieursLivresLibrairie(saisie: SaisieAchatMul
 
 /** Fenêtre « Quantité » : variation du dernier mouvement de ce livre (librairie uniquement), null si aucun, « erreur » si la lecture échoue. */
 export async function dernierMouvementLibrairie(id: number): Promise<number | null | "erreur"> {
+  await exigerUtilisateur();
   try {
     return await dernierMouvement("librairie", id);
   } catch (e) {
@@ -272,6 +281,7 @@ export async function dernierMouvementLibrairie(id: number): Promise<number | nu
  * Bibliothèques partenaires gardent les leurs. Les quantités des livres ne changent pas.
  */
 export async function modifierSeuilsLibrairie(rupture: string, faible: string): Promise<ResultatSeuils> {
+  await exigerUtilisateur();
   const lu = lireSeuils(String(rupture ?? ""), String(faible ?? ""));
   if (!lu.ok) return { statut: "erreur", erreur: lu.erreur };
   const r = await enregistrerSeuilsEspace("librairie", lu.seuils);

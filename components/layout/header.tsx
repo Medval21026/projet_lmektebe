@@ -6,19 +6,21 @@ import { useLocale, useTranslations } from "next-intl";
 import { ChevronRight, Menu } from "lucide-react";
 import { BRAND_NAME, BRAND_NAME_AR } from "@/i18n/brand";
 import { LanguageSwitcher } from "./language-switcher";
+import { MenuCompte } from "./menu-compte";
 import { getCurrentItem, getParent } from "./navigation";
 import { useFilAriane } from "./fil-ariane";
 
 type HeaderProps = {
   sidebarOpen: boolean;
   onOpenSidebar: () => void;
+  email: string | null;
 };
 
 /**
  * En-tête blanc : fil d'Ariane « Dar Al-Tayseer › rubrique », langue au bout.
  * Le titre de la page est dans le contenu (composant PageHeader).
  */
-export function Header({ sidebarOpen, onOpenSidebar }: HeaderProps) {
+export function Header({ sidebarOpen, onOpenSidebar, email }: HeaderProps) {
   const pathname = usePathname();
   const t = useTranslations();
   const sousRubrique = getCurrentItem(pathname);
@@ -46,6 +48,13 @@ export function Header({ sidebarOpen, onOpenSidebar }: HeaderProps) {
           <li className="hidden shrink-0 sm:block">
             <Link href="/" className="text-header-muted no-underline hover:text-header-fg" data-marque-entete>{marque}</Link>
           </li>
+          {!current && dernier && (
+            // Page hors menu (ex. Mon compte) : « marque › page »
+            <>
+              <li className="hidden sm:block" aria-hidden="true"><ChevronRight className="size-4 text-header-muted rtl:rotate-180" /></li>
+              <li className="min-w-0 truncate text-base font-bold" aria-current="page" data-fil-dernier><bdi>{dernier}</bdi></li>
+            </>
+          )}
           {current && (
             <>
               <li className="hidden sm:block" aria-hidden="true"><ChevronRight className="size-4 text-header-muted rtl:rotate-180" /></li>
@@ -66,6 +75,7 @@ export function Header({ sidebarOpen, onOpenSidebar }: HeaderProps) {
       </nav>
 
       <LanguageSwitcher />
+      {email && <MenuCompte email={email} />}
     </header>
   );
 }

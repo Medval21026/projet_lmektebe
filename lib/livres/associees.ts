@@ -25,8 +25,10 @@ import {
  * prix, son stock et ses transferts ne se mélangent jamais avec ceux d'une
  * autre. Ma librairie et les Bibliothèques partenaires ne sont jamais lues ici ;
  * l'Entrepôt n'est lu que pour proposer ses livres au transfert et afficher le
- * titre / la couverture des livres confiés. La seule écriture qui touche
- * l'Entrepôt est le transfert (fonction SQL transferer_livres_associes).
+ * titre / la couverture des livres confiés. Les écritures qui touchent
+ * l'Entrepôt sont le transfert (fonction SQL transferer_livres_associes) et le
+ * « + / − » d'un livre (ajuster_stock_associe : + vient de l'Entrepôt, − y retourne ;
+ * l'écart est reporté sur le bon du dernier transfert du livre).
  * Le règlement (fonction SQL regler_bibliotheque_associee) ne diminue que le
  * stock de la bibliothèque concernée.
  */
@@ -148,7 +150,7 @@ export async function listerTransfertsBibliotheque(bibliotheque: { id: number; n
   const de = (page - 1) * TAILLE_PAGE_TRANSFERTS;
   const { data, error, count } = await supabaseServer()
     .from("transferts_associes")
-    .select("id, date_transfert, details:details_transferts_associes(id, livre_entrepot_id, quantite, prix_vente, stock_entrepot_apres, livre:livres_entrepot(nom, type))", { count: "exact" })
+    .select("id, date_transfert, details:details_transferts_associes(id, livre_entrepot_id, quantite, prix_vente, stock_entrepot_apres, livre:livres_entrepot(nom, type), reports:repartition_ajustements_associes(quantite))", { count: "exact" })
     .eq("bibliotheque_id", bibliotheque.id)
     .order("id", { ascending: false })
     .order("id", { referencedTable: "details", ascending: true })
@@ -158,6 +160,8 @@ export async function listerTransfertsBibliotheque(bibliotheque: { id: number; n
   const transferts = (data ?? []).map((t) => ({
     id: t.id,
     date: t.date_transfert,
+    // Quantité du bon = quantité transférée + ajustements « + / − » reportés sur ce
+    // transfert ; un livre entièrement retourné à l'Entrepôt n'apparaît plus.
     lignes: (t.details ?? []).map((d) => ({
       id: d.id,
       transfertId: t.id,
@@ -167,10 +171,10 @@ export async function listerTransfertsBibliotheque(bibliotheque: { id: number; n
       livreEntrepotId: d.livre_entrepot_id,
       livre: d.livre?.nom ?? "",
       type: d.livre?.type ?? "moyen",
-      quantite: d.quantite,
+      quantite: d.quantite + (d.reports ?? []).reduce((s, r) => s + r.quantite, 0),
       prixVente: Number(d.prix_vente),
       stockEntrepotApres: d.stock_entrepot_apres,
-    })),
+    })).filter((l) => l.quantite > 0),
   }));
   return { transferts, total: count ?? 0 };
 }
@@ -423,8 +427,9 @@ export async function listerMouvementsLivre(bibliothequeId: number, livreAssocie
 /**
  * Ajuste la quantité d'un livre dans CETTE bibliothèque (fonction SQL
  * ajuster_stock_associe : une transaction, quantité affichée revérifiée, jamais
- * négative, mouvement enregistré dans l'historique du livre). Aucun autre stock
- * (Entrepôt, Ma librairie, partenaires, autres bibliothèques associées) ne change.
+ * négative). « + » prend les exemplaires dans l'Entrepôt, « − » les y retourne :
+ * mouvement dans l'historique de l'Entrepôt ET dans celui du livre de la
+ * bibliothèque. Ma librairie, les partenaires et les autres bibliothèques associées ne changent pas.
  */
 export async function ajusterStockAssocie(bibliothequeId: number, livreId: number, quantiteAttendue: number, nouvelleBrute: string): Promise<ResultatQuantite> {
   const texte = String(nouvelleBrute ?? "").trim();
@@ -446,6 +451,11 @@ export async function ajusterStockAssocie(bibliothequeId: number, livreId: numbe
     if (error.code === "DT040" || error.code === "23514") {
       const { data: actuel } = await db.from("stocks_associes").select("quantite").eq("livre_id", livreId).maybeSingle();
       return { statut: "erreur", erreur: "stockChanged", quantiteActuelle: actuel?.quantite };
+    }
+    if (error.code === "DT041") {
+      // « + » : stock de l'Entrepôt insuffisant ; rien n'a été modifié
+      const { data: ligneEntrepot } = await db.from("livres_associes").select("stock:livres_entrepot(stock:stocks_entrepot(quantite))").eq("id", livreId).maybeSingle();
+      return { statut: "erreur", erreur: "warehouseStockInsufficient", disponible: ligneEntrepot?.stock?.stock?.quantite ?? 0 };
     }
     if (error.code === "22023") return { statut: "erreur", erreur: "quantityInvalid" };
     if (error.code === "23503") return { statut: "erreur", erreur: "notFound" };

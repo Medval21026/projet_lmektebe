@@ -7,6 +7,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { ApplicationInstallable } from "@/components/pwa/application-installable";
 import { BRAND_NAME } from "@/i18n/brand";
 import { localeDirection } from "@/i18n/config";
+import { utilisateurCourant } from "@/lib/supabase/auth";
 import "./globals.css";
 import "@/styles/bootstrap.scss";
 
@@ -40,13 +41,14 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
+  const utilisateur = await utilisateurCourant();
 
   // lang et dir sont fixés côté serveur : bonne direction dès le premier affichage.
   return (
     <html lang={locale} dir={localeDirection[locale]} className={police.variable}>
       <body>
         <NextIntlClientProvider>
-          <AppShell>{children}</AppShell>
+          <AppShell email={utilisateur?.email ?? null}>{children}</AppShell>
           <ApplicationInstallable />
         </NextIntlClientProvider>
       </body>

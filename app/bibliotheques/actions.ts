@@ -1,5 +1,7 @@
 "use server";
 
+import { exigerUtilisateur } from "@/lib/supabase/auth";
+
 import { revalidatePath } from "next/cache";
 import { enregistrerSeuilsBibliotheque } from "@/lib/livres/seuils";
 import { lireSeuils, type ResultatSeuils } from "@/lib/livres/seuils-types";
@@ -87,6 +89,7 @@ function lireBibliotheque(form: FormData) {
 }
 
 export async function creerBibliothequeAutres(_etat: EtatBibliotheque, form: FormData): Promise<EtatBibliotheque> {
+  await exigerUtilisateur();
   const { donnees, champs } = lireBibliotheque(form);
   if (!donnees) return erreurBibliotheque(undefined, champs);
   let logo: string | null = null;
@@ -107,6 +110,7 @@ export async function creerBibliothequeAutres(_etat: EtatBibliotheque, form: For
 
 /** Modification : le nouveau taux ne s'applique qu'aux ventes futures (taux figé sur chaque vente). */
 export async function modifierBibliothequeAutres(id: number, _etat: EtatBibliotheque, form: FormData): Promise<EtatBibliotheque> {
+  await exigerUtilisateur();
   const { donnees, champs } = lireBibliotheque(form);
   if (!donnees) return erreurBibliotheque(undefined, champs);
   const db = supabaseServer();
@@ -165,6 +169,7 @@ function lireLivre(form: FormData, avecDepot: boolean) {
 
 /** Nouveau livre de CETTE bibliothèque + son premier dépôt (quantité, date), en une opération. */
 export async function creerLivreAutres(bibliothequeId: number, _etat: EtatAction, form: FormData): Promise<EtatAction> {
+  await exigerUtilisateur();
   const { donnees, champs } = lireLivre(form, true);
   if (!donnees) return erreurLivre(undefined, champs);
   let image: string | null = null;
@@ -197,6 +202,7 @@ export async function creerLivreAutres(bibliothequeId: number, _etat: EtatAction
 
 /** Modification d'un livre (nom, type, édition, prix, image) ; le prix ne change pas les ventes passées. */
 export async function modifierLivreAutres(bibliothequeId: number, id: number, _etat: EtatAction, form: FormData): Promise<EtatAction> {
+  await exigerUtilisateur();
   const { donnees, champs } = lireLivre(form, false);
   if (!donnees) return erreurLivre(undefined, champs);
   const db = supabaseServer();
@@ -222,6 +228,7 @@ export async function modifierLivreAutres(bibliothequeId: number, id: number, _e
 
 /** Suppression (migration 20261221090000) : refusée si le livre a déjà été vendu. */
 export async function supprimerLivreAutres(id: number): Promise<EtatAction> {
+  await exigerUtilisateur();
   const db = supabaseServer();
   const { data: livre, error: lecture } = await db.from("livres_autres").select("nom, bibliotheque_id").eq("id", id).maybeSingle();
   if (lecture) return erreurLivre("generic");
@@ -244,6 +251,7 @@ export async function supprimerLivreAutres(id: number): Promise<EtatAction> {
  * Si le stock a changé entre-temps, rien n'est enregistré.
  */
 export async function ajusterQuantiteAutres(id: number, quantiteAttendue: number, nouvelleBrute: string): Promise<ResultatQuantite> {
+  await exigerUtilisateur();
   const texte = String(nouvelleBrute ?? "").trim();
   const nouvelle = Number(texte);
   if (!/^\d+$/.test(texte) || nouvelle > QUANTITE_MAX) return { statut: "erreur", erreur: "quantityInvalid" };
@@ -270,6 +278,7 @@ export async function ajusterQuantiteAutres(id: number, quantiteAttendue: number
 
 /** Vente d'un livre d'une bibliothèque : commission au taux en vigueur, figé sur la ligne de vente. */
 export async function vendreLivreAutres(id: number, quantiteBrute: string, prixBrut: string): Promise<ResultatVente> {
+  await exigerUtilisateur();
   const texteQuantite = String(quantiteBrute ?? "").trim();
   const quantite = Number(texteQuantite);
   if (!/^\d+$/.test(texteQuantite) || quantite < 1 || quantite > QUANTITE_MAX) return { statut: "erreur", erreur: "saleQuantityInvalid" };
@@ -309,6 +318,7 @@ export async function vendreLivreAutres(id: number, quantiteBrute: string, prixB
  * commission figée sur chaque ligne au taux de la bibliothèque).
  */
 export async function vendreGroupeAutres(bibliothequeId: number, lignesBrutes: LigneVenteGroupeAutres[]): Promise<ResultatVenteGroupeAutres> {
+  await exigerUtilisateur();
   const brutes = Array.isArray(lignesBrutes) ? lignesBrutes : [];
   if (brutes.length === 0) return { statut: "erreur", erreur: "noBooks" };
   const vus = new Set<number>();
@@ -368,11 +378,13 @@ export async function vendreGroupeAutres(bibliothequeId: number, lignesBrutes: L
 
 /** Aperçu de la confirmation (rien n'est enregistré : « Annuler » ne change rien). */
 export async function apercuReglementAction(bibliothequeId: number): Promise<ResultatApercu> {
+  await exigerUtilisateur();
   return apercuReglement(Number(bibliothequeId));
 }
 
 /** Enregistre le règlement confirmé (une transaction, sans doublon), puis rafraîchit la page. */
 export async function faireReglementAction(bibliothequeId: number, derniereLigne: number, totalVentes: number): Promise<ResultatReglement> {
+  await exigerUtilisateur();
   const r = await reglerBibliotheque(Number(bibliothequeId), Number(derniereLigne), Number(totalVentes));
   if (r.statut === "succes" || r.erreur === "alreadySettled") { rafraichir(Number(bibliothequeId)); revalidatePath("/rapports"); }
   return r;
@@ -380,6 +392,7 @@ export async function faireReglementAction(bibliothequeId: number, derniereLigne
 
 /** Règlement déjà enregistré (régénération de son PDF). */
 export async function lireReglementAction(bibliothequeId: number, id: number): Promise<Reglement | null> {
+  await exigerUtilisateur();
   try {
     return await lireReglement(Number(bibliothequeId), Number(id));
   } catch (e) {
@@ -389,10 +402,12 @@ export async function lireReglementAction(bibliothequeId: number, id: number): P
 }
 
 export async function preparerEnvoiPdfReglementAction(bibliothequeId: number, id: number): Promise<ResultatEnvoiReglement> {
+  await exigerUtilisateur();
   return preparerEnvoiPdfReglement(Number(bibliothequeId), Number(id));
 }
 
 export async function enregistrerPdfReglementAction(bibliothequeId: number, id: number): Promise<ResultatPdfReglement> {
+  await exigerUtilisateur();
   const r = await enregistrerPdfReglement(Number(bibliothequeId), Number(id));
   if (r.statut === "succes") { revalidatePath(`/bibliotheques/${Number(bibliothequeId)}`); revalidatePath("/rapports"); }
   return r;
@@ -400,6 +415,7 @@ export async function enregistrerPdfReglementAction(bibliothequeId: number, id: 
 
 /** Fenêtre « Quantité » : variation du dernier mouvement de ce livre (autres uniquement), null si aucun, « erreur » si la lecture échoue. */
 export async function dernierMouvementAutres(id: number): Promise<number | null | "erreur"> {
+  await exigerUtilisateur();
   try {
     return await dernierMouvement("autres", id);
   } catch (e) {
@@ -413,6 +429,7 @@ export async function dernierMouvementAutres(id: number): Promise<number | null 
  * l'Entrepôt et Ma librairie gardent les leurs. Les quantités des livres ne changent pas.
  */
 export async function modifierSeuilsBibliotheque(bibliothequeId: number, rupture: string, faible: string): Promise<ResultatSeuils> {
+  await exigerUtilisateur();
   if (!Number.isSafeInteger(bibliothequeId) || bibliothequeId <= 0) return { statut: "erreur", erreur: "notFound" };
   const lu = lireSeuils(String(rupture ?? ""), String(faible ?? ""));
   if (!lu.ok) return { statut: "erreur", erreur: lu.erreur };

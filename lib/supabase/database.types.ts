@@ -52,6 +52,7 @@ export type Database = {
           date_ajustement: string
           id: number
           livre_associe_id: number
+          mouvement_entrepot_id: number | null
           quantite: number
           stock_apres: number
           stock_avant: number
@@ -62,6 +63,7 @@ export type Database = {
           date_ajustement?: string
           id?: never
           livre_associe_id: number
+          mouvement_entrepot_id?: number | null
           quantite: number
           stock_apres: number
           stock_avant: number
@@ -71,11 +73,19 @@ export type Database = {
           date_ajustement?: string
           id?: never
           livre_associe_id?: number
+          mouvement_entrepot_id?: number | null
           quantite?: number
           stock_apres?: number
           stock_avant?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "ajustements_associes_mouvement_entrepot_id_fkey"
+            columns: ["mouvement_entrepot_id"]
+            isOneToOne: true
+            referencedRelation: "mouvements_stock"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "ajustements_associes_livre_fk"
             columns: ["livre_associe_id", "bibliotheque_id"]
@@ -1062,6 +1072,42 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "soldes_bibliotheques_autres"
             referencedColumns: ["bibliotheque_id"]
+          },
+        ]
+      }
+      repartition_ajustements_associes: {
+        Row: {
+          ajustement_id: number
+          detail_transfert_id: number
+          id: number
+          quantite: number
+        }
+        Insert: {
+          ajustement_id: number
+          detail_transfert_id: number
+          id?: never
+          quantite: number
+        }
+        Update: {
+          ajustement_id?: number
+          detail_transfert_id?: number
+          id?: never
+          quantite?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "repartition_ajustements_associes_ajustement_id_fkey"
+            columns: ["ajustement_id"]
+            isOneToOne: false
+            referencedRelation: "ajustements_associes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repartition_ajustements_associes_detail_transfert_id_fkey"
+            columns: ["detail_transfert_id"]
+            isOneToOne: false
+            referencedRelation: "details_transferts_associes"
+            referencedColumns: ["id"]
           },
         ]
       }

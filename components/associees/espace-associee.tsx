@@ -216,7 +216,7 @@ export function EspaceAssociee({ bibliotheque, livres, total, entrepot, messageV
       )}
       {details && <DetailsModal key={details.id} bibliothequeId={bibliotheque.id} livre={details} onHide={() => setDetails(null)} />}
       {aAjuster && (
-        <QuantiteModal key={aAjuster.id} livre={aAjuster} ajuster={ajuster} dernierMouvement={dernierMouvement} onHide={() => setAAjuster(null)}
+        <QuantiteModal key={aAjuster.id} livre={aAjuster} ajuster={ajuster} dernierMouvement={dernierMouvement} onHide={() => setAAjuster(null)} aide={t("quantityHint")}
           onSuccess={(r, ecart) => {
             setAAjuster(null);
             if (!r.modifiee) { notifier(t("toast.quantityUnchanged", { name: r.nom || aAjuster.nom })); return; }

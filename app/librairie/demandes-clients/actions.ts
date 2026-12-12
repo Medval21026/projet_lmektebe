@@ -1,5 +1,7 @@
 "use server";
 
+import { exigerUtilisateur } from "@/lib/supabase/auth";
+
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
 import { enregistrerVenteLibrairie } from "@/lib/livres/vente-librairie";
@@ -71,6 +73,7 @@ function lireSaisie(saisie: SaisieDemande) {
 
 /** Nouvelle demande d'un client : état « en attente » (aucun achat ni vente comptés). */
 export async function creerDemandeClient(saisie: SaisieDemande): Promise<ResultatDemande> {
+  await exigerUtilisateur();
   const { champs, telephone, nomLivre, quantite, prixConvenu } = lireSaisie(saisie);
   if (Object.keys(champs).length) return { statut: "erreur", champs };
 
@@ -94,6 +97,7 @@ export async function creerDemandeClient(saisie: SaisieDemande): Promise<Resulta
  *  - Annulé / Terminé : aucune modification.
  */
 export async function modifierDemandeClient(id: number, saisie: SaisieDemande): Promise<ResultatDemande> {
+  await exigerUtilisateur();
   const db = supabaseServer();
   const { data: demande, error: lecture } = await db
     .from("suivi_demandes_clients_librairie")
@@ -127,6 +131,7 @@ export async function modifierDemandeClient(id: number, saisie: SaisieDemande): 
 
 /** Achat du livre demandé (et, sur confirmation explicite, ajout du supplément aux « Livres de commerce »). */
 export async function acheterDemandeClient(id: number, saisie: DonneesAchat): Promise<ResultatAchat> {
+  await exigerUtilisateur();
   const champs: Partial<Record<ChampAchat, CleErreurDemande>> = {};
   const quantite = lireEntier(saisie.quantite);
   const prixAchat = lirePrix(saisie.prixAchat);
@@ -181,6 +186,7 @@ export async function acheterDemandeClient(id: number, saisie: DonneesAchat): Pr
  * sur le livre réservé de la demande. L'état de la demande se met à jour tout seul.
  */
 export async function vendreDemandeClient(livreId: number, quantite: string, prix: string): Promise<ResultatVente> {
+  await exigerUtilisateur();
   const { data: demande, error } = await supabaseServer()
     .from("suivi_demandes_clients_librairie")
     .select("statut, date_cloture")
@@ -196,6 +202,7 @@ export async function vendreDemandeClient(livreId: number, quantite: string, pri
 
 /** Annulation (avant toute vente au client) ; les exemplaires déjà achetés rejoignent les « Livres de commerce ». */
 export async function annulerDemandeClient(id: number): Promise<ResultatAnnulation> {
+  await exigerUtilisateur();
   const db = supabaseServer();
   const { data: demande, error: lecture } = await db
     .from("suivi_demandes_clients_librairie")
@@ -233,6 +240,7 @@ export async function annulerDemandeClient(id: number): Promise<ResultatAnnulati
  * de commerce » (livre du même nom s'il existe) et la demande est clôturée.
  */
 export async function libererResteDemandeClient(id: number): Promise<ResultatLiberation> {
+  await exigerUtilisateur();
   const db = supabaseServer();
   const { data: demande, error: lecture } = await db
     .from("suivi_demandes_clients_librairie")
@@ -262,6 +270,7 @@ export async function libererResteDemandeClient(id: number): Promise<ResultatLib
  * Seule la demande est supprimée : achats, ventes, livres et stocks sont conservés.
  */
 export async function supprimerDemandeClient(id: number): Promise<ResultatSuppression> {
+  await exigerUtilisateur();
   const db = supabaseServer();
   const { data: demande, error: lecture } = await db.from("demandes_clients_librairie").select("nom_livre").eq("id", id).maybeSingle();
   if (lecture) { console.error("supprimerDemandeClient :", lecture); return { statut: "erreur", erreur: "generic" }; }
@@ -285,6 +294,7 @@ export async function supprimerDemandeClient(id: number): Promise<ResultatSuppre
  * Aucun mouvement de stock : la fiche reste modifiable et supprimable.
  */
 export async function ajouterAuxLivresCommerce(id: number): Promise<ResultatAjoutCommerce> {
+  await exigerUtilisateur();
   const db = supabaseServer();
   const { data: demande, error: lecture } = await db
     .from("suivi_demandes_clients_librairie")

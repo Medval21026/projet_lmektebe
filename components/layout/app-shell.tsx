@@ -1,13 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { useLocale } from "next-intl";
 import { Header } from "./header";
 import { Sidebar } from "./sidebar";
 import { FilArianeProvider } from "./fil-ariane";
 
-export function AppShell({ children }: { children: ReactNode }) {
+/** Page sans menu ni en-tête (connexion) : elle a sa propre mise en page. */
+const PAGES_SANS_CADRE = ["/connexion"];
+
+export function AppShell({ children, email }: { children: ReactNode; email: string | null }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const pathname = usePathname();
   const closeSidebar = useCallback(() => setSidebarOpen(false), []);
   const locale = useLocale();
 
@@ -25,6 +30,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [sidebarOpen]);
+
+  if (PAGES_SANS_CADRE.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return <>{children}</>;
 
   return (
     <FilArianeProvider>
@@ -44,7 +51,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       />
 
       <div className="flex min-h-dvh flex-col lg:ps-72">
-        <Header sidebarOpen={sidebarOpen} onOpenSidebar={() => setSidebarOpen(true)} />
+        <Header sidebarOpen={sidebarOpen} onOpenSidebar={() => setSidebarOpen(true)} email={email} />
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
           <div className="mx-auto w-full max-w-7xl">{children}</div>
         </main>

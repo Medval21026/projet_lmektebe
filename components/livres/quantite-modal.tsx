@@ -17,18 +17,22 @@ type QuantiteModalProps = {
   onSuccess: (resultat: Extract<ResultatQuantite, { statut: "succes" }>, ecart: number) => void;
   /** Variation du dernier mouvement de ce livre dans le MÊME système (null : aucun ; « erreur » : lecture impossible) */
   dernierMouvement: (id: number) => Promise<number | null | "erreur">;
+  /** Texte d'aide sous la saisie (par défaut : aide générale) */
+  aide?: string;
 };
 
 /**
  * Ajustement de la quantité : écart à ajouter (ou retirer) avec − / +, aperçu en direct
  * (+5, nouvelle quantité 505) avant d'appliquer. Enregistré comme mouvement d'ajustement.
  */
-export function QuantiteModal({ livre, ajuster, onHide, onSuccess, dernierMouvement }: QuantiteModalProps) {
+export function QuantiteModal({ livre, ajuster, onHide, onSuccess, dernierMouvement, aide }: QuantiteModalProps) {
   const t = useTranslations();
   const format = useFormatter();
   const [actuelle, setActuelle] = useState(livre.stock);
   const [saisie, setSaisie] = useState("0");
   const [erreur, setErreur] = useState<CleErreur | null>(null);
+  /** Quantité disponible renvoyée avec l'erreur (ex. stock de l'Entrepôt insuffisant) */
+  const [disponible, setDisponible] = useState(0);
   const [enCours, startTransition] = useTransition();
   // undefined : chargement ; lu une fois à l'ouverture (lecture seule)
   const [dernier, setDernier] = useState<number | null | "erreur" | undefined>(undefined);
@@ -56,6 +60,7 @@ export function QuantiteModal({ livre, ajuster, onHide, onSuccess, dernierMouvem
       const resultat = await ajuster(livre.id, actuelle, String(nouvelle));
       if (resultat.statut === "succes") { onSuccess(resultat, ecart); return; }
       setErreur(resultat.erreur);
+      setDisponible(resultat.disponible ?? 0);
       if (resultat.quantiteActuelle !== undefined) setActuelle(resultat.quantiteActuelle);
     });
   };
@@ -121,12 +126,12 @@ export function QuantiteModal({ livre, ajuster, onHide, onSuccess, dernierMouvem
               <Layers className="size-4 shrink-0 text-[#2f6fd1]" aria-hidden="true" />
               {negative ? t("librairie.quantity.negative") : <span data-nouvelle-quantite={nouvelle}>{t("librairie.quantity.newQuantity", { n: nombre(nouvelle) })}</span>}
             </p>
-            <p className="m-0 mt-1 text-xs text-page-muted">{t("librairie.quantity.hint")}</p>
+            <p className="m-0 mt-1 text-xs text-page-muted">{aide ?? t("librairie.quantity.hint")}</p>
           </div>
 
           {erreur && (
             <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
-              {t(`librairie.errors.${erreur}`)}
+              {t(`librairie.errors.${erreur}`, { n: nombre(disponible) })}
             </div>
           )}
         </Modal.Body>

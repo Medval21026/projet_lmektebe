@@ -238,7 +238,8 @@
       "bookSold": "Ce livre a déjà été vendu : il ne peut plus être supprimé.",
       "depositQuantityInvalid": "Quantité déposée : nombre entier de 1 à 1 000 000.",
       "dateInvalid": "Date invalide (pas de date future).",
-      "databaseOutdated": "La base de données n'est pas à jour : la migration correspondante n'est pas encore appliquée."
+      "databaseOutdated": "La base de données n'est pas à jour : la migration correspondante n'est pas encore appliquée.",
+      "warehouseStockInsufficient": "Stock insuffisant dans l'Entrepôt : {n} exemplaire(s) disponible(s). Rien n'a été modifié."
     },
     "ownership": {
       "personnel": "Mes livres",
@@ -1090,8 +1091,8 @@
       "stockAfter": "Stock après",
       "in": "Entrée",
       "out": "Sortie",
-      "adjustIn": "Ajustement (+)",
-      "adjustOut": "Ajustement (−)"
+      "adjustIn": "Reçu de l'Entrepôt (+)",
+      "adjustOut": "Retour à l'Entrepôt (−)"
     },
     "transfer": {
       "title": "Ajouter des livres depuis l'Entrepôt",
@@ -1231,7 +1232,8 @@
       },
       "libraryPart": "Part de la bibliothèque ({pct})",
       "darPart": "Part de DAR AL-TAYSIR ({pct})"
-    }
+    },
+    "quantityHint": "« + » prend les exemplaires dans le stock de l'Entrepôt ; « − » les retourne à l'Entrepôt. Les deux stocks sont mis à jour ensemble."
   },
   "stockThresholds": {
     "button": "Seuils de stock",
@@ -1269,5 +1271,67 @@
       "databaseOutdated": "La base de données n'est pas encore à jour (migration des seuils de stock à appliquer) : les valeurs initiales sont utilisées et ne peuvent pas être modifiées.",
       "generic": "Enregistrement impossible. Réessayez."
     }
+  },
+  "auth": {
+    "loginTitle": "Connexion",
+    "loginSubtitle": "Connectez-vous pour accéder à l'espace de gestion.",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "passwordHint": "8 caractères au minimum.",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "login": "Se connecter",
+    "loggingIn": "Connexion…",
+    "accountDeleted": "Votre compte a été supprimé.",
+    "errors": {
+      "emailInvalid": "Adresse e-mail invalide.",
+      "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères.",
+      "passwordTooLong": "Le mot de passe est trop long (72 octets au maximum).",
+      "passwordMismatch": "Les deux mots de passe ne sont pas identiques.",
+      "passwordSame": "Le nouveau mot de passe doit être différent de l'actuel.",
+      "invalidCredentials": "E-mail ou mot de passe incorrect.",
+      "emailNotConfirmed": "Adresse e-mail non confirmée : ouvrez le lien reçu par e-mail, puis connectez-vous.",
+      "currentPasswordWrong": "Mot de passe actuel incorrect.",
+      "emailSame": "C'est déjà votre adresse e-mail.",
+      "emailTaken": "Cette adresse e-mail est déjà utilisée.",
+      "confirmationMismatch": "Saisissez exactement votre adresse e-mail pour confirmer.",
+      "rateLimited": "Trop de tentatives. Réessayez dans quelques minutes.",
+      "weakPassword": "Mot de passe trop faible : choisissez-en un plus long ou plus varié.",
+      "signupDisabled": "Les inscriptions sont fermées.",
+      "generic": "Une erreur est survenue. Réessayez."
+    }
+  },
+  "account": {
+    "title": "Mon compte",
+    "description": "Adresse e-mail, mot de passe, création de comptes et suppression de votre compte.",
+    "menu": "Compte",
+    "signedInAs": "Connecté avec",
+    "myAccount": "Mon compte",
+    "logout": "Se déconnecter",
+    "emailSection": "Adresse e-mail",
+    "emailCurrent": "Adresse actuelle",
+    "emailNew": "Nouvelle adresse e-mail",
+    "emailHint": "L'adresse est modifiée immédiatement ; utilisez-la à la prochaine connexion.",
+    "currentPassword": "Mot de passe actuel",
+    "emailSubmit": "Changer l'adresse",
+    "passwordSection": "Mot de passe",
+    "passwordSubmit": "Changer le mot de passe",
+    "passwordChanged": "Mot de passe modifié.",
+    "deleteSection": "Supprimer mon compte",
+    "deleteWarning": "Votre compte de connexion sera supprimé définitivement. Les données de l'activité (livres, stocks, ventes, règlements, historiques) ne sont pas supprimées.",
+    "deleteConfirmEmail": "Pour confirmer, saisissez votre adresse e-mail : {email}",
+    "deleteSubmit": "Supprimer définitivement mon compte",
+    "deleteOpen": "Supprimer mon compte…",
+    "cancel": "Annuler",
+    "saving": "Enregistrement…",
+    "deleting": "Suppression…",
+    "emailChanged": "Adresse e-mail modifiée : {email}.",
+    "createSection": "Créer un compte",
+    "createHint": "Le nouveau compte peut se connecter immédiatement avec cet e-mail et ce mot de passe, avec les mêmes accès que vous.",
+    "createSubmit": "Créer le compte",
+    "creating": "Création…",
+    "accountCreated": "Compte créé : {email} peut maintenant se connecter."
   }
 }

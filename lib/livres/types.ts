@@ -78,6 +78,7 @@ export type CleErreur =
   | "dateInvalid"
   | "notFound"
   | "databaseOutdated"
+  | "warehouseStockInsufficient"
   | "generic";
 
 export type ChampFormulaire = "nom" | "type" | "edition" | "propriete" | "prixVente" | "image" | "quantiteDepot" | "dateDepot";
@@ -96,7 +97,7 @@ export const ETAT_INITIAL: EtatAction = { statut: "inactif" };
 /** Résultat d'un ajustement de quantité (stock) d'un livre. */
 export type ResultatQuantite =
   | { statut: "succes"; nom: string; quantite: number; modifiee: boolean }
-  | { statut: "erreur"; erreur: CleErreur; quantiteActuelle?: number };
+  | { statut: "erreur"; erreur: CleErreur; quantiteActuelle?: number; disponible?: number };
 
 /** Résultat d'une vente d'un livre (une ligne, prix unitaire libre, figé sur la ligne). */
 export type ResultatVente =

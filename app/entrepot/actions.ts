@@ -1,5 +1,7 @@
 "use server";
 
+import { exigerUtilisateur } from "@/lib/supabase/auth";
+
 import { revalidatePath } from "next/cache";
 import { enregistrerSeuilsEspace } from "@/lib/livres/seuils";
 import { lireSeuils, type ResultatSeuils } from "@/lib/livres/seuils-types";
@@ -80,6 +82,7 @@ async function supprimerImage(chemin: string | null | undefined): Promise<void> 
 
 /** Nouveau livre de l'entrepôt (un seul à la fois) ; son stock est créé à 0 par la base. */
 export async function creerLivreEntrepot(_etat: EtatAction, form: FormData): Promise<EtatAction> {
+  await exigerUtilisateur();
   const { donnees, champs } = lireFormulaire(form);
   if (!donnees) return erreur(undefined, champs);
   let cheminImage: string | null = null;
@@ -100,6 +103,7 @@ export async function creerLivreEntrepot(_etat: EtatAction, form: FormData): Pro
 
 /** Modification d'un livre (nom, type, édition, prix, image) ; le prix ne change pas les ventes passées. */
 export async function modifierLivreEntrepot(id: number, _etat: EtatAction, form: FormData): Promise<EtatAction> {
+  await exigerUtilisateur();
   const { donnees, champs } = lireFormulaire(form);
   if (!donnees) return erreur(undefined, champs);
   const db = supabaseServer();
@@ -128,6 +132,7 @@ export async function modifierLivreEntrepot(id: number, _etat: EtatAction, form:
  * mouvement de stock ou une vente, pour ne jamais effacer d'historique.
  */
 export async function supprimerLivreEntrepot(id: number): Promise<EtatAction> {
+  await exigerUtilisateur();
   const { data, error } = await supabaseServer().from("livres_entrepot").delete().eq("id", id).select("nom, image_url").maybeSingle();
   if (error) {
     if (error.code === "23503") return erreur("bookInUse");
@@ -147,6 +152,7 @@ export async function supprimerLivreEntrepot(id: number): Promise<EtatAction> {
  * entre-temps (vente…), rien n'est enregistré et la valeur réelle est renvoyée.
  */
 export async function ajusterQuantiteEntrepot(id: number, quantiteAttendue: number, nouvelleBrute: string): Promise<ResultatQuantite> {
+  await exigerUtilisateur();
   const texte = String(nouvelleBrute ?? "").trim();
   const nouvelle = Number(texte);
   if (!/^\d+$/.test(texte) || nouvelle > QUANTITE_MAX) return { statut: "erreur", erreur: "quantityInvalid" };
@@ -177,6 +183,7 @@ export async function ajusterQuantiteEntrepot(id: number, quantiteAttendue: numb
  * plusieurs livres, une vente ; le PDF est ensuite généré et enregistré.
  */
 export async function vendreParGroupeEntrepot(saisie: SaisieVenteGroupe): Promise<ResultatVenteGroupe> {
+  await exigerUtilisateur();
   const resultat = await enregistrerVenteGroupeEntrepot(saisie);
   if (resultat.statut === "succes") rafraichir();
   return resultat;
@@ -184,6 +191,7 @@ export async function vendreParGroupeEntrepot(saisie: SaisieVenteGroupe): Promis
 
 /** PDF généré dans le navigateur après la vente, enregistré une seule fois (au nom du client). */
 export async function enregistrerPdfVenteGroupeEntrepot(id: number, form: FormData): Promise<ResultatPdf> {
+  await exigerUtilisateur();
   const resultat = await attacherPdfVenteGroupeEntrepot(id, form.get("pdf"));
   if (resultat.statut === "succes") revalidatePath("/entrepot/ventes");
   return resultat;
@@ -191,6 +199,7 @@ export async function enregistrerPdfVenteGroupeEntrepot(id: number, form: FormDa
 
 /** Fenêtre « Quantité » : variation du dernier mouvement de ce livre (entrepot uniquement), null si aucun, « erreur » si la lecture échoue. */
 export async function dernierMouvementEntrepot(id: number): Promise<number | null | "erreur"> {
+  await exigerUtilisateur();
   try {
     return await dernierMouvement("entrepot", id);
   } catch (e) {
@@ -204,6 +213,7 @@ export async function dernierMouvementEntrepot(id: number): Promise<number | nul
  * Bibliothèques partenaires gardent les leurs. Les quantités des livres ne changent pas.
  */
 export async function modifierSeuilsEntrepot(rupture: string, faible: string): Promise<ResultatSeuils> {
+  await exigerUtilisateur();
   const lu = lireSeuils(String(rupture ?? ""), String(faible ?? ""));
   if (!lu.ok) return { statut: "erreur", erreur: lu.erreur };
   const r = await enregistrerSeuilsEspace("entrepot", lu.seuils);

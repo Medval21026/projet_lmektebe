@@ -1,5 +1,7 @@
 "use server";
 
+import { exigerUtilisateur } from "@/lib/supabase/auth";
+
 import { revalidatePath } from "next/cache";
 import { schemaManquant } from "@/lib/supabase/erreurs";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -63,6 +65,7 @@ const echec = (contexte: string, e: unknown): EtatAssociee => {
 };
 
 export async function creerBibliothequeAssociee(_etat: EtatAssociee, form: FormData): Promise<EtatAssociee> {
+  await exigerUtilisateur();
   const { donnees, champs } = lireFiche(form);
   if (!donnees) return erreurFiche(undefined, champs);
   const { data, error } = await supabaseServer().from("bibliotheques_associees").insert(donnees).select("id").single();
@@ -73,6 +76,7 @@ export async function creerBibliothequeAssociee(_etat: EtatAssociee, form: FormD
 
 /** Modification de la fiche : nom, téléphone, commission (part de la bibliothèque aux prochains règlements), date de création. */
 export async function modifierBibliothequeAssociee(id: number, _etat: EtatAssociee, form: FormData): Promise<EtatAssociee> {
+  await exigerUtilisateur();
   if (!Number.isSafeInteger(id) || id < 1) return erreurFiche("notFound");
   const { donnees, champs } = lireFiche(form);
   if (!donnees) return erreurFiche(undefined, champs);
@@ -85,6 +89,7 @@ export async function modifierBibliothequeAssociee(id: number, _etat: EtatAssoci
 
 /** Transfert depuis l'Entrepôt (plusieurs livres, une transaction). */
 export async function transfererVersBibliotheque(bibliothequeId: number, lignes: SaisieLigneTransfert[]): Promise<ResultatTransfert> {
+  await exigerUtilisateur();
   const r = await transfererLivres(bibliothequeId, lignes);
   if (r.statut === "succes") {
     rafraichir(bibliothequeId);
@@ -97,6 +102,7 @@ export async function transfererVersBibliotheque(bibliothequeId: number, lignes:
 
 /** Prix d'un livre dans CETTE bibliothèque uniquement (l'Entrepôt et les autres bibliothèques ne changent pas). */
 export async function modifierPrixLivreAssocie(bibliothequeId: number, livreId: number, prixSaisi: string): Promise<ResultatPrix> {
+  await exigerUtilisateur();
   if (!Number.isSafeInteger(bibliothequeId) || bibliothequeId < 1 || !Number.isSafeInteger(livreId) || livreId < 1) return { statut: "erreur", erreur: "notFound" };
   const prix = lirePrix(prixSaisi);
   if (!(prix <= 9_999_999_999)) return { statut: "erreur", erreur: "priceInvalid" };
@@ -112,6 +118,7 @@ export async function modifierPrixLivreAssocie(bibliothequeId: number, livreId: 
 
 /** « Faire le règlement » : quantités vendues, commission de la fiche ; stock de CETTE bibliothèque diminué. */
 export async function faireReglementAssocie(bibliothequeId: number, lignes: SaisieLigneReglement[], commission: number): Promise<ResultatReglementAssocie> {
+  await exigerUtilisateur();
   const r = await reglerBibliotheque(bibliothequeId, lignes, commission);
   if (r.statut === "succes") rafraichir(bibliothequeId);
   return r;
@@ -119,6 +126,7 @@ export async function faireReglementAssocie(bibliothequeId: number, lignes: Sais
 
 /** Mouvements d'un livre du catalogue de CETTE bibliothèque : transferts reçus (entrées) et ventes réglées (sorties). */
 export async function mouvementsLivreAssocie(bibliothequeId: number, livreId: number): Promise<MouvementLivreAssocie[] | null> {
+  await exigerUtilisateur();
   if (!Number.isSafeInteger(bibliothequeId) || bibliothequeId < 1 || !Number.isSafeInteger(livreId) || livreId < 1) return null;
   try {
     return await listerMouvementsLivre(bibliothequeId, livreId);
@@ -130,14 +138,21 @@ export async function mouvementsLivreAssocie(bibliothequeId: number, livreId: nu
 
 /** Ajustement − / + de la quantité d'un livre dans CETTE bibliothèque (mouvement enregistré, jamais négatif). */
 export async function ajusterQuantiteAssocie(bibliothequeId: number, livreId: number, quantiteAttendue: number, nouvelle: string): Promise<ResultatQuantite> {
+  await exigerUtilisateur();
   if (!Number.isSafeInteger(bibliothequeId) || bibliothequeId < 1 || !Number.isSafeInteger(livreId) || livreId < 1) return { statut: "erreur", erreur: "notFound" };
   const r = await ajusterStockAssocie(bibliothequeId, livreId, quantiteAttendue, nouvelle);
-  if (r.statut === "succes" ? r.modifiee : r.erreur === "stockChanged") rafraichir(bibliothequeId);
+  if (r.statut === "succes" ? r.modifiee : r.erreur === "stockChanged") {
+    rafraichir(bibliothequeId);
+    // Le stock de l'Entrepôt change aussi (+ : sortie, − : retour)
+    revalidatePath("/entrepot");
+    revalidatePath("/entrepot/livres");
+  }
   return r;
 }
 
 /** Variation du dernier mouvement d'un livre de CETTE bibliothèque (null : aucun ; « erreur » : lecture impossible). */
 export async function dernierMouvementAssocie(bibliothequeId: number, livreId: number): Promise<number | null | "erreur"> {
+  await exigerUtilisateur();
   if (!Number.isSafeInteger(bibliothequeId) || bibliothequeId < 1 || !Number.isSafeInteger(livreId) || livreId < 1) return "erreur";
   try {
     return await dernierMouvementLivreAssocie(bibliothequeId, livreId);
