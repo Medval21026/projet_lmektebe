@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { enregistrerSeuilsEspace } from "@/lib/livres/seuils";
+import { lireSeuils, type ResultatSeuils } from "@/lib/livres/seuils-types";
 import { dernierMouvement } from "@/lib/livres/mouvements";
 import { BUCKET_LIVRES, supabaseServer } from "@/lib/supabase/server";
 import { enregistrerVenteLibrairie } from "@/lib/livres/vente-librairie";
@@ -263,4 +265,16 @@ export async function dernierMouvementLibrairie(id: number): Promise<number | nu
     console.error("dernierMouvementLibrairie :", e);
     return "erreur"; // affiché comme indisponible, jamais comme « Aucun mouvement »
   }
+}
+
+/**
+ * Seuils de stock PROPRES à Ma librairie (rupture, stock faible) : l'Entrepôt et les
+ * Bibliothèques partenaires gardent les leurs. Les quantités des livres ne changent pas.
+ */
+export async function modifierSeuilsLibrairie(rupture: string, faible: string): Promise<ResultatSeuils> {
+  const lu = lireSeuils(String(rupture ?? ""), String(faible ?? ""));
+  if (!lu.ok) return { statut: "erreur", erreur: lu.erreur };
+  const r = await enregistrerSeuilsEspace("librairie", lu.seuils);
+  if (r.statut === "succes") rafraichirPages();
+  return r;
 }

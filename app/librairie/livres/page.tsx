@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { BoutonSeuilsStock } from "@/components/livres/seuils-stock";
+import { SEUILS_DEFAUT } from "@/lib/livres/seuils-types";
+import { modifierSeuilsLibrairie } from "../actions";
 import { sectionMetadata } from "@/components/layout/page-placeholder";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
 import { LivresManager } from "@/components/livres/livres-manager";
@@ -8,6 +11,7 @@ import { ChampRecherche } from "@/components/livres/champ-recherche";
 import { listerLivresLibrairie } from "@/lib/livres/librairie";
 import { nomCorrespond, normaliserRecherche, RECHERCHE_LONGUEUR_MAX } from "@/lib/livres/recherche";
 import { ETATS_STOCK, PROPRIETES_LIVRE, TYPES_LIVRE, aEtatStock, estEtatStock, estPropriete, type EtatStock, type Livre, type ProprieteLivre, type TypeLivre } from "@/lib/livres/types";
+import { lireSeuilsEspace, type ConfigurationSeuils } from "@/lib/livres/seuils";
 
 type Props = { searchParams: Promise<{ [cle: string]: string | string[] | undefined }> };
 
@@ -43,12 +47,14 @@ export default async function MesLivresPage({ searchParams }: Props) {
   const etatStock: EtatStock | null = estEtatStock(parametres.stock) ? parametres.stock : null;
 
   let livres: Livre[];
+  let configuration: ConfigurationSeuils;
   try {
-    livres = await listerLivresLibrairie();
+    [livres, configuration] = await Promise.all([listerLivresLibrairie(), lireSeuilsEspace("librairie")]);
   } catch (e) {
     console.error("Chargement de « Mes livres » :", e);
     return <ErreurChargement />;
   }
+  const { seuils } = configuration;
 
   const t = await getTranslations("librairie");
   const tn = await getTranslations("nav");
@@ -64,14 +70,14 @@ export default async function MesLivresPage({ searchParams }: Props) {
   const trouves = livres.filter((l) => nomCorrespond(l.nom, rechercheNormalisee));
   const section = trouves.filter((l) => dansSection(l, propriete));
   const parType = type ? section.filter((l) => l.type === type) : section;
-  const parStock = etatStock ? section.filter((l) => aEtatStock(l, etatStock)) : section;
-  const affiches = etatStock ? parType.filter((l) => aEtatStock(l, etatStock)) : parType;
+  const parStock = etatStock ? section.filter((l) => aEtatStock(l, etatStock, seuils)) : section;
+  const affiches = etatStock ? parType.filter((l) => aEtatStock(l, etatStock, seuils)) : parType;
   const sections = PROPRIETES_LIVRE.map((v) => ({ valeur: v, libelle: t(`ownership.${v}`), nombre: trouves.filter((l) => dansSection(l, v)).length }));
   const filtres: { valeur: TypeLivre | null; libelle: string; nombre: number }[] = [
     { valeur: null, libelle: t("books.all"), nombre: parStock.length },
     ...TYPES_LIVRE.map((v) => ({ valeur: v, libelle: tTypes(v), nombre: parStock.filter((l) => l.type === v).length })),
   ];
-  const filtresStock = ETATS_STOCK.map((v) => ({ valeur: v, libelle: t(`books.stockFilter.${v}`), nombre: parType.filter((l) => aEtatStock(l, v)).length }));
+  const filtresStock = ETATS_STOCK.map((v) => ({ valeur: v, libelle: t(`books.stockFilter.${v}`), nombre: parType.filter((l) => aEtatStock(l, v, seuils)).length }));
 
   return (
     <LivresManager
@@ -79,6 +85,7 @@ export default async function MesLivresPage({ searchParams }: Props) {
       proprieteParDefaut={propriete}
       livres={affiches}
       tousLesLivres={livres}
+      seuils={seuils}
       titre={tn("myBooks")}
       description={tp("myBooks")}
       messageVide={recherche ? t("books.noResults", { q: recherche }) : etatStock ? t(`books.emptyStock.${etatStock}`) : type ? t("books.emptyFiltered") : t("books.emptyOwnership")}
@@ -164,6 +171,9 @@ export default async function MesLivresPage({ searchParams }: Props) {
             })}
           </ul>
         </nav>
+        {/* Seuils de rupture et de stock faible PROPRES à Ma librairie */}
+        <BoutonSeuilsStock espace={(await getTranslations("stockThresholds"))("spaces.librairie")} seuils={seuils} defaut={SEUILS_DEFAUT.librairie}
+          modifiable={configuration.modifiable} enregistrer={modifierSeuilsLibrairie} />
         <ChampRecherche
           valeurInitiale={recherche}
           chemin="/librairie/livres"

@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations, useLocale } from "next-intl";
 import { BookOpen, BookMarked, Layers, PackagePlus, Pencil, ShoppingCart, Tag, Trash2 } from "lucide-react";
 import { TYPES_LIVRE, etatStockLivre, type Livre, type TypeLivre } from "@/lib/livres/types";
+import type { SeuilsStock } from "@/lib/livres/seuils-types";
 import { formaterMontant } from "@/lib/format/montant";
 
 /** Trois barres de hauteur croissante, pleines jusqu'à la taille du livre (petit = 1, moyen = 2, grand = 3). */
@@ -25,21 +26,21 @@ type LivreCardProps = {
   onAdjust: (livre: Livre) => void;
   /** Absent : pas de bouton « Vendre » (Entrepôt : seule la vente par groupe existe) */
   onSell?: (livre: Livre) => void;
-  /** État du stock calculé par l'espace (Entrepôt : ses propres seuils) ; par défaut, règle de Ma librairie */
-  etat?: "rupture" | "faible" | "disponible";
+  /** Seuils de stock de l'espace du livre : badge Disponible / Stock faible / Rupture */
+  seuils: SeuilsStock;
 };
 
 /**
  * Carte compacte d'un livre : couverture bien visible, quantité et prix avec icônes,
  * disponibilité, et actions Vendre / Quantité / Supprimer (modifier en haut).
  */
-export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell, etat: etatImpose }: LivreCardProps) {
+export function LivreCard({ livre, onEdit, onDelete, onAdjust, onSell, seuils }: LivreCardProps) {
   const t = useTranslations();
   const format = useFormatter();
   const locale = useLocale();
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
 
-  const etat = etatImpose ?? etatStockLivre(livre);
+  const etat = etatStockLivre(livre, seuils);
   const badge = {
     disponible: { classe: "bg-[#1b5e3b] text-white", texte: t("librairie.card.available") },
     faible: { classe: "bg-[#f4b740] text-[#3d2a00]", texte: t("librairie.card.lowStock") },

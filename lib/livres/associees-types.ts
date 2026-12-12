@@ -73,8 +73,9 @@ export type LigneTransfert = {
 };
 
 /**
- * État du stock d'un livre dans une bibliothèque associée : même règle que
- * « Mes livres » de Ma librairie (rupture à 0, stock faible de 1 à 9).
+ * État du stock d'un livre dans une bibliothèque associée : rupture à 0, stock
+ * faible de 1 à 9 (règle fixe : les seuils configurables concernent l'Entrepôt,
+ * Ma librairie et les Bibliothèques partenaires).
  */
 export const SEUIL_FAIBLE_ASSOCIEE = 9;
 export type EtatStockAssocie = "rupture" | "faible" | "disponible";

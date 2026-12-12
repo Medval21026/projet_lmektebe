@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { enregistrerSeuilsBibliotheque } from "@/lib/livres/seuils";
+import { lireSeuils, type ResultatSeuils } from "@/lib/livres/seuils-types";
 import { dernierMouvement } from "@/lib/livres/mouvements";
 import { BUCKET_LIVRES, supabaseServer } from "@/lib/supabase/server";
 import {
@@ -404,4 +406,17 @@ export async function dernierMouvementAutres(id: number): Promise<number | null 
     console.error("dernierMouvementAutres :", e);
     return "erreur"; // affiché comme indisponible, jamais comme « Aucun mouvement »
   }
+}
+
+/**
+ * Seuils de stock PROPRES à UNE bibliothèque partenaire : les autres bibliothèques,
+ * l'Entrepôt et Ma librairie gardent les leurs. Les quantités des livres ne changent pas.
+ */
+export async function modifierSeuilsBibliotheque(bibliothequeId: number, rupture: string, faible: string): Promise<ResultatSeuils> {
+  if (!Number.isSafeInteger(bibliothequeId) || bibliothequeId <= 0) return { statut: "erreur", erreur: "notFound" };
+  const lu = lireSeuils(String(rupture ?? ""), String(faible ?? ""));
+  if (!lu.ok) return { statut: "erreur", erreur: lu.erreur };
+  const r = await enregistrerSeuilsBibliotheque(bibliothequeId, lu.seuils);
+  if (r.statut === "succes") rafraichir(bibliothequeId);
+  return r;
 }

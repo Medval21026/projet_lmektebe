@@ -1232,5 +1232,42 @@
       "libraryPart": "Part de la bibliothèque ({pct})",
       "darPart": "Part de DAR AL-TAYSIR ({pct})"
     }
+  },
+  "stockThresholds": {
+    "button": "Seuils de stock",
+    "buttonLabel": "Modifier les seuils de stock de {space}",
+    "current": "Rupture ≤ {out} · faible ≤ {low}",
+    "title": "Seuils de stock",
+    "hint": "Ces seuils ne concernent que {space} : les autres espaces gardent les leurs. Les badges, les couleurs, les filtres et les indicateurs de stock de {space} les utilisent ; les quantités des livres ne changent pas.",
+    "outField": "Rupture de stock",
+    "outHelp": "Un livre est en rupture si sa quantité est inférieure ou égale à ce nombre.",
+    "lowField": "Stock faible",
+    "lowHelp": "Au-dessus de la rupture et jusqu'à ce nombre (inclus) : stock faible. Au-delà : stock normal.",
+    "preview": "Aperçu",
+    "out": "Rupture",
+    "low": "Stock faible",
+    "normal": "Stock normal",
+    "rangeOut": "{n} ou moins",
+    "rangeLow": "de {from} à {to}",
+    "rangeNormal": "plus de {n}",
+    "reset": "Valeurs initiales ({out} / {low})",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "saved": "Seuils enregistrés pour {space}. Les autres espaces ne changent pas.",
+    "spaces": {
+      "entrepot": "l'Entrepôt",
+      "librairie": "Ma librairie",
+      "partenaire": "la bibliothèque « {name} »"
+    },
+    "errors": {
+      "ruptureInvalid": "Seuil de rupture invalide : nombre entier de 0 à 1 000 000.",
+      "faibleInvalid": "Seuil de stock faible invalide : nombre entier de 0 à 1 000 000.",
+      "order": "Le seuil de rupture doit être inférieur au seuil de stock faible.",
+      "notFound": "Bibliothèque introuvable.",
+      "databaseOutdated": "La base de données n'est pas encore à jour (migration des seuils de stock à appliquer) : les valeurs initiales sont utilisées et ne peuvent pas être modifiées.",
+      "generic": "Enregistrement impossible. Réessayez."
+    }
   }
 }

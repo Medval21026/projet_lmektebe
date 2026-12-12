@@ -14,6 +14,7 @@ import {
   vendreLivreLibrairie,
 } from "@/app/librairie/actions";
 import type { Livre, ProprieteLivre, TypeLivre } from "@/lib/livres/types";
+import type { SeuilsStock } from "@/lib/livres/seuils-types";
 import { enregistrerPdfVenteGroupe, vendreParGroupe } from "@/app/librairie/paiements/actions";
 import { PageHeader } from "@/components/ui/page-header";
 import { AchatMultipleModal } from "./achat-multiple/achat-multiple-modal";
@@ -46,6 +47,8 @@ type LivresManagerProps = {
   messageVide?: string;
   /** Tous les livres de Ma librairie (ajout de plusieurs livres : un nom connu désigne ce livre) */
   tousLesLivres?: Livre[];
+  /** Seuils de stock propres à Ma librairie : badges des cartes */
+  seuils: SeuilsStock;
   /** En-tête de page (identité visuelle) : titre et description */
   titre?: string;
   description?: string;
@@ -55,7 +58,7 @@ type LivresManagerProps = {
  * Gestion des livres de « Ma librairie » : bouton d'ajout, cartes et modales
  * (ajout / modification, suppression, quantité) + notifications.
  */
-export function LivresManager({ onglets, children, typeParDefaut, proprieteParDefaut, livres, messageVide, tousLesLivres, titre, description }: LivresManagerProps) {
+export function LivresManager({ onglets, children, typeParDefaut, proprieteParDefaut, livres, messageVide, tousLesLivres, seuils, titre, description }: LivresManagerProps) {
   const t = useTranslations();
   const format = useFormatter();
   const locale = useLocale();
@@ -118,7 +121,7 @@ export function LivresManager({ onglets, children, typeParDefaut, proprieteParDe
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {livres.map((livre) => (
-            <LivreCard key={livre.id} livre={livre}
+            <LivreCard key={livre.id} livre={livre} seuils={seuils}
               onEdit={(l) => ouvrir({ mode: "modification", livre: l })}
               onDelete={setASupprimer}
               onAdjust={setAAjuster}

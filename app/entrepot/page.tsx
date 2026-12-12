@@ -6,7 +6,8 @@ import { ErreurChargement } from "@/components/livres/erreur-chargement";
 import { LivresPlusVendus } from "@/components/livres/livres-plus-vendus";
 import { PageHeader } from "@/components/ui/page-header";
 import { lignesVentesEntrepot, listerLivresEntrepot } from "@/lib/livres/entrepot";
-import { calculerStatistiquesEntrepot, etatStockEntrepot, SEUIL_RUPTURE_ENTREPOT, SEUIL_STOCK_FAIBLE_ENTREPOT } from "@/lib/livres/entrepot-types";
+import { calculerStatistiquesEntrepot, etatStockEntrepot } from "@/lib/livres/entrepot-types";
+import { lireSeuilsEspace } from "@/lib/livres/seuils";
 import { formaterMontant } from "@/lib/format/montant";
 
 // Comme « Ma librairie » : la vue d'ensemble porte le nom de l'espace (onglet et titre)
@@ -24,13 +25,13 @@ export default async function EntrepotPage() {
 
   let donnees;
   try {
-    const [livres, lignes] = await Promise.all([listerLivresEntrepot(), lignesVentesEntrepot()]);
-    donnees = { livres, stats: calculerStatistiquesEntrepot(lignes, livres) };
+    const [livres, lignes, { seuils }] = await Promise.all([listerLivresEntrepot(), lignesVentesEntrepot(), lireSeuilsEspace("entrepot")]);
+    donnees = { livres, seuils, stats: calculerStatistiquesEntrepot(lignes, livres, seuils) };
   } catch (e) {
     console.error("Chargement des statistiques de l'entrepôt :", e);
     return <ErreurChargement />;
   }
-  const { livres, stats } = donnees;
+  const { livres, seuils, stats } = donnees;
 
   const t = await getTranslations("entrepot.stats");
   const te = await getTranslations("entrepot");
@@ -48,8 +49,8 @@ export default async function EntrepotPage() {
   const venteMoyenne = stats.nombreVentes > 0 ? stats.chiffreAffaires / stats.nombreVentes : 0;
   const etats = [
     { cle: "disponible" as const, nombre: stats.disponibles, couleur: "bg-[#1b5e3b]", libelle: t("stockAvailable") },
-    { cle: "faible" as const, nombre: stats.stockFaible, couleur: "bg-[#f4b740]", libelle: t("stockLow", { from: nombre(SEUIL_RUPTURE_ENTREPOT + 1), to: nombre(SEUIL_STOCK_FAIBLE_ENTREPOT) }) },
-    { cle: "rupture" as const, nombre: stats.enRupture, couleur: "bg-[#c2413a]", libelle: t("stockOutUpTo", { n: nombre(SEUIL_RUPTURE_ENTREPOT) }) },
+    { cle: "faible" as const, nombre: stats.stockFaible, couleur: "bg-[#f4b740]", libelle: t("stockLow", { from: nombre(seuils.rupture + 1), to: nombre(seuils.faible) }) },
+    { cle: "rupture" as const, nombre: stats.enRupture, couleur: "bg-[#c2413a]", libelle: t("stockOutUpTo", { n: nombre(seuils.rupture) }) },
   ];
 
   const tuile = (Icone: typeof BookOpen, teinte: string, libelle: string, valeurAffichee: React.ReactNode, bas: React.ReactNode, cle: string) => (
@@ -163,7 +164,7 @@ export default async function EntrepotPage() {
             ) : (
               <ul className="m-0 mt-3 list-none divide-y divide-[#eef2ee] p-0" data-alertes-stock>
                 {stats.alertesStock.slice(0, NOMBRE_ALERTES).map((l) => {
-                  const rupture = etatStockEntrepot(l.stock) === "rupture";
+                  const rupture = etatStockEntrepot(l.stock, seuils) === "rupture";
                   return (
                     <li key={l.id} className="flex items-center justify-between gap-3 py-2 text-sm" data-alerte={l.id}>
                       <span className="min-w-0 truncate font-medium text-page-fg"><bdi>{l.nom}</bdi></span>

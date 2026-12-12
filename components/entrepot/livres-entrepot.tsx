@@ -13,7 +13,8 @@ import {
   supprimerLivreEntrepot,
   vendreParGroupeEntrepot,
 } from "@/app/entrepot/actions";
-import { CHEMIN_PDF_ENTREPOT, etatStockEntrepot } from "@/lib/livres/entrepot-types";
+import { CHEMIN_PDF_ENTREPOT } from "@/lib/livres/entrepot-types";
+import type { SeuilsStock } from "@/lib/livres/seuils-types";
 import type { Livre, TypeLivre } from "@/lib/livres/types";
 import { PageHeader } from "@/components/ui/page-header";
 import { ConfirmDeleteModal } from "@/components/livres/confirm-delete-modal";
@@ -32,6 +33,8 @@ type Props = {
   livres: Livre[];
   /** Tous les livres de l'entrepôt (vente par groupe) */
   tousLesLivres: Livre[];
+  /** Seuils de stock propres à l'Entrepôt */
+  seuils: SeuilsStock;
   /** Type présélectionné à l'ajout (filtre actif) */
   typeParDefaut?: TypeLivre;
   /** Barre de filtres (type, stock, recherche) */
@@ -45,7 +48,7 @@ type Props = {
  * est la vente par groupe (bouton de l'en-tête) : pas de « Vendre » sur les cartes.
  * Pas d'ajout multiple, pas d'achats, pas de propriété (Mes livres / commerce).
  */
-export function LivresEntrepot({ titre, description, livres, tousLesLivres, typeParDefaut, children, messageVide }: Props) {
+export function LivresEntrepot({ titre, description, livres, tousLesLivres, seuils, typeParDefaut, children, messageVide }: Props) {
   const t = useTranslations();
   const format = useFormatter();
   const [formulaire, setFormulaire] = useState<Formulaire | null>(null);
@@ -87,7 +90,7 @@ export function LivresEntrepot({ titre, description, livres, tousLesLivres, type
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" data-livres-entrepot>
           {livres.map((livre) => (
             <LivreCard key={livre.id} livre={livre} onEdit={(l) => ouvrir({ mode: "modification", livre: l })}
-              onDelete={setASupprimer} onAdjust={setAAjuster} etat={etatStockEntrepot(livre.stock)} />
+              onDelete={setASupprimer} onAdjust={setAAjuster} seuils={seuils} />
           ))}
         </div>
       )}

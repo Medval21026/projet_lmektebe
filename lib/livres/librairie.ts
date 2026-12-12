@@ -1,6 +1,7 @@
 import "server-only";
 import { supabaseServer, urlPubliqueImage } from "@/lib/supabase/server";
 import { calculerStatistiques } from "./statistiques";
+import { lireSeuilsEspace } from "./seuils";
 import { estPropriete, type Livre, type ProprieteLivre, type StatistiquesEspace, type TypeLivre, type VentesLivre } from "./types";
 
 /*
@@ -56,16 +57,17 @@ export async function ventesParLivreLibrairie(): Promise<Map<number, VentesLivre
  */
 export async function statistiquesLibrairie(livres: Livre[], ventes: Map<number, VentesLivre>): Promise<StatistiquesEspace> {
   const db = supabaseServer();
-  const [achats, ventesEnregistrees] = await Promise.all([
+  const [achats, ventesEnregistrees, { seuils }] = await Promise.all([
     db.from("achats_librairie").select("id", { count: "exact", head: true }),
     db.from("ventes_librairie").select("id", { count: "exact", head: true }),
+    lireSeuilsEspace("librairie"),
   ]);
   if (achats.error) throw achats.error;
   if (ventesEnregistrees.error) throw ventesEnregistrees.error;
   let exemplairesVendus = 0, chiffreAffaires = 0;
   for (const v of ventes.values()) { exemplairesVendus += v.exemplaires; chiffreAffaires += v.montant; }
   return {
-    ...calculerStatistiques(livres, ventes),
+    ...calculerStatistiques(livres, ventes, seuils),
     exemplairesVendus,
     chiffreAffaires: Math.round(chiffreAffaires * 100) / 100,
     nombreAchats: achats.count ?? 0,

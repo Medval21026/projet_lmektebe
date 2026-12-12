@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { BoutonSeuilsStock } from "@/components/livres/seuils-stock";
+import { SEUILS_DEFAUT } from "@/lib/livres/seuils-types";
+import { modifierSeuilsEntrepot } from "../actions";
 import { sectionMetadata } from "@/components/layout/page-placeholder";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
 import { ChampRecherche } from "@/components/livres/champ-recherche";
 import { LivresEntrepot } from "@/components/entrepot/livres-entrepot";
 import { listerLivresEntrepot } from "@/lib/livres/entrepot";
 import { nomCorrespond, normaliserRecherche, RECHERCHE_LONGUEUR_MAX } from "@/lib/livres/recherche";
-import { ETATS_STOCK, TYPES_LIVRE, estEtatStock, type EtatStock, type Livre, type TypeLivre } from "@/lib/livres/types";
-import { etatStockEntrepot } from "@/lib/livres/entrepot-types";
-
-/** Seuils de l'ENTREPÔT (rupture ≤ 30, faible 31 à 70), comme ses badges et ses statistiques. */
-const aEtatStock = (livre: Pick<Livre, "stock">, etat: EtatStock) => etatStockEntrepot(livre.stock) === etat;
+import { ETATS_STOCK, TYPES_LIVRE, aEtatStock, estEtatStock, type EtatStock, type Livre, type TypeLivre } from "@/lib/livres/types";
+import { lireSeuilsEspace, type ConfigurationSeuils } from "@/lib/livres/seuils";
 
 type Props = { searchParams: Promise<{ [cle: string]: string | string[] | undefined }> };
 
@@ -28,8 +28,8 @@ function cheminLivresEntrepot(type?: TypeLivre | null, recherche?: string | null
 }
 
 /**
- * Livres de l'Entrepôt : filtres par type et par stock (rupture : 30 ou moins ; stock faible :
- * 31 à 70 exemplaires), recherche par nom, cartes avec Quantité / Modifier / Supprimer (vente par groupe dans l'en-tête).
+ * Livres de l'Entrepôt : filtres par type et par stock (seuils PROPRES à l'Entrepôt, modifiables
+ * ici ; initialement rupture : 30 ou moins, stock faible : 31 à 70), recherche par nom, cartes avec Quantité / Modifier / Supprimer (vente par groupe dans l'en-tête).
  */
 export default async function LivresEntrepotPage({ searchParams }: Props) {
   const parametres = await searchParams;
@@ -38,12 +38,14 @@ export default async function LivresEntrepotPage({ searchParams }: Props) {
   const etatStock: EtatStock | null = estEtatStock(parametres.stock) ? parametres.stock : null;
 
   let livres: Livre[];
+  let configuration: ConfigurationSeuils;
   try {
-    livres = await listerLivresEntrepot();
+    [livres, configuration] = await Promise.all([listerLivresEntrepot(), lireSeuilsEspace("entrepot")]);
   } catch (e) {
     console.error("Chargement des livres de l'entrepôt :", e);
     return <ErreurChargement />;
   }
+  const { seuils } = configuration;
 
   const t = await getTranslations("librairie");
   const te = await getTranslations("entrepot");
@@ -57,18 +59,18 @@ export default async function LivresEntrepotPage({ searchParams }: Props) {
   // et ceux du stock suivent le type, pour que chaque nombre corresponde au résultat d'un clic.
   const trouves = livres.filter((l) => nomCorrespond(l.nom, normaliserRecherche(recherche)));
   const parType = type ? trouves.filter((l) => l.type === type) : trouves;
-  const parStock = etatStock ? trouves.filter((l) => aEtatStock(l, etatStock)) : trouves;
-  const affiches = etatStock ? parType.filter((l) => aEtatStock(l, etatStock)) : parType;
+  const parStock = etatStock ? trouves.filter((l) => aEtatStock(l, etatStock, seuils)) : trouves;
+  const affiches = etatStock ? parType.filter((l) => aEtatStock(l, etatStock, seuils)) : parType;
   const filtres: { valeur: TypeLivre | null; libelle: string; nombre: number }[] = [
     { valeur: null, libelle: t("books.all"), nombre: parStock.length },
     ...TYPES_LIVRE.map((v) => ({ valeur: v, libelle: tTypes(v), nombre: parStock.filter((l) => l.type === v).length })),
   ];
-  const filtresStock = ETATS_STOCK.map((v) => ({ valeur: v, libelle: t(`books.stockFilter.${v}`), nombre: parType.filter((l) => aEtatStock(l, v)).length }));
+  const filtresStock = ETATS_STOCK.map((v) => ({ valeur: v, libelle: t(`books.stockFilter.${v}`), nombre: parType.filter((l) => aEtatStock(l, v, seuils)).length }));
   const messageVide = livres.length === 0 ? te("books.empty")
     : recherche ? t("books.noResults", { q: recherche }) : etatStock ? t(`books.emptyStock.${etatStock}`) : t("books.emptyFiltered");
 
   return (
-    <LivresEntrepot titre={tn("warehouseBooks")} description={tp("warehouseBooks")} livres={affiches} tousLesLivres={livres}
+    <LivresEntrepot titre={tn("warehouseBooks")} description={tp("warehouseBooks")} livres={affiches} tousLesLivres={livres} seuils={seuils}
       typeParDefaut={type ?? undefined} messageVide={messageVide}>
       {/* Une seule ligne : filtre par type, filtre par stock, recherche par nom (liens = URL partageable) */}
       <div className="card flex-row flex-wrap items-center gap-3 p-2.5 xl:flex-nowrap" data-barre-filtres>
@@ -112,6 +114,9 @@ export default async function LivresEntrepotPage({ searchParams }: Props) {
             })}
           </ul>
         </nav>
+        {/* Seuils de rupture et de stock faible PROPRES à l'Entrepôt */}
+        <BoutonSeuilsStock espace={(await getTranslations("stockThresholds"))("spaces.entrepot")} seuils={seuils} defaut={SEUILS_DEFAUT.entrepot}
+          modifiable={configuration.modifiable} enregistrer={modifierSeuilsEntrepot} />
         <ChampRecherche
           valeurInitiale={recherche}
           chemin="/entrepot/livres"

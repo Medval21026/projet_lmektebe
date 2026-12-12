@@ -1065,6 +1065,58 @@ export type Database = {
           },
         ]
       }
+      seuils_stock_bibliotheques_autres: {
+        Row: {
+          bibliotheque_id: number
+          date_modification: string
+          seuil_faible: number
+          seuil_rupture: number
+        }
+        ComputedFields: never
+        Insert: {
+          bibliotheque_id: number
+          date_modification?: string
+          seuil_faible: number
+          seuil_rupture: number
+        }
+        Update: {
+          bibliotheque_id?: number
+          date_modification?: string
+          seuil_faible?: number
+          seuil_rupture?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seuils_stock_bibliotheques_autres_bibliotheque_id_fkey"
+            columns: ["bibliotheque_id"]
+            isOneToOne: true
+            referencedRelation: "bibliotheques_autres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seuils_stock_espaces: {
+        Row: {
+          date_modification: string
+          espace: string
+          seuil_faible: number
+          seuil_rupture: number
+        }
+        ComputedFields: never
+        Insert: {
+          date_modification?: string
+          espace: string
+          seuil_faible: number
+          seuil_rupture: number
+        }
+        Update: {
+          date_modification?: string
+          espace?: string
+          seuil_faible?: number
+          seuil_rupture?: number
+        }
+        Relationships: []
+      }
       stocks_associes: {
         Row: {
           livre_id: number

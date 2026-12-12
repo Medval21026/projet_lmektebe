@@ -16,6 +16,7 @@ import {
 import { VenteGroupeAutresModal } from "./vente-groupe-autres-modal";
 import { partagerMontant } from "@/lib/livres/autres-types";
 import type { Livre } from "@/lib/livres/types";
+import type { SeuilsStock } from "@/lib/livres/seuils-types";
 import { ConfirmDeleteModal } from "@/components/livres/confirm-delete-modal";
 import { LivreCard } from "@/components/livres/livre-card";
 import { LivreFormModal } from "@/components/livres/livre-form-modal";
@@ -42,9 +43,11 @@ type Props = {
   /** Filtres (type, stock, recherche), comme dans « Mes livres » */
   filtres?: React.ReactNode;
   messageVide: string;
+  /** Seuils de stock propres à CETTE bibliothèque : badges des cartes */
+  seuils: SeuilsStock;
 };
 
-export function LivresBibliotheque({ bibliothequeId, commission, livres, tousLesLivres, filtres, messageVide }: Props) {
+export function LivresBibliotheque({ bibliothequeId, commission, livres, tousLesLivres, filtres, messageVide, seuils }: Props) {
   const t = useTranslations();
   const ta = useTranslations("autres");
   const format = useFormatter();
@@ -90,7 +93,7 @@ export function LivresBibliotheque({ bibliothequeId, commission, livres, tousLes
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" data-livres-bibliotheque>
           {livres.map((livre) => (
-            <LivreCard key={livre.id} livre={livre} onEdit={(l) => ouvrir({ mode: "modification", livre: l })}
+            <LivreCard key={livre.id} livre={livre} seuils={seuils} onEdit={(l) => ouvrir({ mode: "modification", livre: l })}
               onDelete={setASupprimer} onAdjust={setAAjuster} onSell={setAVendre} />
           ))}
         </div>

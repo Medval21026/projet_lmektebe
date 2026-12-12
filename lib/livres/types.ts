@@ -1,4 +1,5 @@
 import type { Database } from "@/lib/supabase/database.types";
+import { etatStockSelon, type EtatStockSeuils, type SeuilsStock } from "./seuils-types";
 
 export type TypeLivre = Database["public"]["Enums"]["type_livre"];
 export const TYPES_LIVRE: readonly TypeLivre[] = ["petit", "moyen", "grand"];
@@ -45,21 +46,17 @@ export type StatistiquesEspace = StatistiquesLivres & {
 };
 
 /**
- * Seuil « stock faible » (inclus) selon la propriété : « Mes livres » sous 10 exemplaires (1 à 9),
- * livres achetés 5 ou moins. Un livre sans propriété compte comme « Mes livres ».
+ * État du stock d'un livre (Entrepôt, Ma librairie, Bibliothèques partenaires) selon les
+ * seuils PROPRES à cet espace (chaque bibliothèque partenaire a les siens) : badges des cartes, filtres et tableaux de bord
+ * utilisent la même règle.
  */
-export const SEUILS_STOCK_FAIBLE: Record<ProprieteLivre, number> = { personnel: 9, achete: 5 };
-export const seuilStockFaible = (propriete?: ProprieteLivre | null) => SEUILS_STOCK_FAIBLE[propriete ?? "personnel"];
+export const etatStockLivre = (livre: Pick<Livre, "stock">, seuils: SeuilsStock): EtatStockSeuils => etatStockSelon(livre.stock, seuils);
 
-/** État du stock d'un livre : badges des cartes, filtre et tableau de bord utilisent la même règle. */
-export const etatStockLivre = (livre: Pick<Livre, "stock" | "propriete">): EtatStock | "disponible" =>
-  livre.stock <= 0 ? "rupture" : livre.stock <= seuilStockFaible(livre.propriete) ? "faible" : "disponible";
-
-/** Filtre d'état du stock : rupture (0) ou stock faible (selon la propriété). */
+/** Filtre d'état du stock : rupture ou stock faible (seuils de l'espace). */
 export const ETATS_STOCK = ["rupture", "faible"] as const;
 export type EtatStock = (typeof ETATS_STOCK)[number];
 export const estEtatStock = (v: unknown): v is EtatStock => (ETATS_STOCK as readonly unknown[]).includes(v);
-export const aEtatStock = (livre: Pick<Livre, "stock" | "propriete">, etat: EtatStock) => etatStockLivre(livre) === etat;
+export const aEtatStock = (livre: Pick<Livre, "stock">, etat: EtatStock, seuils: SeuilsStock) => etatStockLivre(livre, seuils) === etat;
 
 /** Clés de messages d'erreur (traduites dans messages/*.json, librairie.errors.*). */
 export type CleErreur =

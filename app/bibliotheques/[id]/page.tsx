@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { BoutonSeuilsStock } from "@/components/livres/seuils-stock";
+import { SEUILS_DEFAUT } from "@/lib/livres/seuils-types";
+import { modifierSeuilsBibliotheque } from "../actions";
 import { BRAND_NAME } from "@/i18n/brand";
 import { ErreurChargement } from "@/components/livres/erreur-chargement";
 import { LivresPlusVendus } from "@/components/livres/livres-plus-vendus";
@@ -14,6 +17,7 @@ import { ChampRecherche } from "@/components/livres/champ-recherche";
 import { lireBibliothequeAutres, listerLivresBibliotheque, statistiquesBibliotheque } from "@/lib/livres/autres";
 import { nomCorrespond, normaliserRecherche, RECHERCHE_LONGUEUR_MAX } from "@/lib/livres/recherche";
 import { ETATS_STOCK, TYPES_LIVRE, aEtatStock, estEtatStock, type EtatStock, type TypeLivre } from "@/lib/livres/types";
+import { lireSeuilsBibliotheque } from "@/lib/livres/seuils";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ [cle: string]: string | string[] | undefined }> };
 
@@ -50,29 +54,31 @@ export default async function BibliothequePage({ params, searchParams }: Props) 
     const bibliotheque = await lireBibliothequeAutres(Number(id));
     if (bibliotheque) {
       const livres = await listerLivresBibliotheque(bibliotheque.id);
-      const [stats, reglements] = await Promise.all([statistiquesBibliotheque(bibliotheque.id, livres), listerReglements(bibliotheque.id)]);
-      donnees = { bibliotheque, livres, stats, reglements };
+      const [stats, reglements, configuration] = await Promise.all([statistiquesBibliotheque(bibliotheque.id, livres), listerReglements(bibliotheque.id), lireSeuilsBibliotheque(bibliotheque.id)]);
+      donnees = { bibliotheque, livres, stats, reglements, configuration };
     }
   } catch (e) {
     console.error("Chargement d'une bibliothèque des autres :", e);
     return <ErreurChargement />;
   }
   if (!donnees) notFound();
-  const { bibliotheque, livres, stats, reglements } = donnees;
+  const { bibliotheque, livres, stats, reglements, configuration } = donnees;
+  const { seuils } = configuration;
   const tl = await getTranslations("librairie");
   const tTypes = await getTranslations("common.bookTypes");
   const ta = await getTranslations("autres");
+  const ts = await getTranslations("stockThresholds");
 
   // Mêmes filtres que « Mes livres » : recherche, type, état du stock (les statistiques restent sur tous les livres)
   const trouves = livres.filter((l) => nomCorrespond(l.nom, normaliserRecherche(recherche)));
   const parType = type ? trouves.filter((l) => l.type === type) : trouves;
-  const parStock = etatStock ? trouves.filter((l) => aEtatStock(l, etatStock)) : trouves;
-  const affiches = etatStock ? parType.filter((l) => aEtatStock(l, etatStock)) : parType;
+  const parStock = etatStock ? trouves.filter((l) => aEtatStock(l, etatStock, seuils)) : trouves;
+  const affiches = etatStock ? parType.filter((l) => aEtatStock(l, etatStock, seuils)) : parType;
   const filtres: { valeur: TypeLivre | null; libelle: string; nombre: number }[] = [
     { valeur: null, libelle: tl("books.all"), nombre: parStock.length },
     ...TYPES_LIVRE.map((v) => ({ valeur: v, libelle: tTypes(v), nombre: parStock.filter((l) => l.type === v).length })),
   ];
-  const filtresStock = ETATS_STOCK.map((v) => ({ valeur: v, libelle: tl(`books.stockFilter.${v}`), nombre: parType.filter((l) => aEtatStock(l, v)).length }));
+  const filtresStock = ETATS_STOCK.map((v) => ({ valeur: v, libelle: tl(`books.stockFilter.${v}`), nombre: parType.filter((l) => aEtatStock(l, v, seuils)).length }));
   const format = await getFormatter();
   const nombre = (n: number) => format.number(n, { numberingSystem: "latn" });
 
@@ -88,7 +94,7 @@ export default async function BibliothequePage({ params, searchParams }: Props) 
         <RepartitionVentes commission={stats.commission} bibliotheque={stats.montantBibliotheque} />
       </div>
 
-      <LivresBibliotheque bibliothequeId={bibliotheque.id} commission={bibliotheque.commission} livres={affiches} tousLesLivres={livres}
+      <LivresBibliotheque bibliothequeId={bibliotheque.id} commission={bibliotheque.commission} livres={affiches} tousLesLivres={livres} seuils={seuils}
         messageVide={recherche ? tl("books.noResults", { q: recherche }) : etatStock ? tl(`books.emptyStock.${etatStock}`) : type ? tl("books.emptyFiltered") : ta("noBooks")}
         filtres={
           <div className="card flex-row flex-wrap items-center gap-3 p-2.5 xl:flex-nowrap" data-filtres-bibliotheque>
@@ -127,6 +133,9 @@ export default async function BibliothequePage({ params, searchParams }: Props) 
                 })}
               </ul>
             </nav>
+            {/* Seuils de rupture et de stock faible PROPRES à CETTE bibliothèque */}
+            <BoutonSeuilsStock espace={ts("spaces.partenaire", { name: `\u2068${bibliotheque.nom}\u2069` /* nom isolé : arabe et latin ne se mélangent pas */ })} seuils={seuils} defaut={SEUILS_DEFAUT.partenaire}
+              modifiable={configuration.modifiable} enregistrer={modifierSeuilsBibliotheque.bind(null, bibliotheque.id)} />
             <ChampRecherche valeurInitiale={recherche} chemin={`/bibliotheques/${bibliotheque.id}`}
               parametres={{ ...(type ? { type } : {}), ...(etatStock ? { stock: etatStock } : {}) }}
               libelle={tl("books.searchLabel")} placeholder={tl("books.searchPlaceholder")} libelleEffacer={tl("books.searchClear")} />
